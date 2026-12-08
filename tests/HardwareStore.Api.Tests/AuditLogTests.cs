@@ -230,6 +230,56 @@ public sealed class AuditLogTests(OwnerBootstrapPostgreSqlFixture fixture) : ICl
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Api}/months?action=Nonsense")).StatusCode);
     }
 
+    private sealed record EventRow(Guid Id, string EventType, Guid? ActorUserAccountId, string? ActorName, Guid? SubjectUserAccountId, string? SubjectName);
+
+    private sealed record EventPage(List<EventRow> Items, int Total);
+
+    [Fact]
+    public async Task The_team_side_holds_what_staff_did_and_the_store_side_everything_else()
+    {
+        var (database, factory, client, editorId) = await StartAsync(fixture);
+        await using var _ = factory;
+        using var __ = client;
+        var customerId = await CustomerAdminTests.CustomerAsync(database, "side-customer");
+        var now = DateTimeOffset.UtcNow;
+        var byStaff = await InsertEntryAsync(database, "Retail", "stock_items", "a", "Updated", "[]", now.AddMinutes(-3), editorId);
+        var byCustomer = await InsertEntryAsync(database, "Identity", "customer_addresses", "b", "Created", "[]", now.AddMinutes(-2), customerId);
+        var bySystem = await InsertEntryAsync(database, "Sales", "store_orders", "c", "Updated", "[]", now.AddMinutes(-1));
+
+        Assert.Equal([byStaff], (await client.GetFromJsonAsync<EntryPage>($"{Api}/entries?side=team"))!.Items.Select(entry => entry.Id));
+        Assert.Equal([bySystem, byCustomer], (await client.GetFromJsonAsync<EntryPage>($"{Api}/entries?side=store"))!.Items.Select(entry => entry.Id));
+        Assert.Equal([1], (await client.GetFromJsonAsync<List<MonthRow>>($"{Api}/months?side=team"))!.Select(month => month.Count));
+        var thisMonth = BusinessDay.Of(now, RetailSales.BusinessZone).ToString("yyyy-MM");
+        var storeDay = Assert.Single((await client.GetFromJsonAsync<List<DayRow>>($"{Api}/days?month={thisMonth}&side=store"))!);
+        Assert.Equal(2, storeDay.Count);
+        Assert.Equal(["System"], storeDay.OtherActors);
+        Assert.Single(storeDay.ActorNames);
+
+        await using (var audit = database.CreateAuditContext())
+        {
+            SecurityAuditEvent Event(string type, Guid? actor, Guid? subject) => new()
+            {
+                Id = Guid.CreateVersion7(), EventType = $"Test.Side.{type}", Outcome = "Succeeded", ActorKind = actor is null ? "Anonymous" : "User",
+                ActorUserAccountId = actor, SubjectUserAccountId = subject
+            };
+            audit.SecurityAuditEvents.AddRange(Event("StaffSignIn", editorId, editorId), Event("Suspended", editorId, customerId),
+                Event("CustomerSignIn", customerId, customerId), Event("Rejected", null, null));
+            await audit.SaveChangesAsync();
+        }
+
+        var team = (await client.GetFromJsonAsync<EventPage>("/api/v1/admin/audit/events?eventType=Test.Side&side=team"))!;
+        Assert.Equal(["Test.Side.StaffSignIn", "Test.Side.Suspended"], team.Items.Select(item => item.EventType).Order());
+        var suspended = team.Items.Single(item => item.EventType.EndsWith("Suspended"));
+        Assert.False(string.IsNullOrWhiteSpace(suspended.ActorName));
+        Assert.False(string.IsNullOrWhiteSpace(suspended.SubjectName));
+        var store = (await client.GetFromJsonAsync<EventPage>("/api/v1/admin/audit/events?eventType=Test.Side&side=store"))!;
+        Assert.Equal(["Test.Side.CustomerSignIn", "Test.Side.Rejected"], store.Items.Select(item => item.EventType).Order());
+        Assert.Equal(4, (await client.GetFromJsonAsync<EventPage>("/api/v1/admin/audit/events?eventType=Test.Side"))!.Total);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Api}/entries?side=staff")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/admin/audit/events?side=staff")).StatusCode);
+    }
+
     [Theory]
     [InlineData("pageSize=101")]
     [InlineData("pageSize=0")]

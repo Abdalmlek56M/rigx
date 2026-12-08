@@ -6,9 +6,9 @@ const EDGES = { default: "border-line", invalid: "border-error", accent: "border
  * An admin section as an ERP panel: a sunken head band (the icon on a tinted tile, the title and the section's actions) over
  * the content. `className` goes on the panel itself (grid placement); the content keeps a 12 px rhythm. `tone` colours the edge (a
  * required answer missing, a result to notice); `field` names the form field the panel stands for, so a blocked save can scroll to it
- * and focus it.
+ * and focus it. `flush` drops the content padding for a list or table that runs edge to edge under the head.
  */
-export function SectionCard({ title, icon: Icon, actions, children, className, tone = "default", field, role }: {
+export function SectionCard({ title, icon: Icon, actions, children, className, tone = "default", field, role, flush = false }: {
   title: string;
   icon?: ComponentType<{ size?: number }>;
   actions?: ReactNode;
@@ -17,6 +17,7 @@ export function SectionCard({ title, icon: Icon, actions, children, className, t
   tone?: keyof typeof EDGES;
   field?: string;
   role?: "status";
+  flush?: boolean;
 }) {
   return (
     <section
@@ -34,7 +35,7 @@ export function SectionCard({ title, icon: Icon, actions, children, className, t
         </h2>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-3 p-4 md:p-5">{children}</div>
+      <div className={`flex min-w-0 flex-col${flush ? "" : " gap-3 p-4 md:p-5"}`}>{children}</div>
     </section>
   );
 }

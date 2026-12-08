@@ -64,6 +64,8 @@ export function SecurityEventDetail({ event, onClose }: { event: SecurityEvent; 
       <dl className="m-0 grid gap-2.5 sm:grid-cols-2">
         <Row label={t("columns.time")} value={formatDateTimeFull(event.occurredAtUtc, locale)} />
         <Row label={t("security.actorKind")} value={labels.actor(event.actorKind)} />
+        <Row label={t("columns.actor")} value={event.actorName} />
+        <Row label={t("columns.subject")} value={event.subjectName} />
         <Row label={t("security.id")} value={event.id} mono />
         <Row label={t("security.correlation")} value={event.correlationId} mono />
         <Row label={t("security.actorId")} value={event.actorUserAccountId} mono />

@@ -1,59 +1,38 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ClipboardIcon, ShieldIcon } from "@/components/ui/icons";
 import { PageHeader } from "../kit/PageHeader";
 import { useUrlFilters } from "../kit/use-url-filters";
+import { AuditSideSwitch, AuditViewTabs } from "./AuditSwitches";
 import { ChangesView } from "./ChangesView";
 import { SecurityView } from "./SecurityView";
-import { AUDIT_FILTERS, auditView, type AuditView } from "./audit-rules";
+import { AUDIT_FILTERS, auditSide, auditView, type AuditSide, type AuditView } from "./audit-rules";
 
-/** ADM-Audit: unified Activity & Security Supervision Center with segmented tabs (`Data & Operations` | `Sign-in & Security`). */
+/** Filters that belong to one view or one side; switching either starts them over (the date range stays). */
+const FRESH = { module: "", entity: "", action: "", eventType: "", outcome: "", search: "", entry: "", day: "", page: "1" };
+
+/**
+ * ADM-Audit: the logs split in two sides, the store team's work and the store's own (customers, guests, background jobs), each with
+ * its data changes (feed or month → day archive) and its sign-in and security events.
+ */
 export function AuditScreen() {
   const t = useTranslations("admin.audit");
   const { values, set } = useUrlFilters(AUDIT_FILTERS);
+  const side = auditSide(values.side);
   const view = auditView(values.view);
-
-  function switchView(next: AuditView) {
-    set({ view: next, entry: "", day: "", page: "1" });
-  }
+  const tabs = <AuditViewTabs view={view} onChange={(next: AuditView) => set({ ...FRESH, view: next })} />;
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader
-        title={t("title")}
-        subtitle={t("subtitle")}
-        actions={
-          <div role="tablist" aria-label={t("viewLabel")} className="flex items-center gap-1 rounded-card border border-line bg-surface p-1 shadow-soft">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === "changes"}
-              onClick={() => switchView("changes")}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-control px-4 text-sm font-bold transition-colors ${
-                view === "changes" ? "surface-strong" : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              <ClipboardIcon size={16} />
-              <span>{t("views.changes")}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === "security"}
-              onClick={() => switchView("security")}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-control px-4 text-sm font-bold transition-colors ${
-                view === "security" ? "surface-strong" : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              <ShieldIcon size={16} />
-              <span>{t("views.security")}</span>
-            </button>
-          </div>
-        }
-      />
-
-      {view === "changes" ? <ChangesView values={values} set={set} /> : <SecurityView values={values} set={set} />}
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <AuditSideSwitch side={side} onChange={(next: AuditSide) => set({ ...FRESH, side: next })} />
+      <div key={side} className="swap-in flex min-w-0 flex-col">
+        {view === "changes" ? (
+          <ChangesView side={side} values={values} set={set} tabs={tabs} />
+        ) : (
+          <SecurityView side={side} values={values} set={set} tabs={tabs} />
+        )}
+      </div>
     </div>
   );
 }

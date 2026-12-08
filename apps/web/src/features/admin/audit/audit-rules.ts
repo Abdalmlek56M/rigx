@@ -1,7 +1,15 @@
-/** Audit screen: view/outcome mappers, Cairo days, the day/kind grouping, the before/after diff and the device name. Pure, so it is tested. */
+/** Audit screen: side/view/outcome mappers, Cairo days, the day/kind grouping, the before/after diff and the device name. Pure, so it is tested. */
 import type { FilterValues } from "../kit/url-filters";
 import { addDays } from "../dashboard/dashboard-rules.ts";
 import { cairoDayEndUtc, cairoDayStartUtc } from "../offers/offer-rules.ts";
+
+/** Whose work the screen shows: the store team's (owner and staff) or the store's own (customers, guests and background jobs). */
+export const AUDIT_SIDES = ["team", "store"] as const;
+export type AuditSide = (typeof AUDIT_SIDES)[number];
+
+export function auditSide(value: string | undefined): AuditSide {
+  return AUDIT_SIDES.find((side) => side === value) ?? "team";
+}
 
 export const AUDIT_VIEWS = ["changes", "security"] as const;
 export type AuditView = (typeof AUDIT_VIEWS)[number];
@@ -19,6 +27,7 @@ export function auditOutcomeKey(outcome: string): AuditOutcomeKey {
 
 /** Every filter the screen keeps in the URL; the change log reads month → day → entry, the events view takes dates and a page. */
 export const AUDIT_FILTERS = {
+  side: "team",
   view: "changes",
   module: "",
   entity: "",
@@ -146,6 +155,25 @@ const SECURITY_EVENT_GROUPS: Readonly<Record<string, Readonly<Record<string, { a
     BootstrapFailed: { ar: "فشل تأسيس حساب المالك", en: "Owner bootstrap failed" }
   }
 };
+
+/**
+ * The kinds of security event the events view filters by, each with the part of the event code it matches (the API matches any code
+ * that contains it): "Email" catches code requests, deliveries and email changes; "Role" catches role edits and a user's roles.
+ */
+export const EVENT_KINDS = [
+  { key: "signIn", match: "Login" },
+  { key: "sessions", match: "Session" },
+  { key: "email", match: "Email" },
+  { key: "google", match: "Google" },
+  { key: "roles", match: "Role" },
+  { key: "restrictions", match: "Account" },
+  { key: "addresses", match: "Address" },
+  { key: "customers", match: "Customer." },
+  { key: "store", match: "Storefront." },
+  { key: "system", match: "System." },
+  { key: "trash", match: "Trash." }
+] as const;
+export type EventKind = (typeof EVENT_KINDS)[number]["key"];
 
 /** Humanizes dotted/PascalCase security audit event codes into natural Arabic or English labels. */
 export function humanizeSecurityEvent(code: string, locale: string): string {

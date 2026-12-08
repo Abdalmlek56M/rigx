@@ -61,10 +61,10 @@ public sealed record AuditEntryView(Guid Id, DateTimeOffset OccurredAtUtc, strin
     IReadOnlyList<AuditFieldChange> Changes, Guid? RestoredFromEntryId);
 
 public sealed record AuditEntryFilter(Guid? ActorUserId, string? Module, string? Entity, string? EntityId, string? Action,
-    DateTimeOffset FromUtc, DateTimeOffset ToUtc, int Page, int PageSize);
+    DateTimeOffset FromUtc, DateTimeOffset ToUtc, int Page, int PageSize, AuditSideFilter? Side = null);
 
-/// <summary>A range of the log narrowed by kind only; the month and day tallies read the log this way.</summary>
-public sealed record AuditRangeFilter(string? Module, string? Entity, string? Action, DateTimeOffset FromUtc, DateTimeOffset ToUtc);
+/// <summary>A range of the log narrowed by kind and side only; the month and day tallies read the log this way.</summary>
+public sealed record AuditRangeFilter(string? Module, string? Entity, string? Action, DateTimeOffset FromUtc, DateTimeOffset ToUtc, AuditSideFilter? Side = null);
 
 public sealed record AuditFilterLists(IReadOnlyList<string> Modules, IReadOnlyList<string> Entities, IReadOnlyList<string> Actions);
 
@@ -101,14 +101,14 @@ public sealed class AuditEntryStore(IDbContextFactory<SecurityAuditDbContext> co
     public async Task<IReadOnlyList<AuditStamp>> StampsAsync(AuditRangeFilter filter, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        return await Narrow(InRange(db, filter.FromUtc, filter.ToUtc), filter.Module, filter.Entity, filter.Action)
+        return await Narrow(InRange(db, filter.FromUtc, filter.ToUtc), filter.Module, filter.Entity, filter.Action, filter.Side)
             .Select(entry => new AuditStamp(entry.OccurredAtUtc, entry.ActorKind, entry.ActorUserId)).ToListAsync(cancellationToken);
     }
 
     public async Task<int> CountAsync(AuditRangeFilter filter, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        return await Narrow(InRange(db, filter.FromUtc, filter.ToUtc), filter.Module, filter.Entity, filter.Action).CountAsync(cancellationToken);
+        return await Narrow(InRange(db, filter.FromUtc, filter.ToUtc), filter.Module, filter.Entity, filter.Action, filter.Side).CountAsync(cancellationToken);
     }
 
     /// <summary>The instant of the oldest entry, or null for an empty log.</summary>
@@ -129,8 +129,9 @@ public sealed class AuditEntryStore(IDbContextFactory<SecurityAuditDbContext> co
     private static IQueryable<AuditEntry> InRange(SecurityAuditDbContext db, DateTimeOffset fromUtc, DateTimeOffset toUtc) =>
         db.AuditEntries.AsNoTracking().Where(entry => entry.OccurredAtUtc >= fromUtc && entry.OccurredAtUtc < toUtc);
 
-    private static IQueryable<AuditEntry> Narrow(IQueryable<AuditEntry> rows, string? module, string? entity, string? action)
+    private static IQueryable<AuditEntry> Narrow(IQueryable<AuditEntry> rows, string? module, string? entity, string? action, AuditSideFilter? side)
     {
+        if (side is not null) rows = side.Apply(rows);
         if (!string.IsNullOrWhiteSpace(module)) rows = rows.Where(entry => entry.Module == module);
         if (!string.IsNullOrWhiteSpace(entity)) rows = rows.Where(entry => entry.Entity == entity);
         if (!string.IsNullOrWhiteSpace(action)) rows = rows.Where(entry => entry.Action == action);
@@ -139,7 +140,7 @@ public sealed class AuditEntryStore(IDbContextFactory<SecurityAuditDbContext> co
 
     private static IQueryable<AuditEntry> Filtered(SecurityAuditDbContext db, AuditEntryFilter filter)
     {
-        var rows = Narrow(InRange(db, filter.FromUtc, filter.ToUtc), filter.Module, filter.Entity, filter.Action);
+        var rows = Narrow(InRange(db, filter.FromUtc, filter.ToUtc), filter.Module, filter.Entity, filter.Action, filter.Side);
         if (filter.ActorUserId is { } actor) rows = rows.Where(entry => entry.ActorUserId == actor);
         if (!string.IsNullOrWhiteSpace(filter.EntityId)) rows = rows.Where(entry => entry.EntityId == filter.EntityId);
         return rows;

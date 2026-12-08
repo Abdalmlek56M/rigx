@@ -672,6 +672,13 @@
             }
           },
           {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -696,7 +703,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfSecurityAuditItemView"
+                  "$ref": "#/components/schemas/PagedResultOfSecurityEventResponse"
                 }
               }
             }
@@ -4201,6 +4208,13 @@
             }
           },
           {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -4321,6 +4335,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4385,6 +4406,13 @@
           },
           {
             "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "side",
             "in": "query",
             "schema": {
               "type": "string"
@@ -25542,7 +25570,7 @@
           }
         }
       },
-      "PagedResultOfSecurityAuditItemView": {
+      "PagedResultOfSecurityEventResponse": {
         "required": [
           "items",
           "page",
@@ -25554,7 +25582,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SecurityAuditItemView"
+              "$ref": "#/components/schemas/SecurityEventResponse"
             }
           },
           "page": {
@@ -29321,7 +29349,7 @@
           }
         }
       },
-      "SecurityAuditItemView": {
+      "SecurityEventResponse": {
         "required": [
           "id",
           "occurredAtUtc",
@@ -29329,7 +29357,9 @@
           "outcome",
           "actorKind",
           "actorUserAccountId",
+          "actorName",
           "subjectUserAccountId",
+          "subjectName",
           "correlationId",
           "metadata"
         ],
@@ -29359,12 +29389,24 @@
             ],
             "format": "uuid"
           },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "subjectUserAccountId": {
             "type": [
               "null",
               "string"
             ],
             "format": "uuid"
+          },
+          "subjectName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "correlationId": {
             "type": [

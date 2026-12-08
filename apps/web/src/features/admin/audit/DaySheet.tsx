@@ -14,10 +14,10 @@ import { pageNumber } from "../kit/url-filters";
 import { AuditEntryDetail } from "./AuditEntryDetail";
 import { AuditEntryRow, AuditGroupIcon } from "./AuditEntryRow";
 import { fetchEntries } from "./audit-api";
-import { groupByKind, type AuditSet, type AuditValues } from "./audit-rules";
+import { groupByKind, type AuditSet, type AuditSide, type AuditValues } from "./audit-rules";
 
 /** Slide-over sheet for a picked day (or a single entry picked directly from the live feed). */
-export function DaySheet({ values, set, onEntryRestored }: { values: AuditValues; set: AuditSet; onEntryRestored?: () => void }) {
+export function DaySheet({ side, values, set, onEntryRestored }: { side: AuditSide; values: AuditValues; set: AuditSet; onEntryRestored?: () => void }) {
   const t = useTranslations("admin.audit");
   const open = values.day !== "" || values.entry !== "";
   const close = () => set({ day: "", entry: "" });
@@ -32,7 +32,7 @@ export function DaySheet({ values, set, onEntryRestored }: { values: AuditValues
             onRestored={() => onEntryRestored?.()}
           />
         ) : (
-          <DayContent values={values} set={set} onClose={close} onEntryRestored={onEntryRestored} />
+          <DayContent side={side} values={values} set={set} onClose={close} onEntryRestored={onEntryRestored} />
         )}
       </div>
     </ModalSheet>
@@ -40,11 +40,13 @@ export function DaySheet({ values, set, onEntryRestored }: { values: AuditValues
 }
 
 function DayContent({
+  side,
   values,
   set,
   onClose,
   onEntryRestored
 }: {
+  side: AuditSide;
   values: AuditValues;
   set: AuditSet;
   onClose: () => void;
@@ -57,6 +59,7 @@ function DayContent({
     useCallback(
       () =>
         fetchEntries({
+          side,
           module: values.module || undefined,
           entity: values.entity || undefined,
           action: values.action || undefined,
@@ -64,7 +67,7 @@ function DayContent({
           to: values.day,
           page
         }),
-      [values.module, values.entity, values.action, values.day, page]
+      [side, values.module, values.entity, values.action, values.day, page]
     )
   );
   const items = entries.state.status === "ready" ? entries.state.data.items : null;
@@ -87,7 +90,7 @@ function DayContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex items-start justify-between gap-3 rounded-card border border-line bg-surface p-4">
+      <header className="flex items-start justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-soft">
         <div className="flex flex-col gap-1">
           <h2 className="type-section-title m-0">{formatDate(noon, locale)}</h2>
           <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
@@ -105,8 +108,8 @@ function DayContent({
       ) : null}
       {items && items.length === 0 ? <EmptyPanel message={t("empty")} /> : null}
       {groups.map(({ group, entries: rows }) => (
-        <div key={group} className="overflow-hidden rounded-card border border-line bg-surface">
-          <h3 className="m-0 flex items-center gap-2 border-b border-line bg-paper px-4 py-2.5 text-[13px] font-bold text-ink">
+        <div key={group} className="overflow-hidden rounded-card border border-line bg-surface shadow-soft">
+          <h3 className="m-0 flex items-center gap-2 border-b border-line bg-sunken/60 px-4 py-2.5 text-[13px] font-bold text-ink">
             <span aria-hidden="true" className="text-orange-text"><AuditGroupIcon group={group} size={15} /></span>
             <span>{t(`groups.${group}`)}</span>
             <span className="ms-auto text-xs font-semibold tabular-nums text-ink-muted">{rows.length}</span>

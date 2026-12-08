@@ -26,7 +26,8 @@ public sealed record SecurityAuditQuery(
     string? CorrelationId = null,
     string? Search = null,
     int Page = 1,
-    int PageSize = 25);
+    int PageSize = 25,
+    AuditSideFilter? Side = null);
 
 /// <summary>
 /// Read-only projection over the append-only security audit log. Only whitelisted,
@@ -60,6 +61,8 @@ public sealed class SecurityAuditQueryService(IDbContextFactory<SecurityAuditDbC
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var rows = db.SecurityAuditEvents.AsNoTracking();
+        if (query.Side is not null)
+            rows = query.Side.Apply(rows);
 
         if (query.FromUtc is not null)
             rows = rows.Where(entry => entry.OccurredAtUtc >= query.FromUtc.Value);

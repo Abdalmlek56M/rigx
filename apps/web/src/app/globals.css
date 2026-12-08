@@ -801,6 +801,11 @@ select:not([multiple]):not([size])::picker-icon {
   animation: rise-in 200ms var(--ease-out);
 }
 
+/* The content under a large tab (the two sides of the activity log) rises in when the tab changes. */
+.swap-in {
+  animation: rise-in 240ms var(--ease-out);
+}
+
 @keyframes sheet-in {
   from {
     transform: translate(var(--sheet-x, 0), var(--sheet-y, 100%));

@@ -26,24 +26,24 @@ public static class AuditEndpoints
 
     private static async Task<Ok<PagedResult<AuditEntryResponse>>> ListEntriesAsync(HttpContext context, AuditLogService audit, CancellationToken cancellationToken,
         Guid? actorUserId = null, string? module = null, string? entity = null, string? entityId = null, string? action = null,
-        DateOnly? from = null, DateOnly? to = null, int page = 1, int pageSize = AuditRules.DefaultPageSize)
+        DateOnly? from = null, DateOnly? to = null, string? side = null, int page = 1, int pageSize = AuditRules.DefaultPageSize)
     {
         context.Response.Headers.CacheControl = "no-store";
-        return TypedResults.Ok(await audit.QueryAsync(actorUserId, module, entity, entityId, action, from, to, page, pageSize, cancellationToken));
+        return TypedResults.Ok(await audit.QueryAsync(actorUserId, module, entity, entityId, action, from, to, side, page, pageSize, cancellationToken));
     }
 
     private static async Task<Ok<IReadOnlyList<AuditMonthResponse>>> MonthsAsync(HttpContext context, AuditLogService audit, CancellationToken cancellationToken,
-        string? module = null, string? entity = null, string? action = null)
+        string? module = null, string? entity = null, string? action = null, string? side = null)
     {
         context.Response.Headers.CacheControl = "no-store";
-        return TypedResults.Ok(await audit.MonthsAsync(module, entity, action, cancellationToken));
+        return TypedResults.Ok(await audit.MonthsAsync(module, entity, action, side, cancellationToken));
     }
 
     private static async Task<Ok<IReadOnlyList<AuditDayResponse>>> DaysAsync(HttpContext context, AuditLogService audit, CancellationToken cancellationToken,
-        string? month = null, string? module = null, string? entity = null, string? action = null)
+        string? month = null, string? module = null, string? entity = null, string? action = null, string? side = null)
     {
         context.Response.Headers.CacheControl = "no-store";
-        return TypedResults.Ok(await audit.DaysAsync(month, module, entity, action, cancellationToken));
+        return TypedResults.Ok(await audit.DaysAsync(month, module, entity, action, side, cancellationToken));
     }
 
     private static async Task<Ok<AuditEntryResponse>> GetEntryAsync(Guid id, HttpContext context, AuditLogService audit, CancellationToken cancellationToken)
@@ -64,9 +64,9 @@ public static class AuditEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Ok<PagedResult<SecurityAuditItemView>>> QueryAsync(
+    private static async Task<Ok<PagedResult<SecurityEventResponse>>> QueryAsync(
         HttpContext context,
-        SecurityAuditQueryService service,
+        AuditLogService audit,
         CancellationToken cancellationToken,
         DateTimeOffset? fromUtc = null,
         DateTimeOffset? toUtc = null,
@@ -76,6 +76,7 @@ public static class AuditEndpoints
         Guid? subjectUserAccountId = null,
         string? correlationId = null,
         string? search = null,
+        string? side = null,
         int page = 1,
         int pageSize = 25)
     {
@@ -84,7 +85,7 @@ public static class AuditEndpoints
             throw new ApiProblemException(StatusCodes.Status400BadRequest, "Unsupported audit outcome filter.");
         try
         {
-            var result = await service.QueryAsync(
+            var result = await audit.EventsAsync(
                 new SecurityAuditQuery(
                     fromUtc,
                     toUtc,
@@ -96,6 +97,7 @@ public static class AuditEndpoints
                     search,
                     page,
                     pageSize),
+                side,
                 cancellationToken);
             return TypedResults.Ok(result);
         }

@@ -102,14 +102,15 @@ interface FilterBarProps {
 
 /**
  * The tools over a table, in one panel (never loose on the page): quick filters on top, then search and dropdowns at the start and extra
- * actions (export, add) at the end; wraps on phones.
+ * actions (export, add) at the end; wraps on phones. The search side asks for 16rem before it shares a line, so narrow screens drop the
+ * actions to their own line instead of squeezing the search to nothing under them.
  */
 export function FilterBar({ children, actions, pills, framed = true }: FilterBarProps) {
   return (
     <div className={`flex flex-col gap-3${framed ? " rounded-card border border-line bg-surface p-3 shadow-soft md:px-4" : ""}`}>
       {pills ? <div className="flex flex-wrap items-center gap-1.5">{pills}</div> : null}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div role="search" className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
+        <div role="search" className="flex min-w-0 flex-[1_1_16rem] flex-wrap items-center gap-2">{children}</div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
     </div>

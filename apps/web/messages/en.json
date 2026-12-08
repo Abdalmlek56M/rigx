@@ -4133,27 +4133,20 @@
       }
     },
     "audit": {
-      "title": "Activity & audit log",
-      "subtitle": "Complete trail of data changes, additions, deletions, and security sign-in events with before/after inspection.",
+      "title": "Activity log",
+      "subtitle": "Every addition, edit, deletion and sign-in, split between what the admin team does and what happens in the store.",
       "viewLabel": "View",
       "views": {
-        "changes": "Data & operations log",
-        "security": "Sign-in & security log"
+        "changes": "Changes",
+        "security": "Sign-in and security"
       },
       "modes": {
-        "feed": "Live recent feed",
-        "calendar": "Monthly & daily archive"
-      },
-      "stats": {
-        "shown": "Shown operations",
-        "created": "Additions",
-        "updated": "Updates",
-        "deleted": "Deletions / trash"
+        "feed": "Latest changes",
+        "calendar": "Archive by month and day",
+        "label": "View"
       },
       "backToList": "Back to list",
-      "inspect": "Inspect",
       "changedFieldsCount": "{count} fields changed",
-      "recordId": "Entry ID",
       "clearFilters": "Reset filters",
       "close": "Close",
       "empty": "No records in this period.",
@@ -4194,13 +4187,11 @@
       "filters": {
         "module": "Module",
         "entity": "Table",
-        "action": "Action",
         "from": "From",
         "to": "To",
-        "eventType": "Event type",
-        "outcome": "Outcome",
         "search": "Search",
-        "all": "All"
+        "all": "All",
+        "eventKind": "Event kind"
       },
       "outcomes": {
         "Succeeded": "Succeeded",
@@ -4220,9 +4211,6 @@
         "title": "Change details",
         "time": "Time",
         "actor": "Done by",
-        "action": "Action",
-        "module": "Section",
-        "entity": "Item",
         "ip": "Device address",
         "device": "Device",
         "fields": "What changed",
@@ -4237,15 +4225,12 @@
       "security": {
         "title": "Event details",
         "id": "Event id",
-        "event": "Event",
-        "outcome": "Outcome",
         "actorKind": "Actor kind",
         "actorId": "Actor id",
         "subjectId": "Subject id",
         "correlation": "Correlation id",
         "metadata": "Extra data",
-        "noMetadata": "No extra data.",
-        "notOnPage": "This record is not on the current page."
+        "noMetadata": "No extra data."
       },
       "restore": {
         "button": "Restore these values",
@@ -4701,11 +4686,47 @@
           "WithBoardExtra": "With board extra",
           "Year": "Year",
           "YearMonth": "Year month",
-          "YouTubeId": "You tube id"
+          "YouTubeId": "You tube id",
+          "ActorUserAccountId": "Done by",
+          "Copies": "Copies",
+          "DepositAmount": "Deposit",
+          "ExcludedCategoryIds": "Excluded categories",
+          "ExcludedFromStockValue": "Excluded from stock value",
+          "ExcludedItemCodes": "Excluded item codes",
+          "UpfrontAmount": "Upfront amount"
         }
       },
-      "day": {
-        "label": "Changes of the day"
+      "sideLabel": "Activity side",
+      "sides": {
+        "team": {
+          "title": "Admin team",
+          "description": "What the owner and staff do: stock, prices, orders, settings and permissions, and their sign-ins to the dashboard."
+        },
+        "store": {
+          "title": "Store and customers",
+          "description": "What happens on the store side: customer orders, accounts and addresses, sign-in attempts and the system's automatic jobs."
+        }
+      },
+      "feed": {
+        "team": "Latest admin team changes",
+        "store": "Latest store activity"
+      },
+      "emptySide": {
+        "team": "No admin team changes in this period.",
+        "store": "No store activity in this period."
+      },
+      "eventKinds": {
+        "signIn": "Sign-in",
+        "sessions": "Sessions and sign-out",
+        "email": "Email and sign-in codes",
+        "google": "Google account",
+        "roles": "Roles and permissions",
+        "restrictions": "Account suspensions and bans",
+        "addresses": "Customer addresses",
+        "customers": "Actions on customer profiles",
+        "store": "Store settings",
+        "system": "Backups and exports",
+        "trash": "Trash"
       }
     },
     "users": {

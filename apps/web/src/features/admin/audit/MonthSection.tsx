@@ -9,10 +9,11 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ErrorPanel, LoadingCard } from "../kit/LoadState";
 import { cairoDate } from "../offers/offer-rules";
 import { fetchDays, type AuditDay } from "./audit-api";
-import { actorsLine, dayWhen, type AuditValues } from "./audit-rules";
+import { actorsLine, dayWhen, type AuditSide } from "./audit-rules";
 import { useAuditLabels } from "./use-audit-labels";
 
-type Kind = Pick<AuditValues, "module" | "entity" | "action">;
+/** The side and the kind of change the archive is narrowed to. */
+type Kind = { side: AuditSide; module?: string; entity?: string; action?: string };
 
 /** One month of the log: a header that opens the month's days, each day a card (date, count of changes, who). */
 export function MonthSection({ month, count, title, open, onToggle, kind, onPickDay }: {
@@ -25,7 +26,7 @@ export function MonthSection({ month, count, title, open, onToggle, kind, onPick
       <h2 className="m-0">
         <button
           type="button" aria-expanded={open} aria-controls={panel} onClick={onToggle}
-          className="press flex w-full items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-start transition-colors hover:border-orange/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+          className="press flex w-full items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-start shadow-soft transition-colors hover:border-orange/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
         >
           <span className={`inline-flex shrink-0 text-ink-muted transition-transform ${open ? "" : "-rotate-90 rtl:rotate-90"}`}><ChevronDownIcon size={18} /></span>
           <span className="type-section-title flex-1">{title}</span>
@@ -40,8 +41,8 @@ export function MonthSection({ month, count, title, open, onToggle, kind, onPick
 function MonthDays({ month, kind, onPickDay }: { month: string; kind: Kind; onPickDay: (date: string) => void }) {
   const t = useTranslations("admin.audit");
   const days = useLoad(useCallback(
-    () => fetchDays({ month, module: kind.module || undefined, entity: kind.entity || undefined, action: kind.action || undefined }),
-    [month, kind.module, kind.entity, kind.action]
+    () => fetchDays({ month, side: kind.side, module: kind.module, entity: kind.entity, action: kind.action }),
+    [month, kind.side, kind.module, kind.entity, kind.action]
   ));
   if (days.state.status === "loading") return <LoadingCard className="h-28" />;
   if (days.state.status === "error") {
@@ -68,7 +69,7 @@ function DayCard({ day, today, onPick }: { day: AuditDay; today: string; onPick:
   return (
     <button
       type="button" onClick={() => onPick(day.date)}
-      className="press flex h-full w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-start transition-colors hover:border-orange/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+      className="press flex h-full w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-start shadow-soft transition-colors hover:border-orange/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
     >
       <span className="flex w-12 shrink-0 flex-col items-center rounded-control bg-paper py-1.5 leading-tight">
         <span className="font-mono text-lg font-bold">{Number(day.date.slice(8))}</span>

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   AUDIT_FILTERS,
+  EVENT_KINDS,
   actorsLine,
+  auditSide,
   auditOutcomeKey,
   auditRangeUtc,
   auditGroup,
@@ -190,5 +192,19 @@ describe("humanizeSecurityEvent", () => {
 
   it("formats unknown dotted PascalCase codes cleanly as fallback", () => {
     assert.equal(humanizeSecurityEvent("Inventory.CustomActionHappened", "ar"), "Inventory · Custom Action Happened");
+  });
+});
+
+describe("audit sides and event kinds", () => {
+  it("opens on the team side and reads only the two known sides", () => {
+    assert.equal(AUDIT_FILTERS.side, "team");
+    assert.equal(auditSide("store"), "store");
+    assert.equal(auditSide("staff"), "team");
+    assert.equal(auditSide(undefined), "team");
+  });
+
+  it("gives every kind of event its own key and its own part of the code", () => {
+    assert.equal(new Set(EVENT_KINDS.map((kind) => kind.key)).size, EVENT_KINDS.length);
+    assert.equal(new Set(EVENT_KINDS.map((kind) => kind.match)).size, EVENT_KINDS.length);
   });
 });
