@@ -12,6 +12,9 @@ import type { SettingsView } from "./settings-rules";
 /** The screen's way of knowing that the open section has unsaved edits (it guards the section list and the links with it). */
 export const DirtyReportContext = createContext<(dirty: boolean) => void>(() => undefined);
 
+/** The open section's icon, drawn by the screen (the side list shows the same one), for the head band of the form. */
+export const SectionIconContext = createContext<ReactNode>(null);
+
 interface SectionFormProps {
   title: string;
   hint: string;
@@ -26,9 +29,13 @@ interface SectionFormProps {
   children: ReactNode;
 }
 
-/** The shared frame of every settings section: title, hint, the fields, the server message and the floating save bar. */
+/**
+ * The shared frame of every settings section: a head band (the section's icon, title and hint) across the panel, the fields, the
+ * server message and the floating save bar.
+ */
 export function SectionForm({ title, hint, onSubmit, dirty, onReset, busy, error, dialog, children }: SectionFormProps) {
   const report = useContext(DirtyReportContext);
+  const icon = useContext(SectionIconContext);
   useEffect(() => {
     report(dirty);
     return () => report(false);
@@ -42,9 +49,14 @@ export function SectionForm({ title, hint, onSubmit, dirty, onReset, busy, error
         onSubmit();
       }}
     >
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 type-section-title">{title}</h2>
-        <p className="m-0 text-sm text-ink-muted">{hint}</p>
+      <div className="-mx-5 -mt-5 flex items-start gap-3 rounded-t-card border-b border-line bg-sunken/60 px-5 py-4 md:-mx-6 md:-mt-6 md:px-6">
+        {icon ? (
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-orange-soft text-orange-text">{icon}</span>
+        ) : null}
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="m-0 type-section-title">{title}</h2>
+          <p className="m-0 text-sm text-ink-muted">{hint}</p>
+        </div>
       </div>
       {children}
       <FormMessage message={error} />

@@ -20,12 +20,23 @@ import { ReviewsForm } from "./ReviewsForm";
 import { SalesForm } from "./SalesForm";
 import { fetchSettings, fetchShippingRates, type GovernorateRate, type SettingsView } from "./settings-api";
 import { SETTINGS_FILTERS, SETTINGS_SECTIONS, settingsSection, type SectionProps, type SettingsSection } from "./settings-rules";
-import { DirtyReportContext } from "./SectionForm";
+import { DirtyReportContext, SectionIconContext } from "./SectionForm";
+import {
+  BroadcastIcon, CartIcon, DatabaseIcon, DocumentIcon, GearIcon, GlobeIcon, GridIcon, ImagePlaceholderIcon, InfoIcon, LinkIcon, ShieldIcon,
+  StarIcon, TruckIcon, WalletIcon, WhatsAppIcon
+} from "@/components/ui/icons";
 import { ShippingForm } from "./ShippingForm";
 import { StoreInfoForm } from "./StoreInfoForm";
 import { WarrantyForm } from "./WarrantyForm";
 import { WatermarkForm } from "./WatermarkForm";
 import { WhatsAppForm } from "./WhatsAppForm";
+
+/** Each section's icon, shared by the side list and the head of its form. */
+const SECTION_ICONS: Record<SettingsSection, typeof GearIcon> = {
+  "store-info": InfoIcon, homefront: GridIcon, "contact-links": LinkIcon, shipping: TruckIcon, payment: WalletIcon, controls: GearIcon,
+  "whatsapp-templates": WhatsAppIcon, reviews: StarIcon, language: GlobeIcon, invoice: DocumentIcon, "lead-sources": BroadcastIcon,
+  "warranty-options": ShieldIcon, sales: CartIcon, watermark: ImagePlaceholderIcon, backup: DatabaseIcon
+};
 
 /** The one settings load: all sections and the governorate names the shipping groups need. */
 async function loadSettings() {
@@ -78,35 +89,45 @@ export function SettingsScreen() {
     setGeneration((current) => current + 1);
     reload();
   };
+  const SectionIcon = SECTION_ICONS[section];
   const options = SETTINGS_SECTIONS.map((key) => ({ value: key, label: t(`sections.${key}`) }));
 
   return (
     <>
       {dialog}
       <PageHeader title={t("title")} />
-      <div className="lg:hidden">
-        <FilterSelect label={t("sectionsLabel")} value={section} onChange={choose} options={options} />
+      <div className="rounded-card border border-line bg-surface p-3 shadow-soft lg:hidden [&_select]:w-full">
+        <FilterSelect titled label={t("sectionsLabel")} value={section} onChange={choose} options={options} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
-        <nav aria-label={t("sectionsLabel")} className="hidden flex-col gap-1 rounded-card border border-line bg-surface p-2 lg:flex">
-          {SETTINGS_SECTIONS.map((key) => (
-            <button
-              key={key} type="button" aria-current={key === section ? "page" : undefined}
-              onClick={() => choose(key)}
-              className={`h-10 rounded-control px-3 text-start text-sm font-bold ${key === section ? "bg-carbon text-on-carbon" : "hover:bg-paper"}`}
-            >
-              {t(`sections.${key}`)}
-            </button>
-          ))}
+      <div className="grid gap-4 lg:grid-cols-[244px_minmax(0,1fr)] lg:items-start">
+        <nav aria-label={t("sectionsLabel")} className="hidden flex-col gap-0.5 rounded-card border border-line bg-surface p-2 shadow-soft lg:sticky lg:top-20 lg:flex">
+          {SETTINGS_SECTIONS.map((key) => {
+            const Icon = SECTION_ICONS[key];
+            const current = key === section;
+            return (
+              <button
+                key={key} type="button" aria-current={current ? "page" : undefined}
+                onClick={() => choose(key)}
+                className={`group flex h-10 items-center gap-2.5 rounded-control px-2.5 text-start text-sm font-bold transition-colors ${current ? "bg-carbon text-on-carbon shadow-soft" : "text-ink-muted hover:bg-paper hover:text-ink"}`}
+              >
+                <span aria-hidden="true" className={`flex size-7 shrink-0 items-center justify-center rounded-[8px] transition-colors ${current ? "bg-orange text-on-orange" : "bg-sunken group-hover:text-orange-text"}`}>
+                  <Icon size={15} />
+                </span>
+                <span className="min-w-0 truncate">{t(`sections.${key}`)}</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="min-w-0">
           {state.status === "error" ? (
             <ErrorPanel message={t("failed")} retryLabel={t("retry")} onRetry={reload} />
           ) : view ? (
-            <section key={`${section}-${generation}`} className="min-w-0 rounded-card border border-line bg-surface p-5 md:p-6">
+            <section key={`${section}-${generation}`} className="swap-in min-w-0 rounded-card border border-line bg-surface p-5 shadow-soft md:p-6">
               <DirtyReportContext.Provider value={setDirty}>
-                <SectionBody section={section} view={view} rates={state.status === "ready" ? state.data.rates.governorates : []} onSaved={onSaved} onStale={onStale} />
+                <SectionIconContext.Provider value={<SectionIcon size={19} />}>
+                  <SectionBody section={section} view={view} rates={state.status === "ready" ? state.data.rates.governorates : []} onSaved={onSaved} onStale={onStale} />
+                </SectionIconContext.Provider>
               </DirtyReportContext.Provider>
             </section>
           ) : (

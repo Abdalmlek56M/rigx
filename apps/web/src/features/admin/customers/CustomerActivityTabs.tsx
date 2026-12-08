@@ -15,8 +15,7 @@ import { useSubmit } from "../kit/use-submit";
 import { RequestStatusBadge, RequestTypeBadge } from "../requests/RequestBadges";
 import { saveCustomerNote, type CustomerProfile } from "./customers-api";
 import { customerTab, orderChannelKey, warrantyStateKey } from "./customer-rules";
-import { SaveIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { CartIcon, DocumentIcon, InboxIcon, SaveIcon, ShieldIcon, TicketIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 
 type Sales = CustomerProfile["sales"];
@@ -25,7 +24,8 @@ type Warranty = Sales["warranties"][number];
 type Request = CustomerProfile["requests"][number];
 type CouponUse = Sales["couponUses"][number];
 
-const tabButton = "h-10 whitespace-nowrap rounded-control px-3.5 text-[13px]";
+const tabButton = "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3.5 text-[13px] transition-colors";
+const TAB_ICONS = { orders: CartIcon, warranties: ShieldIcon, coupons: TicketIcon, requests: InboxIcon, notes: DocumentIcon } as const;
 
 /** The staff-only note on a person (customer or staff); read only without the manage permission. */
 export function NoteEditor({ note, canManage, save, onSaved, hint }: {
@@ -80,26 +80,30 @@ export function CustomerActivityTabs({ profile, canManage, onRetry, onChanged }:
   ];
 
   return (
-    <section className={cardClass({ className: "gap-3.5" })}>
-      <div role="group" aria-label={t("detailTitle")} className="flex flex-wrap gap-1 rounded-card border border-line bg-surface p-1">
+    <section className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-soft">
+      <div role="group" aria-label={t("detailTitle")} className="flex gap-1 overflow-x-auto border-b border-line bg-sunken/60 p-2 [scrollbar-width:none]">
         {(["orders", "warranties", "coupons", "requests", "notes"] as const).map((key) => {
+          const Icon = TAB_ICONS[key];
           const count = key === "orders" ? orders.length : key === "warranties" ? warranties.length : key === "coupons" ? couponUses.length : key === "requests" ? requests.length : null;
           return (
             <button
               key={key} type="button" aria-pressed={tab === key} onClick={() => setRawTab(key)}
-              className={`${tabButton} ${tab === key ? "bg-carbon font-bold text-on-carbon" : "font-medium hover:bg-line"}`}
+              className={`${tabButton} ${tab === key ? "bg-carbon font-bold text-on-carbon shadow-soft" : "font-medium text-ink-muted hover:bg-surface hover:text-ink"}`}
             >
+              <Icon size={15} />
               {count === null ? t("tabs.notes") : t(`tabs.${key}`, { count })}
             </button>
           );
         })}
       </div>
 
-      {tab === "orders" ? <OrdersTable orders={orders} onRetry={onRetry} /> : null}
-      {tab === "warranties" ? <WarrantiesTable warranties={warranties} onRetry={onRetry} /> : null}
-      {tab === "coupons" ? <CouponUsesTable uses={couponUses} onRetry={onRetry} /> : null}
-      {tab === "requests" ? <DataTable label={t("tabs.requests", { count: requests.length })} columns={requestColumns} state={ready(requests)} onRetry={onRetry} rowKey={(row) => row.id} empty={t("requests.empty")} /> : null}
-      {tab === "notes" ? <NoteEditor key={`${profile.account.id}-${profile.account.note ?? ""}`} note={profile.account.note} canManage={canManage} save={(note) => saveCustomerNote(profile.account.id, note)} onSaved={onChanged} /> : null}
+      <div className="flex min-w-0 flex-col gap-3.5 p-3 md:p-4">
+        {tab === "orders" ? <OrdersTable orders={orders} onRetry={onRetry} /> : null}
+        {tab === "warranties" ? <WarrantiesTable warranties={warranties} onRetry={onRetry} /> : null}
+        {tab === "coupons" ? <CouponUsesTable uses={couponUses} onRetry={onRetry} /> : null}
+        {tab === "requests" ? <DataTable label={t("tabs.requests", { count: requests.length })} columns={requestColumns} state={ready(requests)} onRetry={onRetry} rowKey={(row) => row.id} empty={t("requests.empty")} /> : null}
+        {tab === "notes" ? <NoteEditor key={`${profile.account.id}-${profile.account.note ?? ""}`} note={profile.account.note} canManage={canManage} save={(note) => saveCustomerNote(profile.account.id, note)} onSaved={onChanged} /> : null}
+      </div>
     </section>
   );
 }
@@ -113,7 +117,7 @@ export function OrdersTable({ orders, onRetry }: { orders: readonly Order[]; onR
   const locale = useLocale();
   const channelLabels = { Online: t("orders.online"), Store: t("orders.store"), Other: t("none") } as const;
   const orderColumns: Column<Order>[] = [
-    { key: "reference", header: t("orders.reference"), cell: (row) => <span dir="ltr" className="font-mono text-xs text-orange-text">{row.reference}</span> },
+    { key: "reference", header: t("orders.reference"), cell: (row) => <Link href={`/admin/orders?id=${row.id}`} dir="ltr" className="font-mono text-xs font-bold text-orange-text hover:underline">{row.reference}</Link> },
     { key: "date", header: t("orders.date"), cell: (row) => <span dir="ltr" className="whitespace-nowrap font-mono text-xs">{formatDateTime(row.createdAtUtc, locale)}</span> },
     { key: "channel", header: t("orders.channel"), cell: (row) => channelLabels[orderChannelKey(row.channel)] },
     { key: "total", header: t("orders.total"), align: "end", cell: (row) => <span className="whitespace-nowrap font-bold">{formatEgp(row.total, locale)}</span> },

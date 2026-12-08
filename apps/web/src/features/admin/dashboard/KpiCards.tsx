@@ -1,24 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { CountUp } from "@/components/ui/CountUp";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { BoxIcon, CashIcon, ClipboardIcon, HandshakeIcon, SparkleIcon, WalletIcon } from "@/components/ui/icons";
 import { formatEgp } from "@/lib/format";
+import { StatCard, type StatTone } from "../kit/StatCard";
 import { changeDirection } from "./dashboard-rules";
 import type { DashboardData } from "./dashboard-api";
-
-interface KpiCardProps {
-  label: string;
-  amount: number;
-  format: (value: number) => string;
-  note: ReactNode;
-  icon: (props: { size?: number }) => ReactNode;
-  accent: string;
-  sparkline?: readonly number[];
-  sparkColor?: string;
-}
 
 function MiniSparkline({ values, color }: { values: readonly number[]; color: string }) {
   if (values.length < 2) return null;
@@ -41,21 +31,18 @@ function MiniSparkline({ values, color }: { values: readonly number[]; color: st
   );
 }
 
-function Card({ label, amount, format, note, icon: CardIcon, accent, sparkline, sparkColor }: KpiCardProps) {
+type StatIcon = ComponentType<{ size?: number }>;
+
+/** A headline figure that counts up, with a sparkline of the last two weeks when there is one. */
+function Card({ label, amount, format, note, icon, tone, sparkline, sparkColor }: {
+  label: string; amount: number; format: (value: number) => string; note: ReactNode; icon: StatIcon; tone: StatTone;
+  sparkline?: readonly number[]; sparkColor?: string;
+}) {
   return (
-    <div className="lift flex min-w-0 flex-col justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-soft">
-      <div className="flex items-center gap-2.5">
-        <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-[12px] ${accent}`}>
-          <CardIcon size={19} />
-        </span>
-        <span className="min-w-0 flex-1 text-sm font-bold text-ink">{label}</span>
-      </div>
-      <div className="flex items-end justify-between gap-3">
-        <span className="type-figure min-w-0 truncate text-[26px] leading-none"><CountUp value={amount} format={format} /></span>
-        {sparkline && sparkColor ? <MiniSparkline values={sparkline} color={sparkColor} /> : null}
-      </div>
-      <span className="text-xs font-medium text-ink-muted">{note}</span>
-    </div>
+    <StatCard
+      label={label} value={<CountUp value={amount} format={format} />} note={note} icon={icon} tone={tone}
+      aside={sparkline && sparkColor ? <MiniSparkline values={sparkline} color={sparkColor} /> : null}
+    />
   );
 }
 
@@ -82,27 +69,27 @@ export function KpiCards({ data }: { data: DashboardData }) {
     <div className="reveal-kids grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
       <Card
         label={t("sales")} amount={current.grossSales} format={money} note={<Change value={changes.grossSales} />}
-        icon={CashIcon} accent="bg-orange-soft text-orange-text" sparkline={salesSeries} sparkColor="var(--orange)"
+        icon={CashIcon} tone="orange" sparkline={salesSeries} sparkColor="var(--orange)"
       />
       <Card
         label={t("netProfit")} amount={current.netProfit} format={money} note={<Change value={changes.netProfit} />}
-        icon={SparkleIcon} accent="bg-success-soft text-success" sparkline={profitSeries} sparkColor="var(--success)"
+        icon={SparkleIcon} tone="success" sparkline={profitSeries} sparkColor="var(--success)"
       />
       <Card
         label={t("orders")} amount={current.orders} format={count} note={t("averageOrder", { amount: money(current.averageOrder) })}
-        icon={ClipboardIcon} accent="bg-violet-soft text-violet-text"
+        icon={ClipboardIcon} tone="violet"
       />
       <Card
         label={t("stockValue")} amount={snapshot.stockValueAtCost} format={money} note={t("atCost")}
-        icon={BoxIcon} accent="bg-warning-soft text-warning"
+        icon={BoxIcon} tone="warning"
       />
       <Card
         label={t("partnerDues")} amount={snapshot.partnerDues} format={money} note={t("partnerDuesNote")}
-        icon={HandshakeIcon} accent="bg-violet-soft text-violet-text"
+        icon={HandshakeIcon} tone="violet"
       />
       <Card
         label={t("cash")} amount={snapshot.cashAvailable} format={money} note={t("cashNote")}
-        icon={WalletIcon} accent="bg-success-soft text-success"
+        icon={WalletIcon} tone="success"
       />
     </div>
   );

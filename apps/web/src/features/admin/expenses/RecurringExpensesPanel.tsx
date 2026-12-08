@@ -6,10 +6,10 @@ import { formatEgp } from "@/lib/format";
 import { DataTable, type Column } from "../kit/DataTable";
 import { RecurringExpenseDialog } from "./RecurringExpenseDialog";
 import type { ExpenseType, MoneyAccount, RecurringExpense } from "./expenses-api";
-import { PencilIcon, PlusIcon } from "@/components/ui/icons";
+import { PencilIcon, PlusIcon, RefreshIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { cardClass } from "@/components/ui/Card";
+import { SectionCard } from "../kit/SectionCard";
 
 /** The monthly fixed expenses the job posts on their day. */
 export function RecurringExpensesPanel({ templates, types, accounts, canSeeVaults, canManage, onChanged }: {
@@ -36,14 +36,8 @@ export function RecurringExpensesPanel({ templates, types, accounts, canSeeVault
   ];
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
-          <p className="m-0 text-xs text-ink-muted">{t("hint")}</p>
-        </div>
-        {canManage ? <Button icon={PlusIcon} onClick={() => setEditing("new")}>{t("add")}</Button> : null}
-      </div>
+    <SectionCard title={t("title")} icon={RefreshIcon} actions={canManage ? <Button icon={PlusIcon} size="sm" onClick={() => setEditing("new")}>{t("add")}</Button> : null}>
+      <p className="m-0 text-sm text-ink-muted">{t("hint")}</p>
       <DataTable label={t("title")} columns={columns} state={{ status: "ready", data: templates }} onRetry={onChanged} rowKey={(template) => template.id} empty={t("empty")} />
       {editing ? (
         <RecurringExpenseDialog
@@ -51,6 +45,6 @@ export function RecurringExpensesPanel({ templates, types, accounts, canSeeVault
           onSaved={onChanged} onStale={onChanged} onClose={() => setEditing(null)}
         />
       ) : null}
-    </section>
+    </SectionCard>
   );
 }

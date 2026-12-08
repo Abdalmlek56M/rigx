@@ -19,8 +19,8 @@ import {
   type BlacklistEntry,
   type CustomerProfile
 } from "./customers-api";
-import { BanIcon, KeyIcon, LogoutIcon, UndoIcon, UnlinkIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { BanIcon, KeyIcon, LogoutIcon, ShieldIcon, UndoIcon, UnlinkIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import { Button } from "../kit/Button";
 
 function BlacklistDialog({ profile, onClose, onSaved }: { profile: CustomerProfile; onClose: () => void; onSaved: () => void }) {
@@ -96,8 +96,7 @@ export function CustomerAccountActions({ profile, blacklist, canManage, canViewB
   }
 
   return (
-    <section className={cardClass({ className: "gap-2.5" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={ShieldIcon}>
       {canManage ? (
         <>
           <Button
@@ -116,7 +115,7 @@ export function CustomerAccountActions({ profile, blacklist, canManage, canViewB
           </Button>
         </>
       ) : null}
-      {profile.sales.blacklisted && canViewBlacklist ? <p className="m-0 rounded-control bg-error/10 px-3 py-2 text-sm font-bold text-error-text">{t("blacklistState")}</p> : null}
+      {profile.sales.blacklisted && canViewBlacklist ? <p className="m-0 rounded-control border border-error/30 bg-error-soft px-3 py-2 text-sm font-bold text-error-text">{t("blacklistState")}</p> : null}
       {canApprove && !profile.sales.blacklisted ? (
         <Button variant="danger" icon={BanIcon} className="w-full" onClick={() => setAdding(true)}>
           {t("blacklist")}
@@ -149,6 +148,6 @@ export function CustomerAccountActions({ profile, blacklist, canManage, canViewB
         }}
       />
       {adding ? <BlacklistDialog profile={profile} onClose={() => setAdding(false)} onSaved={onChanged} /> : null}
-    </section>
+    </SectionCard>
   );
 }

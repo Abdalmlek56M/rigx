@@ -2543,7 +2543,11 @@
         "date": "Date",
         "discount": "Discount",
         "empty": "This customer has not used any coupon."
-      }
+      },
+      "subtitle": "Customer profiles: contact details, orders, purchases and warranties.",
+      "active": "Active",
+      "call": "Call",
+      "whatsapp": "WhatsApp"
     },
     "categories": {
       "title": "Categories",

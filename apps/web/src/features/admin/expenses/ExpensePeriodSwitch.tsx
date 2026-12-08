@@ -9,7 +9,7 @@ import { DateField } from "../kit/DateField";
 
 const segment = "h-9 whitespace-nowrap rounded-control px-3.5 text-[13px]";
 
-/** This month / last month / this year / a custom range (two dates and "show"). */
+/** This month / last month / this year / a custom range (two dates and "show"), in one panel over the figures. */
 export function ExpensePeriodSwitch({ period, from, to, onChange }: {
   period: ExpensePeriod;
   from: string;
@@ -21,13 +21,13 @@ export function ExpensePeriodSwitch({ period, from, to, onChange }: {
   const draftValid = Boolean(draft.from && draft.to && draft.from <= draft.to);
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <div role="group" aria-label={t("label")} className="inline-flex max-w-full flex-wrap gap-1 rounded-card border border-line bg-surface p-1">
+    <div className="flex flex-wrap items-end gap-2.5 rounded-card border border-line bg-surface p-3 shadow-soft md:px-4">
+      <div role="group" aria-label={t("label")} className="inline-flex max-w-full flex-wrap gap-1 rounded-control border border-line bg-paper p-1">
         {EXPENSE_PERIODS.map((key) => (
           <button
             key={key} type="button" aria-pressed={period === key}
             onClick={() => onChange(key === "custom" ? { period: key } : { period: key, from: "", to: "" })}
-            className={`${segment} ${period === key ? "bg-carbon font-bold text-on-carbon" : "font-medium hover:bg-line"}`}
+            className={`${segment} ${period === key ? "bg-carbon font-bold text-on-carbon shadow-soft" : "font-medium text-ink-muted hover:bg-surface hover:text-ink"}`}
           >
             {t(key)}
           </button>

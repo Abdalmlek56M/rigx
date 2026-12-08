@@ -13,8 +13,8 @@ import { useSubmit } from "../kit/use-submit";
 import { ExpenseTypeDialog } from "./ExpenseTypeDialog";
 import { createExpense, uploadExpenseReceipt, type Expense, type ExpenseType, type MoneyAccount, type Partner } from "./expenses-api";
 import { emptyExpenseForm, expenseValid, toExpenseCreate, type ExpenseForm as Form } from "./expense-rules";
-import { PlusIcon, SaveIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { PlusIcon, SaveIcon, WalletIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import { Button } from "../kit/Button";
 import { ImageDropPicker } from "../kit/ImageDropPicker";
 
@@ -45,7 +45,7 @@ export function ExpenseForm({ types, accounts, partners, canSeeVaults, today, on
     ...partners.filter((partner) => partner.isActive).map((partner) => ({ value: `partner:${partner.id}`, label: t("partnerMoney", { name: partner.name }) }))
   ];
 
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   // The dashboard's "quick expense" arrives on `#new-expense`: the form comes into view and the amount takes the focus.
   useEffect(() => {
@@ -72,42 +72,40 @@ export function ExpenseForm({ types, accounts, partners, canSeeVaults, today, on
   }
 
   return (
-    <section ref={section} id={NEW_EXPENSE_HASH.slice(1)} className={cardClass({ className: "gap-3 scroll-mt-24" })}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
-        <Button icon={PlusIcon} onClick={() => setNewType(true)}>{t("newType")}</Button>
-      </div>
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save();
-        }}
-      >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <TextField label={t("amount")} name="amount" type="number" ltr value={form.amount} onChange={(amount) => set({ amount })} error={submit.errors.fields.amount} />
-          <DateField label={t("date")} name="expenseDate" max={today} value={form.date} onChange={(date) => set({ date })} error={submit.errors.fields.expenseDate} />
-          <SelectField
-            label={t("category")} name="category" value={form.category} onChange={(category) => set({ category })}
-            options={[{ value: "", label: t("pickCategory") }, ...activeTypes.map((type) => ({ value: type.name, label: type.name }))]}
-            error={submit.errors.fields.category}
+    <div ref={section} id={NEW_EXPENSE_HASH.slice(1)} className="scroll-mt-24">
+      <SectionCard title={t("title")} icon={WalletIcon} actions={<Button icon={PlusIcon} size="sm" onClick={() => setNewType(true)}>{t("newType")}</Button>}>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TextField label={t("amount")} name="amount" type="number" ltr value={form.amount} onChange={(amount) => set({ amount })} error={submit.errors.fields.amount} />
+            <DateField label={t("date")} name="expenseDate" max={today} value={form.date} onChange={(date) => set({ date })} error={submit.errors.fields.expenseDate} />
+            <SelectField
+              label={t("category")} name="category" value={form.category} onChange={(category) => set({ category })}
+              options={[{ value: "", label: t("pickCategory") }, ...activeTypes.map((type) => ({ value: type.name, label: type.name }))]}
+              error={submit.errors.fields.category}
+            />
+            {canSeeVaults ? <SelectField label={t("paidFrom")} name="paidFrom" value={form.paidFrom} onChange={(paidFrom) => set({ paidFrom })} options={payerOptions} /> : null}
+          </div>
+          <TextAreaField label={t("note")} name="note" value={form.note} onChange={(note) => set({ note })} rows={2} maxLength={1000} hint={t("noteHint")} />
+          <ImageDropPicker label={t("receipt")} hint={t("receiptHint")} file={file} onFile={setFile} />
+          <FormMessage message={submit.errors.general} />
+          <Button type="submit" variant="primary" icon={SaveIcon} className="self-start" loading={submit.busy} disabled={!expenseValid(form)}>{t("save")}</Button>
+          {submit.dialog}
+        </form>
+        {newType ? (
+          <ExpenseTypeDialog
+            type={null}
+            onSaved={(saved) => { set({ category: saved.name }); onTypesChanged(); }}
+            onStale={onTypesChanged}
+            onClose={() => setNewType(false)}
           />
-          {canSeeVaults ? <SelectField label={t("paidFrom")} name="paidFrom" value={form.paidFrom} onChange={(paidFrom) => set({ paidFrom })} options={payerOptions} /> : null}
-        </div>
-        <TextAreaField label={t("note")} name="note" value={form.note} onChange={(note) => set({ note })} rows={2} maxLength={1000} hint={t("noteHint")} />
-        <ImageDropPicker label={t("receipt")} hint={t("receiptHint")} file={file} onFile={setFile} />
-        <FormMessage message={submit.errors.general} />
-        <Button type="submit" variant="primary" icon={SaveIcon} className="self-start" loading={submit.busy} disabled={!expenseValid(form)}>{t("save")}</Button>
-        {submit.dialog}
-      </form>
-      {newType ? (
-        <ExpenseTypeDialog
-          type={null}
-          onSaved={(saved) => { set({ category: saved.name }); onTypesChanged(); }}
-          onStale={onTypesChanged}
-          onClose={() => setNewType(false)}
-        />
-      ) : null}
-    </section>
+        ) : null}
+      </SectionCard>
+    </div>
   );
 }

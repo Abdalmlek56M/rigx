@@ -10,8 +10,8 @@ import { toFormErrors } from "../kit/form-errors";
 import { useToast } from "../kit/Toast";
 import { closeMonth, type MonthClose } from "./partners-api";
 import { monthValid, previousMonth } from "./partner-rules";
-import { CheckIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { CheckIcon, ClockIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import { Button } from "../kit/Button";
 
 /** Closes a month for the partners paid from the shop's whole profit (the previous month, Cairo, to begin with): confirm first, then shows the result. */
@@ -45,8 +45,7 @@ export function MonthClosePanel({ today, onClosed }: { today: string; onClosed: 
     : [];
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={ClockIcon}>
       <p className="m-0 text-sm text-ink-muted">{t("hint")}</p>
       <form
         className="flex flex-wrap items-end gap-3"
@@ -88,6 +87,6 @@ export function MonthClosePanel({ today, onClosed }: { today: string; onClosed: 
           )}
         </div>
       ) : null}
-    </section>
+    </SectionCard>
   );
 }

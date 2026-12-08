@@ -4,7 +4,9 @@ import { useCallback, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate, formatEgp } from "@/lib/format";
 import { useLoad } from "@/lib/hooks/use-load";
-import { ErrorPanel, LoadingCard } from "../kit/LoadState";
+import { EmptyPanel, ErrorPanel, LoadingCard } from "../kit/LoadState";
+import { SectionCard } from "../kit/SectionCard";
+import { StatCard } from "../kit/StatCard";
 import { PageHeader } from "../kit/PageHeader";
 import { DataTable, type Column } from "../kit/DataTable";
 import { DonutChart } from "../kit/DonutChart";
@@ -27,21 +29,10 @@ import {
   type Expense
 } from "./expenses-api";
 import { expenseLink, expensePeriodRange, parseExpensePeriod } from "./expense-rules";
-import { EyeIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { CashIcon, EyeIcon, GaugeIcon, RefreshIcon, WalletIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 
 const FILTERS = { period: "month", from: "", to: "" };
-
-function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4">
-      <span className="text-xs text-ink-muted">{label}</span>
-      <b className="text-xl">{value}</b>
-      {note ? <span className="text-xs text-ink-muted">{note}</span> : null}
-    </div>
-  );
-}
 
 function Body({ from, to, canViewVaults, canManage }: { from: string; to: string; canViewVaults: boolean; canManage: boolean }) {
   const t = useTranslations("admin.expenses");
@@ -103,16 +94,20 @@ function Body({ from, to, canViewVaults, canManage }: { from: string; to: string
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label={t("kpi.total")} value={formatEgp(summary.total, locale)} note={change === null ? t("kpi.noComparison") : t("kpi.change", { percent: Math.abs(change) })} />
-        <Kpi label={t("kpi.fixed")} value={formatEgp(summary.fixedMonthly, locale)} note={t("kpi.fixedNote")} />
-        <Kpi label={t("kpi.percentOfSales")} value={summary.percentOfSales === null ? t("none") : `${summary.percentOfSales}%`} />
-        <Kpi label={t("kpi.sales")} value={formatEgp(summary.grossSales, locale)} />
+        <StatCard
+          label={t("kpi.total")} value={formatEgp(summary.total, locale)} icon={WalletIcon}
+          note={change === null ? t("kpi.noComparison") : t("kpi.change", { percent: Math.abs(change) })}
+        />
+        <StatCard label={t("kpi.fixed")} value={formatEgp(summary.fixedMonthly, locale)} note={t("kpi.fixedNote")} icon={RefreshIcon} tone="violet" />
+        <StatCard
+          label={t("kpi.percentOfSales")} value={summary.percentOfSales === null ? t("none") : `${summary.percentOfSales}%`} icon={GaugeIcon} tone="warning"
+        />
+        <StatCard label={t("kpi.sales")} value={formatEgp(summary.grossSales, locale)} icon={CashIcon} tone="success" />
       </div>
 
       <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:items-start">
         <DataTable label={t("title")} columns={columns} state={{ status: "ready", data: expenses }} onRetry={reload} rowKey={(expense) => expense.id} empty={t("empty")} />
-        <section className={cardClass({ className: "gap-3" })}>
-          <h2 className="m-0 type-section-title">{t("splits.title")}</h2>
+        <SectionCard title={t("splits.title")} icon={GaugeIcon}>
           {slices.length === 0 ? <p className="m-0 text-sm text-ink-muted">{t("splits.empty")}</p> : (
             <div className="flex flex-col items-center gap-4">
               <DonutChart slices={slices} centerTop={t("splits.total")} centerBottom={formatEgp(summary.total, locale)} />
@@ -128,7 +123,7 @@ function Body({ from, to, canViewVaults, canManage }: { from: string; to: string
               </ul>
             </div>
           )}
-        </section>
+        </SectionCard>
       </div>
 
       {canManage ? <ExpenseForm types={types} accounts={accounts} partners={partners} canSeeVaults={canViewVaults} today={today} onCreated={() => reload()} onTypesChanged={reload} /> : null}
@@ -153,7 +148,7 @@ export function Expenses() {
     <>
       <PageHeader title={t("title")} />
       <ExpensePeriodSwitch period={period} from={values.from} to={values.to} onChange={set} />
-      {range ? <Body from={range.from} to={range.to} canViewVaults={canViewVaults} canManage={canManage} /> : <p className="m-0 text-sm text-ink-muted">{t("pickRange")}</p>}
+      {range ? <Body from={range.from} to={range.to} canViewVaults={canViewVaults} canManage={canManage} /> : <EmptyPanel message={t("pickRange")} />}
     </>
   );
 }

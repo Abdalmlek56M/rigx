@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import { DataTable, type Column } from "../kit/DataTable";
 import { ExpenseTypeDialog } from "./ExpenseTypeDialog";
 import type { ExpenseType } from "./expenses-api";
-import { PencilIcon, PlusIcon } from "@/components/ui/icons";
+import { PencilIcon, PlusIcon, TagIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { cardClass } from "@/components/ui/Card";
+import { SectionCard } from "../kit/SectionCard";
 
 /** The pickable expense types; renaming one keeps old expenses as recorded. */
 export function ExpenseTypesPanel({ types, canManage, onChanged }: { types: readonly ExpenseType[]; canManage: boolean; onChanged: () => void }) {
@@ -24,13 +24,9 @@ export function ExpenseTypesPanel({ types, canManage, onChanged }: { types: read
   ];
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
-        {canManage ? <Button icon={PlusIcon} onClick={() => setEditing("new")}>{t("add")}</Button> : null}
-      </div>
+    <SectionCard title={t("title")} icon={TagIcon} actions={canManage ? <Button icon={PlusIcon} size="sm" onClick={() => setEditing("new")}>{t("add")}</Button> : null}>
       <DataTable label={t("title")} columns={columns} state={{ status: "ready", data: types }} onRetry={onChanged} rowKey={(type) => type.id} empty={t("empty")} />
       {editing ? <ExpenseTypeDialog type={editing === "new" ? null : editing} onSaved={onChanged} onStale={onChanged} onClose={() => setEditing(null)} /> : null}
-    </section>
+    </SectionCard>
   );
 }
