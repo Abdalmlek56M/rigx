@@ -5,7 +5,8 @@ import { SelectField } from "@/components/ui/SelectField";
 import { TextAreaField } from "@/components/ui/TextAreaField";
 import { DateField } from "../kit/DateField";
 import { TextField } from "@/components/ui/TextField";
-import { cardClass } from "@/components/ui/Card";
+import { WalletIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import { formatEgp } from "@/lib/format";
 import { hasMoney, hasTradeIn, isOverpaid, PAYMENT_METHODS, purchaseTotal, remainingAmount, withMethod, type PurchaseForm } from "./purchase-rules";
 
@@ -27,8 +28,7 @@ export function PurchasePayment({ form, errors, missing, submitted, onChange }: 
   const tradeIn = Number(form.tradeInValue) || 0;
 
   return (
-    <section data-field="payment" className={cardClass({ className: "gap-3" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={WalletIcon} field="payment">
       <dl className="m-0 grid grid-cols-2 gap-3 rounded-control bg-paper p-3 text-sm">
         <div className="flex flex-col gap-0.5">
           <dt className="text-ink-muted">{t("total")}</dt>
@@ -65,6 +65,6 @@ export function PurchasePayment({ form, errors, missing, submitted, onChange }: 
       ) : null}
       {isOverpaid(form) ? <p role="alert" className="m-0 text-sm font-bold text-error-text">{t("overpaid")}</p> : null}
       <TextAreaField label={t("notes")} name="notes" value={form.notes} onChange={(notes) => set({ notes })} rows={2} maxLength={2000} error={errors.notes} />
-    </section>
+    </SectionCard>
   );
 }

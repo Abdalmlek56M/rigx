@@ -38,9 +38,8 @@ const AGE_TONES: Record<Exclude<StockAge, "fresh">, StatusTone> = { slow: "warni
 const asCondition = (condition: string) => (condition === "New" ? "New" : "Used");
 
 /**
- * Compact 1440px-friendly inventory columns:
- * Category & partner share fold cleanly beneath the model name, and unit cost stacks beneath sale price,
- * keeping every column and shortcut visible without horizontal scrolling on desktop.
+ * The inventory columns, sized to fit a laptop without sideways scrolling: the condition, category and partner share sit under the model
+ * name, the cost under the sale price, visibility and time in stock under the status, and the shortcuts are one line of icons.
  */
 export function useInventoryColumns({ tree, partners, selected, onToggle, onToggleBuild, onQuickEdit, onToggleHidden, busyId }: ColumnsInput): Column<StockRow>[] {
   const t = useTranslations("admin.inventory");
@@ -112,10 +111,11 @@ export function useInventoryColumns({ tree, partners, selected, onToggle, onTogg
               )}
             </Link>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <Link href={`/admin/inventory/${item.id}`} dir="auto" className="block max-w-56 truncate font-bold text-ink hover:text-orange-text hover:underline [unicode-bidi:isolate]">
+              <Link href={`/admin/inventory/${item.id}`} dir="auto" className="line-clamp-2 max-w-64 break-words font-bold leading-5 text-ink hover:text-orange-text hover:underline [unicode-bidi:isolate]">
                 {item.modelName}
               </Link>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ink-muted">
+                <ConditionBadge condition={asCondition(item.condition)} />
                 {cat ? <span className="max-w-40 truncate">{cat}</span> : null}
                 {partner ? <span className="font-semibold text-orange-text">· {t("partnerShare", { name: partner.name, percent: partner.percent })}</span> : null}
                 {item.excludedFromStockValue === true ? <StatusBadge tone="neutral">{t("excludedBadge")}</StatusBadge> : null}
@@ -124,11 +124,6 @@ export function useInventoryColumns({ tree, partners, selected, onToggle, onTogg
           </div>
         );
       }
-    },
-    {
-      key: "condition",
-      header: t("columns.condition"),
-      cell: forItem((item) => <ConditionBadge condition={asCondition(item.condition)} />)
     },
     {
       key: "count",
@@ -176,31 +171,32 @@ export function useInventoryColumns({ tree, partners, selected, onToggle, onTogg
         if (row.kind === "build") return <BuildStatusBadge status={row.build.status} />;
         const item = row.item;
         const st = stockState(item);
+        const age = stockAge(item.daysInStock, item.availableCount);
         return (
           <div className="flex flex-col items-start gap-1 whitespace-nowrap">
             <StatusBadge tone={st === "available" ? "success" : st === "inBuild" ? "info" : "neutral"}>
               {t(`state.${st}`)}
             </StatusBadge>
-            {item.isHidden || !photosTooFew(item) ? (
-              <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${item.isHidden ? "text-ink-muted" : "text-ink"}`}>
-                {item.isHidden ? <BanIcon size={12} /> : <EyeIcon size={12} />}
-                <span>{item.isHidden ? t("hidden") : t("shown")}</span>
-              </span>
-            ) : (
-              <span title={t("needsPhotosHint")}><StatusBadge tone="warning">{t("needsPhotos")}</StatusBadge></span>
-            )}
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium">
+              {item.isHidden || !photosTooFew(item) ? (
+                <span className={`inline-flex items-center gap-1 ${item.isHidden ? "text-ink-muted" : "text-ink"}`}>
+                  {item.isHidden ? <BanIcon size={12} /> : <EyeIcon size={12} />}
+                  <span>{item.isHidden ? t("hidden") : t("shown")}</span>
+                </span>
+              ) : (
+                <span title={t("needsPhotosHint")}><StatusBadge tone="warning">{t("needsPhotos")}</StatusBadge></span>
+              )}
+              {/* Time in stock: plain while fresh, a badge once it sits too long. */}
+              <span aria-hidden="true" className="text-line">|</span>
+              {age === "fresh" ? (
+                <span className="tabular-nums text-ink-muted" title={t("columns.days")}>{t("days", { count: item.daysInStock })}</span>
+              ) : (
+                <StatusBadge tone={AGE_TONES[age]}>{t("days", { count: item.daysInStock })}</StatusBadge>
+              )}
+            </span>
           </div>
         );
       }
-    },
-    {
-      key: "days",
-      header: t("columns.days"),
-      cell: forItem((item) => {
-        const age = stockAge(item.daysInStock, item.availableCount);
-        const text = t("days", { count: item.daysInStock });
-        return age === "fresh" ? <span className="whitespace-nowrap text-xs font-medium tabular-nums text-ink-muted">{text}</span> : <StatusBadge tone={AGE_TONES[age]}>{text}</StatusBadge>;
-      })
     },
     {
       key: "shortcuts",

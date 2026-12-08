@@ -90,12 +90,40 @@ export function FilterSelect<V extends string>({ label, value, onChange, options
   ) : select;
 }
 
-/** One row above a table: search and filters at the start, extra actions (export, add) at the end; wraps on phones. */
-export function FilterBar({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+interface FilterBarProps {
+  children: ReactNode;
+  /** Extra actions at the end of the search row (export, add). */
+  actions?: ReactNode;
+  /** Quick filters over the search row (`QuickPill`s). */
+  pills?: ReactNode;
+  /** False inside a card that already frames it (a section of a page). */
+  framed?: boolean;
+}
+
+/**
+ * The tools over a table, in one panel (never loose on the page): quick filters on top, then search and dropdowns at the start and extra
+ * actions (export, add) at the end; wraps on phones.
+ */
+export function FilterBar({ children, actions, pills, framed = true }: FilterBarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5">
-      <div role="search" className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+    <div className={`flex flex-col gap-3${framed ? " rounded-card border border-line bg-surface p-3 shadow-soft md:px-4" : ""}`}>
+      {pills ? <div className="flex flex-wrap items-center gap-1.5">{pills}</div> : null}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div role="search" className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
+        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      </div>
     </div>
+  );
+}
+
+/** A quick filter of a list ("متاح للبيع", "مستعمل"): a pill that stays pressed while it applies. */
+export function QuickPill({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button" aria-pressed={active} onClick={onClick}
+      className={`h-8 rounded-full border px-3.5 text-xs font-bold transition-colors ${active ? "border-orange bg-orange-soft text-orange-text" : "border-line bg-paper text-ink-muted hover:border-input-line hover:text-ink"}`}
+    >
+      {children}
+    </button>
   );
 }

@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { TextField } from "@/components/ui/TextField";
-import { cardClass } from "@/components/ui/Card";
+import { LayersIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import type { PurchaseForm } from "./purchase-rules";
 
 const card = (selected: boolean) =>
@@ -20,8 +21,7 @@ export function PurchaseIntakeType({ form, error, onChange }: {
   const fullPc = form.kind === "FullPc";
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("kindTitle")}</h2>
+    <SectionCard title={t("kindTitle")} icon={LayersIcon}>
       <fieldset className="m-0 grid gap-3 border-0 p-0 sm:grid-cols-2">
         <legend className="sr-only">{t("kindTitle")}</legend>
         <label className={card(!fullPc)}>
@@ -72,6 +72,6 @@ export function PurchaseIntakeType({ form, error, onChange }: {
           </div>
         </div>
       ) : null}
-    </section>
+    </SectionCard>
   );
 }

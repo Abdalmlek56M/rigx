@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { useLoad, type Load } from "@/lib/hooks/use-load";
 import { fetchCategories } from "../categories/categories-api";
 import { parentOptions } from "../categories/category-rules";
-import { FilterBar, FilterSelect, SearchBox } from "../kit/FilterBar";
+import { FilterBar, FilterSelect, QuickPill, SearchBox } from "../kit/FilterBar";
 import { DataTable } from "../kit/DataTable";
 import { GuideBanner } from "../kit/GuideBanner";
 import { PageHeader } from "../kit/PageHeader";
@@ -125,24 +125,28 @@ export function Inventory() {
       />
       <GuideBanner title={t("guideTitle")} body={t("guideBody")} />
       {has("Catalog.ManageProducts") ? <InventoryBuilds /> : null}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {([
-          { key: "all", active: !values.condition && !values.stock && !values.hidden, apply: () => set({ condition: "", stock: "", hidden: "", page: "1" }) },
-          { key: "available", active: values.stock === "true" && !values.condition && !values.hidden, apply: () => set({ condition: "", stock: "true", hidden: "", page: "1" }) },
-          { key: "new", active: values.condition === "New", apply: () => set({ condition: values.condition === "New" ? "" : "New", page: "1" }) },
-          { key: "used", active: values.condition === "Used", apply: () => set({ condition: values.condition === "Used" ? "" : "Used", page: "1" }) },
-          { key: "hidden", active: values.hidden === "true", apply: () => set({ hidden: values.hidden === "true" ? "" : "true", page: "1" }) },
-          { key: "outOfStock", active: values.stock === "false", apply: () => set({ stock: values.stock === "false" ? "" : "false", page: "1" }) }
-        ] as const).map((pill) => (
-          <button
-            key={pill.key} type="button" aria-pressed={pill.active} onClick={pill.apply}
-            className={`h-8 rounded-full border px-3.5 text-xs font-bold transition-colors ${pill.active ? "surface-strong border-transparent shadow-soft" : "border-line bg-surface text-ink-muted hover:border-input-line hover:text-ink"}`}
-          >
-            {t(`quickPills.${pill.key}`)}
-          </button>
-        ))}
-      </div>
-      <FilterBar>
+      <FilterBar
+        pills={
+          <>
+            {([
+              { key: "all", active: !values.condition && !values.stock && !values.hidden, apply: () => set({ condition: "", stock: "", hidden: "", page: "1" }) },
+              { key: "available", active: values.stock === "true" && !values.condition && !values.hidden, apply: () => set({ condition: "", stock: "true", hidden: "", page: "1" }) },
+              { key: "new", active: values.condition === "New", apply: () => set({ condition: values.condition === "New" ? "" : "New", page: "1" }) },
+              { key: "used", active: values.condition === "Used", apply: () => set({ condition: values.condition === "Used" ? "" : "Used", page: "1" }) },
+              { key: "hidden", active: values.hidden === "true", apply: () => set({ hidden: values.hidden === "true" ? "" : "true", page: "1" }) },
+              { key: "outOfStock", active: values.stock === "false", apply: () => set({ stock: values.stock === "false" ? "" : "false", page: "1" }) }
+            ] as const).map((pill) => <QuickPill key={pill.key} active={pill.active} onClick={pill.apply}>{t(`quickPills.${pill.key}`)}</QuickPill>)}
+            {has("Inventory.StockAdjust") ? (
+              <span className={`ms-auto flex flex-wrap items-center gap-2 rounded-full py-0.5 pe-0.5 ps-3 text-sm transition-colors ${picked.length > 0 ? "bg-orange-soft ring-1 ring-orange/40" : ""}`}>
+                <span aria-live="polite" className="text-xs font-bold">{t("bulk.picked", { count: picked.length })}</span>
+                <Button size="sm" icon={CheckIcon} disabled={items.length === 0} onClick={() => setSelected(new Set(items.map((item) => item.id)))}>{t("bulk.selectAll")}</Button>
+                <Button size="sm" icon={BanIcon} loading={busy} disabled={picked.length === 0} onClick={() => void setHidden(true)}>{t("bulk.hide")}</Button>
+                <Button size="sm" icon={EyeIcon} loading={busy} disabled={picked.length === 0} onClick={() => void setHidden(false)}>{t("bulk.show")}</Button>
+              </span>
+            ) : null}
+          </>
+        }
+      >
         <SearchBox label={t("search")} value={values.q} onChange={(q) => set({ q })} />
         <FilterSelect label={t("filters.category")} value={values.category} onChange={(category) => set({ category })} options={[{ value: "", label: t("filters.allCategories") }, ...categoryOptions]} />
         <FilterSelect
@@ -152,20 +156,11 @@ export function Inventory() {
         <FilterSelect label={t("filters.stock.label")} value={values.stock} onChange={(stock) => set({ stock })} options={triOptions("stock")} />
         <FilterSelect label={t("filters.hidden.label")} value={values.hidden} onChange={(hidden) => set({ hidden })} options={triOptions("hidden")} />
       </FilterBar>
-      {has("Inventory.StockAdjust") ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Button icon={CheckIcon} disabled={items.length === 0} onClick={() => setSelected(new Set(items.map((item) => item.id)))}>{t("bulk.selectAll")}</Button>
-          <span aria-live="polite" className="font-bold">{t("bulk.picked", { count: picked.length })}</span>
-          <Button icon={BanIcon} loading={busy} disabled={picked.length === 0} onClick={() => void setHidden(true)}>{t("bulk.hide")}</Button>
-          <Button icon={EyeIcon} loading={busy} disabled={picked.length === 0} onClick={() => void setHidden(false)}>{t("bulk.show")}</Button>
-        </div>
-      ) : null}
       {partnerSource?.state.status === "error" ? <PartnersFailed onRetry={partnerSource.reload} /> : null}
       <DataTable label={t("title")} columns={columns} state={tableState} onRetry={reload} rowKey={(row) => row.key} empty={t("empty")} />
       {state.status === "ready" ? (
         <Pager info={{ page: state.data.page, pageSize: state.data.pageSize, total: state.data.total }} onPage={(next) => set({ page: String(next) })} />
       ) : null}
-      <p className="m-0 text-sm text-ink-muted">{t("hiddenNote")}</p>
       <QuickEditSheet item={quickEdit} tree={tree} onClose={() => setQuickEdit(null)} onChanged={reload} />
     </>
   );

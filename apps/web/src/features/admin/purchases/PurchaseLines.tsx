@@ -7,7 +7,8 @@ import type { Category } from "../categories/categories-api";
 import type { PartnerSource } from "../stock/use-partners";
 import { PurchaseLineCard } from "./PurchaseLineCard";
 import { dropPhotoCopy, emptyLine, repeatedSerialLines, type LineForm, type MissingField } from "./purchase-rules";
-import { PlusIcon } from "@/components/ui/icons";
+import { BoxIcon, PlusIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import { Button } from "../kit/Button";
 
 let lineCounter = 0;
@@ -72,8 +73,7 @@ export function PurchaseLines({ lines, minLines, tree, brands, partners, warrant
   }
 
   return (
-    <section data-field="lines" tabIndex={-1} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 focus:outline-2 focus:outline-offset-2 focus:outline-orange">
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={BoxIcon} field="lines">
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {lines.map((line, index) => (
           <PurchaseLineCard
@@ -97,6 +97,6 @@ export function PurchaseLines({ lines, minLines, tree, brands, partners, warrant
       {lines.length < minLines ? <p role="status" className="m-0 text-sm font-bold text-error-text">{t("needMore", { count: minLines })}</p> : null}
       <Button icon={PlusIcon} className="self-start" onClick={add}>{t("add")}</Button>
       <p className="m-0 text-xs text-ink-muted">{t("modelHint")}</p>
-    </section>
+    </SectionCard>
   );
 }

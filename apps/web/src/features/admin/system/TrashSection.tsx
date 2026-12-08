@@ -62,7 +62,7 @@ export function TrashSection({ canPurge }: { canPurge: boolean }) {
 
   return (
     <SectionCard title={t("title")} hint={t("hint")}>
-      <FilterBar>
+      <FilterBar framed={false}>
         <FilterSelect
           label={t("kindLabel")} value={values.kind} onChange={(kind) => set({ kind })}
           options={[{ value: "", label: t("allKinds") }, ...TRASH_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) }))]}

@@ -3260,7 +3260,6 @@
       "newBuild": "New build",
       "hidden": "Hidden",
       "shown": "Shown",
-      "hiddenNote": "Hidden items still count as stock, can go into a build and can be sold from \"New sale\", but do not show in the store.",
       "empty": "No items match.",
       "days": "{count, plural, one {# day} other {# days}}",
       "partnerShare": "{name}, {percent}%",
@@ -3269,7 +3268,6 @@
         "code": "Code",
         "model": "Model",
         "category": "Category",
-        "condition": "Type",
         "count": "Available",
         "cost": "Cost",
         "price": "Price",
@@ -3458,12 +3456,10 @@
       },
       "shortcuts": {
         "edit": "Quick edit",
-        "shortEdit": "Edit",
         "hide": "Hide from the store",
         "show": "Show in the store",
         "sell": "Add to the point of sale",
-        "preview": "Preview in the store",
-        "open": "Open the item page"
+        "preview": "Preview in the store"
       },
       "quick": {
         "title": "Edit item",

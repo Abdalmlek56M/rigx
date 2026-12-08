@@ -12,7 +12,7 @@ import { useLoad, type Load } from "@/lib/hooks/use-load";
 import { usePermissions } from "../use-permissions";
 import { actionsColumn, DataTable, type Column } from "../kit/DataTable";
 import { RowAction } from "../kit/RowAction";
-import { FilterBar, FilterSelect, SearchBox } from "../kit/FilterBar";
+import { FilterBar, FilterSelect, QuickPill, SearchBox } from "../kit/FilterBar";
 import { PageHeader } from "../kit/PageHeader";
 import { useUrlFilters } from "../kit/use-url-filters";
 import { BlacklistPanel } from "./BlacklistPanel";
@@ -223,26 +223,21 @@ export function Orders() {
       <PageHeader title={t("title")} />
       <OrderTabs active={values.status} counts={counts} onChange={(status) => set({ status, id: "", todo: "" })} />
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {([
-          { key: "all", active: !values.status && !todo, apply: () => set({ status: "", todo: "", id: "" }), label: t("quickFilters.all") },
-          { key: "needsConfirm", active: values.status === "New" && !todo, apply: () => set({ status: values.status === "New" ? "" : "New", todo: "", id: "" }), label: t("quickFilters.needsConfirm") },
-          { key: "awaitingPayment", active: todo === "awaitingPayment", apply: () => set({ status: "", todo: todo === "awaitingPayment" ? "" : "awaitingPayment", id: "" }), label: t("quickFilters.awaitingPayment") },
-          { key: "expired", active: todo === "expiredReservations", apply: () => set({ status: "", todo: todo === "expiredReservations" ? "" : "expiredReservations", id: "" }), label: t("todo.expiredReservations") }
-        ] as const).map((pill) => (
-          <button
-            key={pill.key} type="button" aria-pressed={pill.active} onClick={pill.apply}
-            className={`h-8 rounded-full border px-3.5 text-xs font-bold transition-colors ${pill.active ? "border-orange bg-orange-soft text-orange-text" : "border-line bg-surface text-ink-muted hover:border-input-line hover:text-ink"}`}
-          >
-            {pill.label}
-          </button>
-        ))}
-        {todo ? (
-          <Button size="sm" variant="ghost" icon={CloseIcon} onClick={() => set({ todo: "" })}>{t("todo.clear")}</Button>
-        ) : null}
-      </div>
-
-      <FilterBar>
+      <FilterBar
+        pills={
+          <>
+            {([
+              { key: "all", active: !values.status && !todo, apply: () => set({ status: "", todo: "", id: "" }), label: t("quickFilters.all") },
+              { key: "needsConfirm", active: values.status === "New" && !todo, apply: () => set({ status: values.status === "New" ? "" : "New", todo: "", id: "" }), label: t("quickFilters.needsConfirm") },
+              { key: "awaitingPayment", active: todo === "awaitingPayment", apply: () => set({ status: "", todo: todo === "awaitingPayment" ? "" : "awaitingPayment", id: "" }), label: t("quickFilters.awaitingPayment") },
+              { key: "expired", active: todo === "expiredReservations", apply: () => set({ status: "", todo: todo === "expiredReservations" ? "" : "expiredReservations", id: "" }), label: t("todo.expiredReservations") }
+            ] as const).map((pill) => <QuickPill key={pill.key} active={pill.active} onClick={pill.apply}>{pill.label}</QuickPill>)}
+            {todo ? (
+              <Button size="sm" variant="ghost" icon={CloseIcon} onClick={() => set({ todo: "" })}>{t("todo.clear")}</Button>
+            ) : null}
+          </>
+        }
+      >
         <SearchBox label={t("search")} value={values.q} onChange={(q) => set({ q })} />
         <FilterSelect
           label={t("channelLabel")} value={values.channel} onChange={(channel) => set({ channel })}

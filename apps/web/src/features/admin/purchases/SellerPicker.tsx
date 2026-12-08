@@ -10,7 +10,8 @@ import { usePermissions } from "../use-permissions";
 import { SellerFormCard, type Governorate } from "./SellerFormCard";
 import { fetchSeller, findSellers, type Seller, type SellerSummary } from "./purchases-api";
 import { looksLikePhone, sellerQuery, toSummary } from "./purchase-rules";
-import { PencilIcon, PlusIcon, SwapIcon } from "@/components/ui/icons";
+import { PencilIcon, PlusIcon, SwapIcon, UserIcon } from "@/components/ui/icons";
+import { SectionCard } from "../kit/SectionCard";
 import { Button } from "../kit/Button";
 
 const MIN_QUERY = 3;
@@ -53,8 +54,7 @@ export function SellerPicker({ seller, readOnly, missing = false, governorates, 
   };
 
   return (
-    <section data-field="seller" className={`flex flex-col gap-3 rounded-card border bg-surface p-5 ${missing ? "border-error" : "border-line"}`}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={UserIcon} field="seller" tone={missing ? "invalid" : "default"}>
       {missing ? <p role="alert" className="m-0 text-sm font-bold text-error-text">{t("required")}</p> : null}
       {editing ? (
         <SellerFormCard
@@ -97,6 +97,6 @@ export function SellerPicker({ seller, readOnly, missing = false, governorates, 
           {matches.state.status === "error" ? <p role="alert" className="m-0 text-sm font-bold text-error-text">{t("searchFailed")}</p> : null}
         </div>
       )}
-    </section>
+    </SectionCard>
   );
 }

@@ -78,13 +78,13 @@ export function DataTable<T>({ label, columns, state, onRetry, rowKey, empty, so
   if (state.status === "loading") {
     body = Array.from({ length: SKELETON_ROWS }, (_, index) => (
       <tr key={index} aria-hidden="true">
-        <td colSpan={columns.length} className="px-4 py-3.5 md:px-5"><span className="block h-5 animate-pulse rounded-control bg-line" /></td>
+        <td colSpan={columns.length} className="px-4 py-3.5 md:px-4 2xl:px-5"><span className="block h-5 animate-pulse rounded-control bg-line" /></td>
       </tr>
     ));
   } else if (state.status === "error") {
     body = (
       <tr>
-        <td colSpan={columns.length} className="px-4 py-8 md:px-5">
+        <td colSpan={columns.length} className="px-4 py-8 md:px-4 2xl:px-5">
           <div role="alert" className="flex flex-col items-center gap-3">
             <p className="m-0 font-bold">{t("loadFailed")}</p>
             <Button variant="primary" icon={RefreshIcon} onClick={onRetry}>{t("retry")}</Button>
@@ -95,7 +95,7 @@ export function DataTable<T>({ label, columns, state, onRetry, rowKey, empty, so
   } else if (state.data.length === 0) {
     body = (
       <tr>
-        <td colSpan={columns.length} className="px-4 py-10 text-center md:px-5">
+        <td colSpan={columns.length} className="px-4 py-10 text-center md:px-4 2xl:px-5">
           <div className="flex flex-col items-center gap-2 text-ink-muted">
             <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-paper"><InboxIcon size={22} /></span>
             <p className="m-0 text-sm font-bold">{empty}</p>
@@ -106,7 +106,7 @@ export function DataTable<T>({ label, columns, state, onRetry, rowKey, empty, so
   } else {
     body = state.data.map((row) => (
       <tr key={rowKey(row)} className={`group/row border-t border-line transition-colors hover:bg-paper/65 max-md:border-t ${PHONE_ROW}`}>
-        {columns.map((column) => <td key={column.key} data-label={header(column)} className={`px-4 py-[var(--row-py,0.8rem)] align-middle md:px-5 ${cellAlign(column)} ${PHONE_CELL}${column.phoneFull ? " max-md:col-span-2" : ""}${column.pinned ? `${PINNED_CELL} group-hover/row:md:bg-paper` : ""}`}>{column.cell(row)}</td>)}
+        {columns.map((column) => <td key={column.key} data-label={header(column)} className={`px-4 py-[var(--row-py,0.8rem)] align-middle md:px-4 2xl:px-5 ${cellAlign(column)} ${PHONE_CELL}${column.phoneFull ? " max-md:col-span-2" : ""}${column.pinned ? `${PINNED_CELL} group-hover/row:md:bg-paper` : ""}`}>{column.cell(row)}</td>)}
       </tr>
     ));
   }
@@ -118,7 +118,7 @@ export function DataTable<T>({ label, columns, state, onRetry, rowKey, empty, so
         <thead className="border-b border-line bg-paper text-[13px] text-ink max-md:hidden">
           <tr>
             {columns.map((column) => (
-              <th key={column.key} scope="col" aria-sort={column.sortKey ? ariaSort(sort, column.sortKey) : undefined} className={`whitespace-nowrap px-4 py-3.5 font-bold md:px-5 ${cellAlign(column)}${column.pinned ? PINNED_HEAD : ""}`}>
+              <th key={column.key} scope="col" aria-sort={column.sortKey ? ariaSort(sort, column.sortKey) : undefined} className={`whitespace-nowrap px-4 py-3.5 font-bold md:px-4 2xl:px-5 ${cellAlign(column)}${column.pinned ? PINNED_HEAD : ""}`}>
                 {column.sortKey && onSort ? (
                   <button type="button" onClick={() => onSort(nextSort(sort, column.sortKey as string))} className="group inline-flex min-h-8 items-center gap-1 font-bold hover:text-ink">
                     {header(column)}
