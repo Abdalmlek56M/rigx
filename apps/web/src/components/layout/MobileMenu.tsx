@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ModalSheet } from "@/components/ui/ModalSheet";
 import { IconButton } from "@/components/ui/Button";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { Logo } from "@/components/ui/Logo";
 import {
-  BoxIcon, CaseIcon, ChevronDownIcon, CloseIcon, CpuIcon, HelpIcon,
-  MapPinIcon, MenuIcon, ShieldIcon, SparkleIcon, UserIcon, WrenchIcon
+  ArrowEndIcon, BoxIcon, CaseIcon, ChevronDownIcon, CloseIcon, CpuIcon, HelpIcon,
+  MenuIcon, ShieldIcon, SparkleIcon, UserIcon, WrenchIcon
 } from "@/components/ui/icons";
 import { AccountLink } from "@/features/auth/AccountLink";
 import { useSession } from "@/features/auth/use-session";
@@ -21,9 +21,34 @@ import { LocaleSwitch } from "./LocaleSwitch";
 import { HEADER_ICON_BUTTON, categoryHref } from "./nav-links";
 import { ThemeToggle } from "./ThemeToggle";
 
-const rowClass = "flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm font-semibold text-ink transition-colors hover:bg-paper";
+const rowClass = "hover-tile flex min-h-11 items-center gap-2.5 rounded-control px-2 text-sm font-semibold text-ink transition-colors hover:bg-sunken";
 
-/** Executive Mobile & Tablet Navigation Drawer: branded header, account identity card, PC Builder & Warranty quick cards, store pages, and collapsible hardware categories. */
+/** A titled group of the menu: a sunken head band over its links, like the panels of the site. */
+function MenuSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-card border border-line bg-surface shadow-soft">
+      <h3 className="m-0 border-b border-line bg-sunken/60 px-3.5 py-2 type-label">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function PageTile({ href, icon: Icon, label }: { href: string; icon: ComponentType<{ size?: number }>; label: string }) {
+  return (
+    <li>
+      <Link href={href} className="hover-tile flex min-h-11 items-center gap-2 rounded-control bg-sunken/60 px-2 py-1.5 text-[13px] font-bold leading-4 text-ink ring-1 ring-line transition-colors hover:bg-orange-soft/60 hover:ring-orange/35">
+        <span aria-hidden="true" className="icon-tile size-7 rounded-[9px]"><Icon size={15} /></span>
+        <span className="min-w-0">{label}</span>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * The phone and tablet menu, a side sheet in the Forge style: a dark head (logo, the member strip, the admin entry for staff), the two
+ * main paths (RIGX Builder, warranty and tracking), the store pages as tiles, the categories with their sub-categories, help, and the
+ * language and theme at the bottom. No address is shown (the owner's rule: pickup is only "from the premises").
+ */
 export function MobileMenu({ categories, englishEnabled }: { categories: MenuCategory[]; englishEnabled: boolean }) {
   const t = useTranslations("header");
   const tc = useTranslations("common");
@@ -54,130 +79,100 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
       </button>
 
       <ModalSheet open={open} onClose={close} label={t("menu")} edge="start" fullHeight>
-        <div className="flex h-full flex-col bg-surface">
-          {/* Branded Studio Header */}
-          <div className="flex items-center justify-between gap-3 border-b border-line bg-paper/75 px-4 py-3.5">
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <Link href="/" onClick={close} className="flex text-ink">
-                <Logo width={94} />
-              </Link>
-              <span className="flex items-center gap-1 truncate text-[11px] font-medium text-ink-muted">
-                <MapPinIcon size={12} />
-                <span>{t("mobileLocation")}</span>
-              </span>
+        <div className="flex h-full flex-col bg-paper">
+          <div data-theme="dark" className="bg-forge relative isolate overflow-hidden px-4 pb-4 pt-3.5">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-16 end-[-10%] -z-10 size-48 rounded-full bg-orange/25 blur-[70px]" />
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-col gap-1">
+                <Link href="/" onClick={close} className="flex text-white"><Logo width={94} /></Link>
+                <span className="truncate text-[11px] font-medium text-white/60">{t("mobileTagline")}</span>
+              </div>
+              <IconButton icon={CloseIcon} label={tc("close")} variant="secondary" onClick={close} />
             </div>
-            <IconButton icon={CloseIcon} label={tc("close")} variant="secondary" onClick={close} />
-          </div>
 
-          <nav
-            aria-label={t("navLabel")}
-            onClick={(event) => (event.target as HTMLElement).closest("a") && close()}
-            className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3.5"
-          >
-            {/* Member Identity / Sign-In Card */}
-            <div className="flex flex-col gap-2 rounded-card border border-line bg-paper/75 p-3">
-              <AccountLink className="flex items-center gap-3 rounded-control p-1 transition-colors hover:bg-surface">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-soft text-sm font-bold text-orange-text ring-1 ring-orange/30">
+            <div className="mt-3.5 flex flex-col gap-2" onClick={(event) => (event.target as HTMLElement).closest("a") && close()}>
+              <AccountLink className="path-tile press flex items-center gap-3 rounded-[18px] bg-white/[0.06] p-2.5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1]">
+                <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-flame text-sm font-bold text-white shadow-[0_10px_22px_-12px_var(--orange-glow)]">
                   {user?.avatarStorageKey ? (
                     // eslint-disable-next-line @next/next/no-img-element -- API media served through local rewrite
                     <img src={mediaUrl(user.avatarStorageKey)} alt="" className="h-full w-full object-cover" />
                   ) : user ? (
                     <span aria-hidden="true">{initials(user.fullName || user.email)}</span>
                   ) : (
-                    <UserIcon size={18} />
+                    <UserIcon size={19} />
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <b className="truncate text-sm text-ink">{user ? (user.fullName || t("account")) : t("account")}</b>
-                  <span dir={user ? "ltr" : undefined} className="truncate text-start text-xs text-ink-muted">
+                  <b className="truncate text-sm text-white">{user ? (user.fullName || t("account")) : t("account")}</b>
+                  <span dir={user ? "ltr" : undefined} className="truncate text-start text-xs text-white/65">
                     {user ? user.email : t("mobileSignInHint")}
                   </span>
                 </span>
+                <span aria-hidden="true" className="path-arrow flex text-white/55"><ArrowEndIcon size={16} /></span>
               </AccountLink>
               {isStaffUser ? (
                 <Link
                   href="/admin"
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-control border border-orange/35 bg-orange-soft/65 px-3 text-xs font-bold text-orange-text transition-colors hover:bg-orange-soft"
+                  className="press flex h-9 items-center justify-center gap-1.5 rounded-control bg-white/[0.08] px-3 text-xs font-bold text-white ring-1 ring-orange/45 transition-colors hover:bg-white/[0.14]"
                 >
                   <SparkleIcon size={13} />
                   <span>{t("mobileAdmin")}</span>
                 </Link>
               ) : null}
             </div>
+          </div>
 
-            {/* Featured Hardware Quick Cards */}
+          <nav
+            aria-label={t("navLabel")}
+            onClick={(event) => (event.target as HTMLElement).closest("a") && close()}
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3.5 [&>*]:shrink-0"
+          >
             <div className="grid grid-cols-2 gap-2.5">
               <Link
                 href="/builder"
-                className="flex flex-col justify-between gap-2 rounded-card border border-orange/35 bg-orange-soft/65 p-3 transition-colors hover:border-orange"
+                data-theme="dark"
+                className="path-tile press bg-forge relative isolate flex flex-col justify-between gap-3 overflow-hidden rounded-card p-3 shadow-soft ring-1 ring-orange/40"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-control accent-strong shadow-soft">
-                  <CpuIcon size={16} />
+                <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-[11px] bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)]">
+                  <CpuIcon size={17} />
                 </span>
-                <div className="flex flex-col gap-0.5">
-                  <b className="text-xs text-ink">{t("builder")}</b>
-                  <span className="text-[11px] leading-4 text-ink-muted">{t("mobileBuilderHint")}</span>
-                </div>
+                <span className="flex flex-col gap-0.5">
+                  <b className="text-[13px] text-white">{t("builder")}</b>
+                  <span className="text-[11px] leading-4 text-white/65">{t("mobileBuilderHint")}</span>
+                </span>
               </Link>
-
               <Link
                 href="/warranty"
-                className="flex flex-col justify-between gap-2 rounded-card border border-line bg-paper/75 p-3 transition-colors hover:border-orange/45"
+                className="path-tile press flex flex-col justify-between gap-3 rounded-card border border-line bg-surface p-3 shadow-soft transition-colors hover:border-orange/45"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-control border border-line bg-surface text-orange-text">
-                  <ShieldIcon size={16} />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <b className="text-xs text-ink">{t("mobileWarranty")}</b>
+                <span aria-hidden="true" className="icon-tile size-9 rounded-[11px]"><ShieldIcon size={17} /></span>
+                <span className="flex flex-col gap-0.5">
+                  <b className="text-[13px] text-ink">{t("mobileWarranty")}</b>
                   <span className="text-[11px] leading-4 text-ink-muted">{t("mobileWarrantyHint")}</span>
-                </div>
+                </span>
               </Link>
             </div>
 
-            {/* Storefront Quick Links */}
-            <div className="flex flex-col gap-1">
-              <span className="px-2 text-[11px] font-bold tracking-wide text-ink-muted">{t("mobilePages")}</span>
-              <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0">
-                <li>
-                  <Link href="/builds" className="flex min-h-10 items-center gap-2 rounded-control border border-line/70 bg-paper/60 px-2.5 text-xs font-bold text-ink hover:border-orange/45">
-                    <span className="text-orange-text"><CaseIcon size={15} /></span>
-                    <span>{t("builds")}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/services" className="flex min-h-10 items-center gap-2 rounded-control border border-line/70 bg-paper/60 px-2.5 text-xs font-bold text-ink hover:border-orange/45">
-                    <span className="text-orange-text"><WrenchIcon size={15} /></span>
-                    <span>{t("services")}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/products?condition=New" className="flex min-h-10 items-center gap-2 rounded-control border border-line/70 bg-paper/60 px-2.5 text-xs font-bold text-ink hover:border-orange/45">
-                    <span className="text-orange-text"><SparkleIcon size={15} /></span>
-                    <span>{t("new")}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/products?condition=Used" className="flex min-h-10 items-center gap-2 rounded-control border border-line/70 bg-paper/60 px-2.5 text-xs font-bold text-ink hover:border-orange/45">
-                    <span className="text-ink-muted"><BoxIcon size={15} /></span>
-                    <span>{t("used")}</span>
-                  </Link>
-                </li>
+            <MenuSection title={t("mobilePages")}>
+              <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-2">
+                <PageTile href="/builds" icon={CaseIcon} label={t("builds")} />
+                <PageTile href="/services" icon={WrenchIcon} label={t("services")} />
+                <PageTile href="/products?condition=New" icon={SparkleIcon} label={t("new")} />
+                <PageTile href="/products?condition=Used" icon={BoxIcon} label={t("used")} />
               </ul>
-            </div>
+            </MenuSection>
 
-            {/* Collapsible Hardware Categories */}
             {categories.length > 0 ? (
-              <div className="flex flex-col gap-1 border-t border-line pt-3">
-                <span className="px-2 text-[11px] font-bold tracking-wide text-ink-muted">{t("mobileCategories")}</span>
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              <MenuSection title={t("mobileCategories")}>
+                <ul className="m-0 flex list-none flex-col p-1.5">
                   {categories.map((category) => {
                     const hasChildren = category.children.length > 0;
                     const isOpen = expanded.has(category.slug);
                     return (
-                      <li key={category.slug} className="flex flex-col rounded-control border border-transparent hover:border-line/60">
+                      <li key={category.slug} className="flex flex-col">
                         <div className="flex items-center">
                           <Link href={categoryHref(category.slug)} className={`${rowClass} flex-1`}>
-                            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-paper text-orange-text">
+                            <span aria-hidden="true" className="icon-tile size-8 rounded-[10px]">
                               <CategoryIcon slug={category.slug} size={16} />
                             </span>
                             <span className="truncate">{localizedName(category, locale)}</span>
@@ -188,7 +183,7 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
                               aria-expanded={isOpen}
                               aria-label={localizedName(category, locale)}
                               onClick={() => toggleCategory(category.slug)}
-                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-ink-muted hover:bg-paper hover:text-ink"
+                              className={`flex size-10 shrink-0 items-center justify-center rounded-control transition-colors ${isOpen ? "bg-orange-soft text-orange-text" : "text-ink-muted hover:bg-sunken hover:text-ink"}`}
                             >
                               <span className={`flex transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}>
                                 <ChevronDownIcon size={16} />
@@ -198,10 +193,10 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
                         </div>
 
                         {hasChildren && isOpen ? (
-                          <ul className="m-0 flex list-none flex-col gap-0.5 border-s-2 border-orange/30 py-1 ps-3 ms-6">
+                          <ul className="m-0 mb-1 flex list-none flex-col gap-0.5 border-s-2 border-orange/40 py-1 ps-3 ms-6">
                             {category.children.map((child) => (
                               <li key={child.slug}>
-                                <Link href={categoryHref(child.slug)} className="flex min-h-9 items-center rounded-control px-2.5 text-xs font-medium text-ink-muted hover:bg-paper hover:text-ink">
+                                <Link href={categoryHref(child.slug)} className="flex min-h-9 items-center rounded-control px-2.5 text-[13px] font-medium text-ink-muted transition-colors hover:bg-sunken hover:text-ink">
                                   {localizedName(child, locale)}
                                 </Link>
                               </li>
@@ -212,19 +207,17 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
                     );
                   })}
                 </ul>
-              </div>
+              </MenuSection>
             ) : null}
 
-            <div className="border-t border-line pt-2">
-              <Link href="/faq" className={rowClass}>
-                <span className="text-ink-muted"><HelpIcon size={17} /></span>
-                <span>{t("mobileFaq")}</span>
-              </Link>
-            </div>
+            <Link href="/faq" className="hover-tile flex min-h-12 items-center gap-2.5 rounded-card border border-line bg-surface px-3 text-sm font-semibold text-ink shadow-soft transition-colors hover:border-orange/45">
+              <span aria-hidden="true" className="icon-tile size-8 rounded-[10px]"><HelpIcon size={16} /></span>
+              <span className="flex-1">{t("mobileFaq")}</span>
+              <span aria-hidden="true" className="flex text-ink-muted"><ArrowEndIcon size={15} /></span>
+            </Link>
           </nav>
 
-          {/* Bottom Preferences Bar */}
-          <div className="flex items-center justify-between gap-2 border-t border-line bg-paper/75 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-t border-line bg-surface px-4 py-3">
             {englishEnabled ? <div className="flex-1"><LocaleSwitch fullWidth /></div> : <span />}
             <ThemeToggle />
           </div>

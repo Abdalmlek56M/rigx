@@ -177,7 +177,6 @@
     "searchEmpty": "No parts match “{query}”.",
     "searchFailed": "Search is unavailable right now. Press Enter to see the results.",
     "searchAll": "All results for “{query}”",
-    "mobileLocation": "Abu Youssef, Agami — Alexandria",
     "mobileBuilderHint": "Live compatibility & wattage",
     "mobileWarranty": "Warranty & Tracking",
     "mobileWarrantyHint": "Check by serial or order ref",
@@ -186,7 +185,8 @@
     "mobileAdmin": "Admin panel",
     "mobileSignInHint": "Track orders, warranties & invoices",
     "mobileFaq": "FAQs",
-    "allProducts": "All products"
+    "allProducts": "All products",
+    "mobileTagline": "New and used parts, ready-built PCs"
   },
   "locale": {
     "switchAria": "Choose language",
@@ -635,7 +635,7 @@
       "validity": "Prices as of the pricing date."
     },
     "blueprint": {
-      "title": "Case blueprint",
+      "title": "Live preview",
       "label": "{count} of {total} parts chosen",
       "partEmpty": "{slot}: not chosen yet",
       "partFilled": "{slot}: {model}",
@@ -643,7 +643,8 @@
       "legendOff": "Not chosen",
       "boardFacts": "What the drawing shows of the motherboard",
       "ramSlots": "Memory slots: {used} of {total}",
-      "wifi": "Wi-Fi"
+      "wifi": "Wi-Fi",
+      "complete": "Complete"
     },
     "power": {
       "label": "Estimated power",
@@ -2264,6 +2265,16 @@
         "readyAdvance": "Next step ready: {action}",
         "readyComplete": "Delivered and paid — ready to complete the order.",
         "completed": "All steps for this order are completed."
+      },
+      "bulk": {
+        "ready": "{count, plural, one {# new order ready to confirm} other {# new orders ready to confirm}}",
+        "selectAll": "Select all",
+        "clear": "Clear selection",
+        "picked": "Selected: {count}",
+        "confirm": "Confirm selected",
+        "pick": "Select order {ref}",
+        "done": "{count, plural, one {# order confirmed.} other {# orders confirmed.}}",
+        "partial": "{done} confirmed, {failed} could not be confirmed. Check the rest in the list."
       }
     },
     "requests": {

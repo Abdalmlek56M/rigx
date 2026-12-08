@@ -3,9 +3,8 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Schemas } from "@rigx/api-client";
-import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { CaseIcon, WifiIcon } from "@/components/ui/icons";
+import { CaseIcon, CheckIcon, WifiIcon } from "@/components/ui/icons";
 import { joinValues } from "@/lib/format";
 import { BLUEPRINT_HEIGHT, BLUEPRINT_WIDTH, type Shape } from "./blueprint-geometry";
 import { GLASS, slotDrawings } from "./blueprint-shapes";
@@ -49,6 +48,8 @@ function slotLabel(name: string, entry: BlueprintSlot, layout: PcLayout): string
  * specs (`pcLayout`). The slot being chosen glows; a part that clashes with another is tinted. The picture turns a little with the mouse or
  * a sideways drag (`useTilt`), the glass moving a touch more than the parts. A click on a part chooses its slot (the slot list stays the
  * keyboard way, so the drawing is not focusable).
+ * It sits on a dark forge panel in both themes: a power rail with one segment per slot, a HUD stage (grid, corner marks, a slow scan line,
+ * an orange glow that grows with the build) and the slot being chosen under it with a pulsing beacon.
  */
 export function CaseBlueprint({ slots, parts, issues, active, onSelect }: CaseBlueprintProps) {
   const t = useTranslations("builder.blueprint");
@@ -70,18 +71,41 @@ export function CaseBlueprint({ slots, parts, issues, active, onSelect }: CaseBl
 
   const activeEntry = drawn.find((entry) => entry.slot === active) ?? null;
   const activeName = active ? (names[active] ?? active) : null;
+  const progress = drawn.length > 0 ? filled / drawn.length : 0;
+  const complete = drawn.length > 0 && filled === drawn.length;
 
   return (
-    <Card
-      title={t("title")}
-      icon={CaseIcon}
-      padding="sm"
-      actions={<span dir="ltr"><StatusBadge tone={filled === drawn.length && filled > 0 ? "success" : "neutral"}>{filled} / {drawn.length}</StatusBadge></span>}
+    <section
+      data-theme="dark" aria-labelledby={`${id}-title`} data-complete={complete ? "true" : undefined}
+      className="bp-panel bg-forge relative isolate flex flex-col overflow-hidden rounded-panel shadow-lift"
     >
-      <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex w-full flex-col items-center rounded-card border border-line/80 bg-paper/75 px-2 py-3">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4">
+        <h2 id={`${id}-title`} className="m-0 flex min-w-0 items-center gap-2.5 type-section-title text-white">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)]">
+            <CaseIcon size={18} />
+          </span>
+          {t("title")}
+        </h2>
+        {complete ? (
+          <StatusBadge tone="success" icon={CheckIcon}>{t("complete")}</StatusBadge>
+        ) : (
+          <span dir="ltr" aria-label={t("label", { count: filled, total: drawn.length })} className="type-figure text-[22px] leading-none text-white">
+            {filled}<span className="text-white/45">/{drawn.length}</span>
+          </span>
+        )}
+      </div>
+
+      <ol aria-hidden="true" className="m-0 flex list-none gap-1 px-4 pt-3">
+        {drawn.map((entry) => (
+          <li key={entry.slot} className="bp-seg h-1.5 flex-1 rounded-full" data-state={entry.filled ? "on" : "off"} data-active={entry.active ? "true" : undefined} />
+        ))}
+      </ol>
+
+      <div className="flex flex-col items-center gap-3 p-3">
+        <div className="bp-hud relative flex w-full flex-col items-center overflow-hidden rounded-[20px] px-2 py-4" style={{ "--bp-progress": progress } as CSSProperties}>
+          <span aria-hidden="true" className="bp-scan" />
           <div
-            className="bp-stage w-full max-w-[320px]"
+            className="bp-stage relative w-full max-w-[320px]"
             style={style}
             {...tiltHandlers}
           >
@@ -109,7 +133,7 @@ export function CaseBlueprint({ slots, parts, issues, active, onSelect }: CaseBl
                 <stop offset="1" stopColor="#e8f1fb" stopOpacity="0.12" />
               </linearGradient>
               <radialGradient id={`${id}-chamber`} cx="0.52" cy="0.48" r="0.5">
-                <stop offset="0" stopColor="#ff6b2c" stopOpacity={filled > 0 ? "0.18" : "0.05"} />
+                <stop offset="0" stopColor="#ff6b2c" stopOpacity={String(0.06 + progress * 0.22)} />
                 <stop offset="1" stopColor="#ff6b2c" stopOpacity="0" />
               </radialGradient>
             </defs>
@@ -164,31 +188,33 @@ export function CaseBlueprint({ slots, parts, issues, active, onSelect }: CaseBl
         </div>
 
         {activeEntry && activeName ? (
-          <div className="flex w-full items-center justify-between gap-2 rounded-control border border-line bg-paper px-3 py-1.5 text-xs">
-            <span className="font-bold text-orange-text">{activeName}</span>
-            <span dir={activeEntry.filled ? "ltr" : undefined} className="min-w-0 truncate font-semibold text-ink-muted [unicode-bidi:isolate]">
+          <div className="flex w-full items-center gap-2.5 rounded-[14px] bg-white/[0.06] px-3 py-2 text-xs ring-1 ring-white/10">
+            <span aria-hidden="true" className="bp-beacon" />
+            <span className="shrink-0 font-bold text-white">{activeName}</span>
+            <span dir={activeEntry.filled ? "ltr" : undefined} className="min-w-0 flex-1 truncate text-end font-semibold text-white/65 [unicode-bidi:isolate]">
               {activeEntry.filled ? joinValues(activeEntry.models, locale) : t("legendOff")}
             </span>
           </div>
         ) : null}
 
         {parts.some((part) => part.slot === "BOARD") ? (
-          <ul aria-label={t("boardFacts")} className="m-0 flex list-none flex-wrap items-center justify-center gap-1.5 p-0 text-xs font-semibold">
-            <li dir="ltr" className="rounded-full border border-line bg-paper px-2.5 py-1">{BOARD_NAMES[layout.board]}</li>
-            <li className="rounded-full border border-line bg-paper px-2.5 py-1">{t("ramSlots", { used: layout.sticks, total: layout.ramSlots })}</li>
+          <ul aria-label={t("boardFacts")} className="m-0 flex list-none flex-wrap items-center justify-center gap-1.5 p-0 text-xs font-semibold text-white/85">
+            <li dir="ltr" className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-white/10">{BOARD_NAMES[layout.board]}</li>
+            <li className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-white/10">{t("ramSlots", { used: layout.sticks, total: layout.ramSlots })}</li>
             {layout.wifi ? (
-              <li className="inline-flex items-center gap-1 rounded-full bg-orange-soft px-2.5 py-1 text-orange-text">
+              <li className="inline-flex items-center gap-1 rounded-full bg-orange/15 px-2.5 py-1 text-orange-text ring-1 ring-orange/30">
                 <span aria-hidden="true" className="flex"><WifiIcon size={13} /></span>
                 {t("wifi")}
               </li>
             ) : null}
           </ul>
         ) : null}
-        <ul className="m-0 flex list-none items-center justify-center gap-4 p-0 text-xs text-ink-muted">
-          <li className="flex items-center gap-1.5"><span aria-hidden="true" className="bp-key" data-state="filled" />{t("legendOn")}</li>
-          <li className="flex items-center gap-1.5"><span aria-hidden="true" className="bp-key" data-state="empty" />{t("legendOff")}</li>
-        </ul>
       </div>
-    </Card>
+
+      <ul className="m-0 flex list-none items-center justify-center gap-5 border-t border-white/10 px-4 py-2.5 text-xs font-medium text-white/65">
+        <li className="flex items-center gap-1.5"><span aria-hidden="true" className="bp-key" data-state="filled" />{t("legendOn")}</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden="true" className="bp-key" data-state="empty" />{t("legendOff")}</li>
+      </ul>
+    </section>
   );
 }

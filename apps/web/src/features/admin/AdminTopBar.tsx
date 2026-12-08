@@ -63,15 +63,15 @@ export function AdminTopBar({
   const ActiveIcon = active ? AREA_ICONS[active.key] : BoxIcon;
 
   return (
-    <header className="admin-topbar sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4 md:px-7">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <header className="admin-topbar sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line px-4 sm:gap-3 md:px-7">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
         <button
           type="button" onClick={onOpenMenu} aria-label={t("shell.openMenu")}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-ink hover:bg-paper md:hidden"
         >
           <MenuIcon size={18} />
         </button>
-        <Link href="/admin" aria-label={t("shell.home")} className="text-ink md:hidden"><Logo width={84} /></Link>
+        <Link href="/admin" aria-label={t("shell.home")} className="text-ink md:hidden"><Logo width={72} /></Link>
         <div className="hidden min-w-0 items-center gap-2 text-sm md:flex">
           <Link href="/admin" className="font-medium text-ink-muted hover:text-ink">{t("shell.eyebrow")}</Link>
           {active ? (
@@ -87,20 +87,20 @@ export function AdminTopBar({
       </div>
 
       <button
-        type="button" onClick={onOpenPalette} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-10 max-w-md flex-1 items-center gap-2.5 rounded-full border border-line bg-paper px-3.5 text-sm text-ink-muted transition-colors hover:border-input-line hover:text-ink"
+        type="button" onClick={onOpenPalette} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label={t("shell.topBar.searchPlaceholder")}
+        className="flex size-10 shrink-0 items-center justify-center gap-2.5 rounded-full border border-line bg-paper text-sm text-ink-muted transition-colors hover:border-input-line hover:text-ink sm:w-auto sm:max-w-md sm:flex-1 sm:shrink sm:justify-start sm:px-3.5"
       >
         <span className="flex text-orange-text"><SearchIcon size={16} /></span>
-        <span className="min-w-0 flex-1 truncate text-start">{t("shell.topBar.searchPlaceholder")}</span>
+        <span className="hidden min-w-0 flex-1 truncate text-start sm:block">{t("shell.topBar.searchPlaceholder")}</span>
         <kbd dir="ltr" className="hidden rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-muted sm:inline-block">Ctrl K</kbd>
       </button>
 
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         {quickItems.length > 0 ? (
           <div ref={menuRef} className="relative">
             <button
               type="button" aria-expanded={quickOpen} aria-haspopup="menu" onClick={() => setQuickOpen((open) => !open)}
-              className="buy-sweep inline-flex h-10 items-center gap-2 rounded-full bg-orange px-4 text-xs font-bold text-on-orange shadow-soft sm:text-sm"
+              className="buy-sweep inline-flex h-10 items-center gap-1.5 rounded-full bg-orange px-3 text-xs font-bold text-on-orange shadow-soft sm:gap-2 sm:px-4 sm:text-sm"
             >
               <PlusIcon size={16} />
               <span className="hidden sm:inline">{t("shell.quickCreate.button")}</span>

@@ -343,6 +343,150 @@
   }
 }
 
+/* —— The forge panel around the picture (4.13): power rail, HUD stage, scan line, beacon. —— */
+.bp-panel {
+  --bp-soft-glow: color-mix(in srgb, var(--orange) 28%, transparent);
+}
+
+/* One segment per slot: lit flame once chosen; the slot being chosen breathes. */
+.bp-seg {
+  background: color-mix(in srgb, var(--pc-white) 10%, transparent);
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.bp-seg[data-state="on"] {
+  background: linear-gradient(90deg, var(--orange), var(--orange-deep));
+  box-shadow: 0 0 8px var(--bp-soft-glow);
+}
+
+.bp-seg[data-active="true"] {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange) 70%, transparent), 0 0 10px var(--bp-soft-glow);
+}
+
+.bp-panel[data-complete="true"] .bp-seg {
+  background: linear-gradient(90deg, var(--success), color-mix(in srgb, var(--success) 70%, var(--orange)));
+}
+
+/* The stage: a sunken well with a faint grid, an orange glow that grows with the build (`--bp-progress`, 0..1) and four corner marks. */
+.bp-hud {
+  isolation: isolate;
+  background:
+    linear-gradient(color-mix(in srgb, var(--pc-white) 4.5%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, color-mix(in srgb, var(--pc-white) 4.5%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+    color-mix(in srgb, var(--pc-black) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc-white) 8%, transparent), inset 0 18px 40px -24px var(--pc-black);
+}
+
+.bp-hud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(58% 52% at 50% 58%, color-mix(in srgb, var(--orange) 34%, transparent), transparent 72%);
+  opacity: calc(0.12 + var(--bp-progress, 0) * 0.88);
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+
+.bp-hud::after {
+  --bp-corner: color-mix(in srgb, var(--orange) 70%, transparent);
+  content: "";
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--bp-corner) 0 0) top left / 14px 1.5px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) top left / 1.5px 14px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) top right / 14px 1.5px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) top right / 1.5px 14px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) bottom left / 14px 1.5px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) bottom left / 1.5px 14px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) bottom right / 14px 1.5px no-repeat,
+    linear-gradient(var(--bp-corner) 0 0) bottom right / 1.5px 14px no-repeat;
+}
+
+/* A slow scan line over the stage (motion only). */
+.bp-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+/* The slot being chosen: a flame dot with a ring that keeps opening. */
+.bp-beacon {
+  position: relative;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bp-scan {
+    display: block;
+    background: linear-gradient(180deg, transparent 44%, color-mix(in srgb, var(--orange) 13%, transparent) 50%, transparent 56%) 0 0 / 100% 240% no-repeat;
+    mix-blend-mode: screen;
+    animation: bp-scan 6.5s ease-in-out infinite;
+  }
+
+  .bp-beacon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1.5px solid var(--orange);
+    animation: bp-beacon 1.6s var(--ease-out, ease-out) infinite;
+  }
+
+  .bp-seg[data-active="true"] {
+    animation: bp-breathe 1.8s ease-in-out infinite;
+  }
+
+  /* The build is complete: the stage flashes once and the rail sweeps green. */
+  .bp-panel[data-complete="true"] .bp-hud::before {
+    animation: bp-power 1.4s var(--ease-out, ease-out) both;
+  }
+}
+
+@keyframes bp-scan {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes bp-beacon {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes bp-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes bp-power {
+  0% {
+    opacity: 1;
+    filter: brightness(2.2);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
 /* The key under the picture: a lit swatch and a faint, dashed one. */
 .bp-key {
   display: inline-block;

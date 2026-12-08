@@ -177,7 +177,6 @@
     "searchEmpty": "لا توجد قطع مطابقة لـ «{query}».",
     "searchFailed": "تعذّر البحث الآن. اضغط Enter لعرض النتائج.",
     "searchAll": "كل نتائج «{query}»",
-    "mobileLocation": "أبو يوسف، العجمي — الإسكندرية",
     "mobileBuilderHint": "توافق فوري وحساب واط",
     "mobileWarranty": "الضمان وتتبع الطلب",
     "mobileWarrantyHint": "استعلام بالكود أو المرجع",
@@ -186,7 +185,8 @@
     "mobileAdmin": "لوحة الإدارة",
     "mobileSignInHint": "تابع طلباتك والضمان والفواتير",
     "mobileFaq": "الأسئلة الشائعة",
-    "allProducts": "كل المنتجات"
+    "allProducts": "كل المنتجات",
+    "mobileTagline": "قطع جديدة ومستعملة وتجميعات جاهزة"
   },
   "locale": {
     "switchAria": "اختيار اللغة",
@@ -635,7 +635,7 @@
       "validity": "الأسعار حسب تاريخ التسعير."
     },
     "blueprint": {
-      "title": "مخطط الجهاز",
+      "title": "معاينة الجهاز",
       "label": "{count} من {total} قطع مختارة",
       "partEmpty": "{slot}: لم تُختر بعد",
       "partFilled": "{slot}: {model}",
@@ -643,7 +643,8 @@
       "legendOff": "غير مختارة",
       "boardFacts": "ما يظهر في المخطط من اللوحة الأم",
       "ramSlots": "فتحات الرام: {used} من {total}",
-      "wifi": "واي فاي"
+      "wifi": "واي فاي",
+      "complete": "مكتملة"
     },
     "power": {
       "label": "الاستهلاك المتوقع",
@@ -2264,6 +2265,16 @@
         "readyAdvance": "الخطوة التالية المتاحة: {action}",
         "readyComplete": "تم التسليم والدفع — يمكنك إكمال وإغلاق الطلب الآن.",
         "completed": "اكتملت جميع مراحل هذا الطلب بنجاح."
+      },
+      "bulk": {
+        "ready": "{count, plural, one {طلب جديد جاهز للتأكيد} other {# طلبات جديدة جاهزة للتأكيد}}",
+        "selectAll": "تحديد الكل",
+        "clear": "إلغاء التحديد",
+        "picked": "المحدد: {count}",
+        "confirm": "تأكيد المحدد",
+        "pick": "تحديد الطلب {ref}",
+        "done": "{count, plural, one {تم تأكيد طلب واحد.} other {تم تأكيد # طلبات.}}",
+        "partial": "تم تأكيد {done}، وتعذّر تأكيد {failed}. راجع الطلبات المتبقية من القائمة."
       }
     },
     "requests": {

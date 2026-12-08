@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   statusCounts,
+  confirmableOrders,
   canSetPaymentStatus,
   canTakePayment,
   canMarkUnreachable,
@@ -227,5 +228,17 @@ describe("statusCounts", () => {
 
   it("is empty for no orders", () => {
     assert.deepEqual(statusCounts([]), {});
+  });
+});
+
+describe("confirmableOrders", () => {
+  it("keeps new orders that nothing holds back", () => {
+    const orders = [
+      { ...order(), id: "a" },
+      { ...order({ isBlacklisted: true }), id: "b" },
+      { ...order({ isBlacklisted: true, paymentStatus: "Paid" }), id: "c" },
+      { ...order({ status: "Confirmed" }), id: "d" }
+    ];
+    assert.deepEqual(confirmableOrders(orders as never[]).map((entry: { id: string }) => entry.id), ["a", "c"]);
   });
 });

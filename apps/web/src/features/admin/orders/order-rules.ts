@@ -77,6 +77,11 @@ export function nextStatusBlock(order: OrderState): "blacklist" | "upfront" | nu
   return null;
 }
 
+/** The listed orders that can be confirmed together from the list: new ones that nothing holds back (same rule as the row step). */
+export function confirmableOrders<T extends OrderState>(orders: readonly T[]): T[] {
+  return orders.filter((order) => order.status === "New" && nextStatusBlock(order) === null);
+}
+
 /** Complete is offered from Delivered; it needs Paid when payment is required, else Paid (pickup paid at the store) or an explicit waiver. */
 export function completeBlock(order: OrderState): "notDelivered" | "unpaid" | "notWaived" | null {
   if (order.status !== "Delivered") return "notDelivered";

@@ -19,8 +19,8 @@ import { BlacklistPanel } from "./BlacklistPanel";
 import { OrderDetail } from "./OrderDetail";
 import { OrderNextStep } from "./OrderNextStep";
 import { OrderStatusBadge, OrderTabs, PaymentStatusBadge } from "./OrderBadges";
-import { fetchOrders, type Order } from "./orders-api";
-import { filterOrders, matchesOrderTodo, orderContent, orderTodoKey, ORDER_CHANNELS, reservationState, statusCounts } from "./order-rules";
+import { fetchOrders, setOrderStatus, type Order } from "./orders-api";
+import { confirmableOrders, filterOrders, matchesOrderTodo, orderContent, orderTodoKey, ORDER_CHANNELS, reservationState, statusCounts } from "./order-rules";
 
 const FILTERS = { status: "", channel: "", q: "", id: "", todo: "" };
 
@@ -35,7 +35,33 @@ function ReservationCell({ order }: { order: Order }) {
   return <span className="text-ink-muted">{t("none")}</span>;
 }
 
-/** ADM-Orders: the order list with status tabs, quick triage pills, balanced columns, drawer detail, and blacklist. */
+/**
+ * The bar over the list when new orders can be confirmed together: how many are ready, select all / clear, and one button that
+ * confirms the picked ones one after another (each with its own row version), then says how many went through.
+ */
+function BulkConfirmBar({ ready, picked, busy, onPickAll, onClear, onConfirm }: {
+  ready: number;
+  picked: number;
+  busy: boolean;
+  onPickAll: () => void;
+  onClear: () => void;
+  onConfirm: () => void;
+}) {
+  const t = useTranslations("admin.orders.bulk");
+  return (
+    <div className={`flex flex-wrap items-center gap-2.5 rounded-card border bg-surface px-3 py-2.5 shadow-soft transition-colors ${picked > 0 ? "border-orange/45" : "border-line"}`}>
+      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-orange-soft text-orange-text"><CheckIcon size={17} /></span>
+      <span className="text-sm font-semibold text-ink">{t("ready", { count: ready })}</span>
+      <Button size="sm" variant="ghost" onClick={picked === ready ? onClear : onPickAll}>{picked === ready ? t("clear") : t("selectAll")}</Button>
+      <span className="ms-auto flex flex-wrap items-center gap-2.5">
+        <span aria-live="polite" className="text-sm font-bold text-ink">{t("picked", { count: picked })}</span>
+        <Button size="sm" variant="primary" icon={CheckIcon} loading={busy} disabled={picked === 0} onClick={onConfirm}>{t("confirm")}</Button>
+      </span>
+    </div>
+  );
+}
+
+/** ADM-Orders: the order list with status tabs, quick triage pills, balanced columns, drawer detail, bulk confirm and blacklist. */
 export function Orders() {
   const t = useTranslations("admin.orders");
   const locale = useLocale();
@@ -55,12 +81,41 @@ export function Orders() {
   // Bumped when the blacklist changes: the open order and the panel read it again.
   const [blacklistVersion, setBlacklistVersion] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
+  const [confirming, setConfirming] = useState(false);
 
   const todo = orderTodoKey(values.todo);
   const tableState: Load<readonly Order[]> = useMemo(
     () => (state.status === "ready" ? { status: "ready", data: filterOrders(state.data, values).filter((order) => matchesOrderTodo(order, todo)) } : state),
     [state, values, todo]
   );
+  const confirmable = useMemo(() => (canApprove && tableState.status === "ready" ? confirmableOrders(tableState.data) : []), [canApprove, tableState]);
+  const confirmableIds = new Set(confirmable.map((order) => order.id));
+  const pickedOrders = confirmable.filter((order) => picked.has(order.id));
+  const togglePicked = (id: string) => setPicked((current) => {
+    const next = new Set(current);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
+
+  async function confirmPicked() {
+    setConfirming(true);
+    let done = 0;
+    for (const order of pickedOrders) {
+      try {
+        await setOrderStatus(order.id, "Confirmed", null, order.rowVersion);
+        done += 1;
+      } catch {
+        // Counted below: the order changed meanwhile or the server refused it; the list reloads either way.
+      }
+    }
+    const failed = pickedOrders.length - done;
+    toast(failed === 0 ? t("bulk.done", { count: done }) : t("bulk.partial", { done, failed }), failed === 0 ? "success" : "error");
+    setPicked(new Set());
+    setConfirming(false);
+    reload();
+  }
+
   const blacklistChanged = () => {
     setBlacklistVersion((version) => version + 1);
     reload();
@@ -75,11 +130,24 @@ export function Orders() {
     }
   }
 
+  const pickColumn: Column<Order> = {
+    key: "pick",
+    header: "",
+    width: "4%",
+    cell: (order) => (confirmableIds.has(order.id) ? (
+      <input
+        type="checkbox" checked={picked.has(order.id)} onChange={() => togglePicked(order.id)} aria-label={t("bulk.pick", { ref: order.reference })}
+        className="size-4 cursor-pointer accent-[var(--orange)]"
+      />
+    ) : null)
+  };
+
   const columns: Column<Order>[] = [
+    ...(canApprove ? [pickColumn] : []),
     {
       key: "order",
       header: t("columns.order"),
-      width: "17%",
+      width: canApprove ? "15%" : "17%",
       cell: (order) => (
         <span className="flex flex-col items-start gap-0.5">
           <button
@@ -118,7 +186,7 @@ export function Orders() {
     {
       key: "content",
       header: t("columns.content"),
-      width: "13%",
+      width: canApprove ? "11%" : "13%",
       cell: (order) => {
         const { first, more } = orderContent(order);
         return (
@@ -181,6 +249,12 @@ export function Orders() {
           options={[{ value: "", label: t("channels.All") }, ...ORDER_CHANNELS.map((channel) => ({ value: channel, label: t(`channels.${channel}`) }))]}
         />
       </FilterBar>
+      {confirmable.length > 0 ? (
+        <BulkConfirmBar
+          ready={confirmable.length} picked={pickedOrders.length} busy={confirming}
+          onPickAll={() => setPicked(new Set(confirmable.map((order) => order.id)))} onClear={() => setPicked(new Set())} onConfirm={() => void confirmPicked()}
+        />
+      ) : null}
       <DataTable label={t("title")} columns={columns} state={tableState} onRetry={reload} rowKey={(order) => order.id} empty={t("empty")} />
       {state.status === "ready" && state.data.length >= LIST_LIMIT ? <p className="m-0 text-sm text-ink-muted">{t("newestOnly", { count: LIST_LIMIT })}</p> : null}
       <ModalSheet open={values.id !== ""} onClose={() => set({ id: "" })} label={t("detail.heading")} edge="end" fullHeight wide>

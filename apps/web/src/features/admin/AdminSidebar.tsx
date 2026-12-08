@@ -68,7 +68,7 @@ export function AdminSidebar({ user, groups, active, badges, collapsed, onToggle
         >
           <SearchIcon size={16} />
           <span className="min-w-0 flex-1 text-start font-normal">{tPalette("open")}</span>
-          <kbd dir="ltr" className="rounded-sm border border-footer-line px-1.5 font-mono text-[11px] font-normal">Ctrl K</kbd>
+          <kbd dir="ltr" className="hidden rounded-sm border border-footer-line px-1.5 font-mono text-[11px] font-normal [@media(pointer:fine)]:inline">Ctrl K</kbd>
         </button>
       </div>
 
