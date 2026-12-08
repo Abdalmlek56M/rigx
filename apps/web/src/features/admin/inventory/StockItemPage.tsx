@@ -3,8 +3,8 @@
 import { useCallback, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ConditionBadge } from "@/components/ui/ConditionBadge";
-import { ArrowBackIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ArrowBackIcon, BoxIcon, DocumentIcon, ListIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import { useLoad } from "@/lib/hooks/use-load";
@@ -13,6 +13,7 @@ import { fetchCategories } from "../categories/categories-api";
 import { buttonClass, buttonIconSize } from "../kit/Button";
 import { ErrorPanel, LoadingCard } from "../kit/LoadState";
 import { PageHeader } from "../kit/PageHeader";
+import { SectionCard } from "../kit/SectionCard";
 import { PhotoGallery } from "../stock/PhotoGallery";
 import { usePartners } from "../stock/use-partners";
 import { usePermissions } from "../use-permissions";
@@ -26,6 +27,8 @@ import type { StockItem } from "./inventory-api";
 /** `/admin/inventory/[id]`: one stock item's control page: actions, details form, photos, units and change history. */
 export function StockItemPage({ id }: { id: string }) {
   const t = useTranslations("admin.inventory.detail");
+  const units = useTranslations("admin.inventory.units");
+  const form = useTranslations("admin.inventory.form");
   const locale = useLocale();
   const { has } = usePermissions();
   const partners = usePartners(has("Finance.ViewReports"));
@@ -78,12 +81,15 @@ export function StockItemPage({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={item.code} actions={back} />
-      <section className={cardClass({ className: "gap-4" })}>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 dir="auto" className="m-0 text-[17px] font-bold [unicode-bidi:isolate]">{item.modelName}</h2>
-          <ConditionBadge condition={item.condition === "New" ? "New" : "Used"} />
-          <span className="text-xs text-ink-muted">{item.isPublished ? t("published") : t("notPublished")}</span>
-        </div>
+      <SectionCard
+        title={item.modelName} icon={BoxIcon}
+        actions={(
+          <>
+            <ConditionBadge condition={item.condition === "New" ? "New" : "Used"} />
+            <StatusBadge tone={item.isPublished ? "success" : "neutral"}>{item.isPublished ? t("published") : t("notPublished")}</StatusBadge>
+          </>
+        )}
+      >
         <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {facts.map((fact) => (
             <div key={fact.label} className="flex flex-col gap-0.5">
@@ -93,19 +99,19 @@ export function StockItemPage({ id }: { id: string }) {
           ))}
         </dl>
         <StockItemActions item={item} onChanged={refresh} />
-      </section>
-      <section className={cardClass({ className: "gap-4" })}>
+      </SectionCard>
+      <SectionCard title={units("title", { count: item.units.length })} icon={ListIcon}>
         <StockUnits item={item} partners={partners} canAssign={has("Finance.ManagePartnerAgreements")} canEditStockValue={canEdit && has("Inventory.ViewCosts")} showCosts={has("Inventory.ViewCosts")} onChanged={refresh} onStale={stale} />
-      </section>
+      </SectionCard>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
-          <section className={cardClass({ className: "gap-4" })}>
+          <SectionCard title={form("title")} icon={DocumentIcon}>
             <StockItemForm
               key={item.rowVersion} item={item} tree={tree} brands={brands} warrantyLabels={warrantyLabels} canEdit={canEdit} showCosts={has("Inventory.ViewCosts")}
               onSaved={setFresh}
               onStale={stale}
             />
-          </section>
+          </SectionCard>
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <PhotoGallery

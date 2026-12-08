@@ -10,14 +10,14 @@ import { RowAction } from "../kit/RowAction";
 import { FilterBar, FilterSelect } from "../kit/FilterBar";
 import { ErrorPanel, LoadingCard } from "../kit/LoadState";
 import { PageHeader } from "../kit/PageHeader";
+import { SectionCard } from "../kit/SectionCard";
 import { useUrlFilters } from "../kit/use-url-filters";
 import { useReveal } from "../kit/use-reveal";
 import { fetchFaqs, type Faq } from "./faq-api";
 import { FaqStatusBadge } from "./FaqActions";
 import { FaqForm } from "./FaqForm";
 import { FAQ_SCOPES, faqScopeKey } from "./faq-rules";
-import { PlusIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { HelpIcon, PlusIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 
 const FILTERS = { scope: "", id: "" };
@@ -38,7 +38,7 @@ export function FaqScreen() {
   const data = state.status === "ready" ? state.data : { faqs: [], categories: [] };
   const activeId = creating ? null : values.id || data.faqs[0]?.id || null;
   const selected = data.faqs.find((faq) => faq.id === activeId) ?? null;
-  const panelRef = useReveal<HTMLElement>(creating ? "new" : values.id || null);
+  const panelRef = useReveal<HTMLDivElement>(creating ? "new" : values.id || null);
   const names = new Map(flattenTree(data.categories, new Set()).map(({ node }) => [node.id, node.name]));
   const select = (id: string) => { setCreating(false); set({ id }); };
 
@@ -92,16 +92,17 @@ export function FaqScreen() {
           {state.status === "loading" ? <LoadingCard className="h-64" /> : (
             <DataTable label={t("title")} columns={columns} state={{ status: "ready", data: data.faqs }} onRetry={reload} rowKey={(faq) => faq.id} empty={t("empty")} />
           )}
-          <section ref={panelRef} className={cardClass({ className: "scroll-mt-20 gap-3" })}>
-            <h2 className="m-0 text-[17px] font-bold">{creating ? t("newTitle") : selected ? t("editTitle") : t("pick")}</h2>
-            {creating ? (
-              <FaqForm key="new" faq={null} categories={data.categories} onSaved={(saved) => { setCreating(false); set({ id: saved.id }); reload(); }} onDeleted={() => reload()} onStale={reload} onCancel={() => setCreating(false)} />
-            ) : selected ? (
-              <FaqForm key={`${selected.id}-${selected.rowVersion}`} faq={selected} categories={data.categories} onSaved={(saved) => { set({ id: saved.id }); reload(); }} onDeleted={() => { set({ id: "" }); reload(); }} onStale={reload} onCancel={() => set({ id: "" })} />
-            ) : (
-              <p className="m-0 text-sm text-ink-muted">{t("emptyEditor")}</p>
-            )}
-          </section>
+          <div ref={panelRef} className="scroll-mt-20 min-w-0">
+            <SectionCard title={creating ? t("newTitle") : selected ? t("editTitle") : t("pick")} icon={HelpIcon}>
+              {creating ? (
+                <FaqForm key="new" faq={null} categories={data.categories} onSaved={(saved) => { setCreating(false); set({ id: saved.id }); reload(); }} onDeleted={() => reload()} onStale={reload} onCancel={() => setCreating(false)} />
+              ) : selected ? (
+                <FaqForm key={`${selected.id}-${selected.rowVersion}`} faq={selected} categories={data.categories} onSaved={(saved) => { set({ id: saved.id }); reload(); }} onDeleted={() => { set({ id: "" }); reload(); }} onStale={reload} onCancel={() => set({ id: "" })} />
+              ) : (
+                <p className="m-0 text-sm text-ink-muted">{t("emptyEditor")}</p>
+              )}
+            </SectionCard>
+          </div>
         </div>
       )}
     </>

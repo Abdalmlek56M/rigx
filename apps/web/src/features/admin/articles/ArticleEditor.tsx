@@ -13,9 +13,9 @@ import { ArticlePublishCard } from "./ArticlePublishCard";
 import { createArticle, updateArticle, type Article, type ArticleDetail, type ArticleRevision } from "./articles-api";
 import { articleForm, articleValid, emptyArticleForm, slugify, toArticleInput, type ArticleForm as Form } from "./article-rules";
 import { isConflict } from "@/lib/api/conflict";
-import { SaveIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { DocumentIcon, LayersIcon, SaveIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 /** The article editor: bilingual text and blocks on the start side, publishing and metadata on the end side. */
 export function ArticleEditor({ detail, revisions, categories, onSaved, onDeleted, onStale, onCancel }: {
@@ -59,7 +59,7 @@ export function ArticleEditor({ detail, revisions, categories, onSaved, onDelete
       }}
     >
       <div className="flex min-w-0 flex-col gap-4">
-        <section className={cardClass({ className: "gap-3" })}>
+        <SectionCard title={t("sections.basics")} icon={DocumentIcon}>
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField label={t("fields.titleAr")} name="titleAr" dir="rtl" value={form.titleAr} onChange={(titleAr) => set({ titleAr })} error={errors.titleAr} required />
             <TextField
@@ -79,15 +79,15 @@ export function ArticleEditor({ detail, revisions, categories, onSaved, onDelete
             <TextAreaField label={t("fields.summaryAr")} name="summaryAr" dir="rtl" value={form.summaryAr} onChange={(summaryAr) => set({ summaryAr })} rows={3} error={errors.summaryAr} />
             <TextAreaField label={t("fields.summaryEn")} name="summaryEn" dir="ltr" value={form.summaryEn} onChange={(summaryEn) => set({ summaryEn })} rows={3} error={errors.summaryEn} />
           </div>
-        </section>
+        </SectionCard>
 
-        <section className={cardClass({ className: "gap-5" })}>
+        <SectionCard title={t("sections.content")} icon={LayersIcon}>
           <FormMessage message={errors.blocksAr ?? errors.blocksEn ?? null} />
           <ArticleBlocksEditor title={t("blocksArabic")} dir="rtl" rows={form.blocksAr} onChange={(blocksAr) => set({ blocksAr })} />
           <div className="border-t border-line pt-4">
             <ArticleBlocksEditor title={t("blocksEnglish")} dir="ltr" rows={form.blocksEn} onChange={(blocksEn) => set({ blocksEn })} />
           </div>
-        </section>
+        </SectionCard>
 
         <FormMessage message={submit.errors.general} />
         <div className="flex flex-wrap gap-2">

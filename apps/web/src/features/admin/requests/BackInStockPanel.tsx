@@ -6,9 +6,9 @@ import { formatDateTime, listSeparator } from "@/lib/format";
 import { useLoad } from "@/lib/hooks/use-load";
 import { useSubmit } from "../kit/use-submit";
 import { fetchBackInStock, markBackInStockSent } from "./requests-api";
-import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { BellIcon, CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Button, buttonClass, buttonIconSize } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 /** Notify-me requests whose model came back in stock and were not messaged yet. */
 export function BackInStockPanel({ onChanged }: { onChanged: () => void }) {
@@ -29,11 +29,8 @@ export function BackInStockPanel({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <div className="flex flex-col gap-0.5">
-        <h2 className="m-0 text-[17px] font-bold">{t("panelTitle")}</h2>
-        <p className="m-0 text-xs text-ink-muted">{t("panelNote")}</p>
-      </div>
+    <SectionCard title={t("panelTitle")} icon={BellIcon}>
+      <p className="m-0 text-xs text-ink-muted">{t("panelNote")}</p>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {state.data.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-control border border-line p-3 text-sm">
@@ -60,6 +57,6 @@ export function BackInStockPanel({ onChanged }: { onChanged: () => void }) {
         ))}
       </ul>
       {submit.dialog}
-    </section>
+    </SectionCard>
   );
 }

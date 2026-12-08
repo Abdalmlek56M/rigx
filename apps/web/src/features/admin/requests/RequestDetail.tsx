@@ -14,9 +14,10 @@ import { RequestReplyForm } from "./RequestReplyForm";
 import { RequestStatusBadge } from "./RequestBadges";
 import { canMarkBackInStockSent, requestTitle, requestTrail, requestTypeKey, type TrailStep } from "./request-labels";
 import { fetchRequest, fetchWhatsAppReply, markBackInStockSent, requestPhotoUrl, type RequestDetail as Detail } from "./requests-api";
-import { CheckIcon, CloseIcon, RefreshIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, InboxIcon, RefreshIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { cardClass } from "@/components/ui/Card";
 import { Button, IconButton, buttonClass, buttonIconSize } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 function Field({ label, value, mono = false }: { label: string; value: string | null; mono?: boolean }) {
   if (!value) return null;
@@ -109,16 +110,16 @@ export function RequestDetail({ id, onClose, onChanged }: { id: string; onClose:
   const typeLabel = requestTypeKey(request.type);
 
   return (
-    <section className={cardClass({ className: "gap-4" })}>
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h2 className="m-0 text-[17px] font-bold">{t("detail.heading", { type: t(`types.${typeLabel}`) })}</h2>
+    <SectionCard
+      title={t("detail.heading", { type: t(`types.${typeLabel}`) })} icon={InboxIcon}
+      actions={(
+        <>
           <span dir="ltr" className="font-mono text-[13px] text-orange-text">{request.code}</span>
           <RequestStatusBadge status={request.status} />
-        </div>
-        <IconButton icon={CloseIcon} label={t("close")} onClick={onClose} />
-      </header>
-
+          <IconButton icon={CloseIcon} label={t("close")} onClick={onClose} />
+        </>
+      )}
+    >
       {trail ? <Trail steps={trail.steps} current={trail.current} /> : null}
 
       <dl className="m-0 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -174,6 +175,6 @@ export function RequestDetail({ id, onClose, onChanged }: { id: string; onClose:
           {t("whatsapp.open")}
         </a>
       </section>
-    </section>
+    </SectionCard>
   );
 }

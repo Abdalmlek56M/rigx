@@ -21,9 +21,9 @@ import { BuildStatusBadge } from "./BuildStatusBadge";
 import { BuildSummary } from "./BuildSummary";
 import { deleteBuildPhoto, fetchBuild, reorderBuildPhotos, uploadBuildPhoto, type Build } from "./builds-api";
 import { isLocked } from "./build-rules";
-import { ArrowBackIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { ArrowBackIcon, WrenchIcon } from "@/components/ui/icons";
 import { buttonClass, buttonIconSize } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 /** `/admin/builds/[id]` (ADM-Build): the card, parts, revenue split and photos. Every write sends the build's row version and shows the build the server returned. */
 export function BuildEditor({ id }: { id: string }) {
@@ -83,11 +83,10 @@ export function BuildEditor({ id }: { id: string }) {
           </>
         }
       />
-      <section className={cardClass({ className: "gap-3" })}>
-        <h2 dir="auto" className="m-0 text-[17px] font-bold [unicode-bidi:isolate]">{build.name}</h2>
+      <SectionCard title={build.name} icon={WrenchIcon}>
         {isLocked(build) ? <p role="status" className="m-0 rounded-control bg-line px-3 py-2 text-sm font-bold text-ink-muted">{t("lockedNote")}</p> : null}
         <BuildActions {...action} canEdit={has("Catalog.ManageProducts")} />
-      </section>
+      </SectionCard>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <BuildCardForm key={build.rowVersion} {...action} warrantyLabels={state.data.lookups.warrantyLabels} canEdit={canEdit} />
         <div className="flex min-w-0 flex-col gap-4">

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { POLICY_KINDS, type PolicySlug } from "@/features/policies/policy-body";
 import { PolicyBody } from "@/features/policies/PolicyBody";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import { useLoad } from "@/lib/hooks/use-load";
-import { Card, cardClass } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   CheckIcon,
@@ -24,6 +24,7 @@ import {
 import { Button } from "../kit/Button";
 import { ErrorPanel, LoadingCard } from "../kit/LoadState";
 import { FormMessage, PageHeader } from "../kit/PageHeader";
+import { SectionCard } from "../kit/SectionCard";
 import { useToast } from "../kit/Toast";
 import { toFormErrors } from "../kit/form-errors";
 import { useReveal } from "../kit/use-reveal";
@@ -35,22 +36,10 @@ import { kindSummary } from "./policy-rules";
 
 const FILTERS = { kind: "" };
 
-function PolicyKindIcon({ slug, size = 18 }: { slug: PolicySlug; size?: number }) {
-  switch (slug) {
-    case "shipping":
-      return <TruckIcon size={size} />;
-    case "returns":
-      return <UndoIcon size={size} />;
-    case "exchanges":
-      return <SwapIcon size={size} />;
-    case "warranty":
-      return <ShieldIcon size={size} />;
-    case "terms":
-      return <DocumentIcon size={size} />;
-    case "privacy":
-      return <LockIcon size={size} />;
-  }
-}
+/** Each policy kind's icon, on the side list and on the open policy's panel. */
+const KIND_ICONS: Record<PolicySlug, ComponentType<{ size?: number }>> = {
+  shipping: TruckIcon, returns: UndoIcon, exchanges: SwapIcon, warranty: ShieldIcon, terms: DocumentIcon, privacy: LockIcon
+};
 
 /** ADM-POLICIES: executive policy management studio with status KPIs, semantic rail cards, live published reader, and tabbed bilingual editor. */
 export function PoliciesScreen() {
@@ -67,7 +56,7 @@ export function PoliciesScreen() {
   const policies = state.status === "ready" ? state.data : [];
   const active = POLICY_KINDS.find((kind) => kind.slug === values.kind) ?? POLICY_KINDS[0];
   const summary = kindSummary(active.api, policies);
-  const panelRef = useReveal<HTMLElement>(values.kind || null);
+  const panelRef = useReveal<HTMLDivElement>(values.kind || null);
 
   const summaries = POLICY_KINDS.map((kind) => ({ kind, info: kindSummary(kind.api, policies) }));
   const publishedCount = summaries.filter((entry) => entry.info.published !== null).length;
@@ -139,6 +128,7 @@ export function PoliciesScreen() {
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0 lg:sticky lg:top-20">
               {summaries.map(({ kind, info }) => {
                 const current = kind.slug === active.slug;
+                const KindIcon = KIND_ICONS[kind.slug];
                 return (
                   <li key={kind.slug}>
                     <button
@@ -157,7 +147,7 @@ export function PoliciesScreen() {
                           current ? "bg-orange text-on-orange" : "bg-paper text-orange-text ring-1 ring-line"
                         }`}
                       >
-                        <PolicyKindIcon slug={kind.slug} size={18} />
+                        <KindIcon size={18} />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                         <span className="flex items-center justify-between gap-2">
@@ -186,98 +176,92 @@ export function PoliciesScreen() {
             </ul>
           )}
 
-          <section ref={panelRef} className={cardClass({ padding: "lg", className: "scroll-mt-20 gap-5" })}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-soft text-orange-text">
-                  <PolicyKindIcon slug={active.slug} size={22} />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <h2 className="m-0 text-lg font-bold">{kindsText(active.slug)}</h2>
+          <div ref={panelRef} className="scroll-mt-20 min-w-0">
+            <SectionCard
+              title={kindsText(active.slug)} icon={KIND_ICONS[active.slug]}
+              actions={(
+                <>
                   <span dir="ltr" className="font-mono text-xs text-ink-muted">/policies/{active.slug}</span>
-                </div>
-              </div>
+                  {summary.published ? (
+                    <Link
+                      href={`/policies/${active.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-orange/60 hover:text-orange-text"
+                    >
+                      <ExternalIcon size={14} />
+                      {t("viewPublic")}
+                    </Link>
+                  ) : null}
+                  {state.status === "ready" && !summary.draft ? (
+                    <Button
+                      variant="primary"
+                      icon={summary.published ? PlusIcon : PencilIcon}
+                      loading={starting}
+                      onClick={() => void startDraft()}
+                    >
+                      {summary.published ? t("newVersion") : t("write")}
+                    </Button>
+                  ) : null}
+                </>
+              )}
+            >
+              <FormMessage message={error} />
 
-              <div className="flex flex-wrap items-center gap-2">
-                {summary.published ? (
-                  <Link
-                    href={`/policies/${active.slug}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-orange/60 hover:text-orange-text"
+              {state.status === "loading" ? (
+                <LoadingCard className="h-64" />
+              ) : summary.draft ? (
+                <PolicyEditor
+                  key={`${summary.draft.id}-${summary.draft.rowVersion}`}
+                  policy={summary.draft}
+                  onSaved={reload}
+                  onStale={reload}
+                />
+              ) : summary.published ? (
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-paper/70 px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge tone="success" icon={CheckIcon}>{t("livePublished")}</StatusBadge>
+                      <span className="text-xs text-ink-muted">{t("startFromPublished")}</span>
+                    </div>
+                    <div className="flex items-center gap-1 rounded-control border border-line bg-surface p-1">
+                      {(["ar", "en"] as const).map((lang) => (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => setReadLang(lang)}
+                          className={`rounded-md px-2.5 py-1 font-mono text-xs font-bold uppercase transition-colors ${
+                            readLang === lang ? "surface-strong" : "text-ink-muted hover:text-ink"
+                          }`}
+                        >
+                          {lang}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div
+                    dir={readLang === "ar" ? "rtl" : "ltr"}
+                    className="flex flex-col gap-3 rounded-card border border-line bg-paper/65 p-5"
                   >
-                    <ExternalIcon size={14} />
-                    {t("viewPublic")}
-                  </Link>
-                ) : null}
-                {state.status === "ready" && !summary.draft ? (
-                  <Button
-                    variant="primary"
-                    icon={summary.published ? PlusIcon : PencilIcon}
-                    loading={starting}
-                    onClick={() => void startDraft()}
-                  >
-                    {summary.published ? t("newVersion") : t("write")}
+                    <h3 className="m-0 border-b border-line pb-3 text-base font-bold">
+                      {readLang === "ar" ? summary.published.titleAr : summary.published.titleEn}
+                    </h3>
+                    <PolicyBody body={readLang === "ar" ? summary.published.bodyAr : summary.published.bodyEn} />
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line bg-paper/60 p-6">
+                  <p className="m-0 text-sm text-ink-muted">{t("startFirst")}</p>
+                  <Button variant="primary" icon={PencilIcon} loading={starting} onClick={() => void startDraft()}>
+                    {t("write")}
                   </Button>
-                ) : null}
-              </div>
-            </div>
-
-            <FormMessage message={error} />
-
-            {state.status === "loading" ? (
-              <LoadingCard className="h-64" />
-            ) : summary.draft ? (
-              <PolicyEditor
-                key={`${summary.draft.id}-${summary.draft.rowVersion}`}
-                policy={summary.draft}
-                onSaved={reload}
-                onStale={reload}
-              />
-            ) : summary.published ? (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-paper/70 px-4 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge tone="success" icon={CheckIcon}>{t("livePublished")}</StatusBadge>
-                    <span className="text-xs text-ink-muted">{t("startFromPublished")}</span>
-                  </div>
-                  <div className="flex items-center gap-1 rounded-control border border-line bg-surface p-1">
-                    {(["ar", "en"] as const).map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => setReadLang(lang)}
-                        className={`rounded-md px-2.5 py-1 font-mono text-xs font-bold uppercase transition-colors ${
-                          readLang === lang ? "surface-strong" : "text-ink-muted hover:text-ink"
-                        }`}
-                      >
-                        {lang}
-                      </button>
-                    ))}
-                  </div>
                 </div>
+              )}
 
-                <div
-                  dir={readLang === "ar" ? "rtl" : "ltr"}
-                  className="flex flex-col gap-3 rounded-card border border-line bg-paper/65 p-5"
-                >
-                  <h3 className="m-0 border-b border-line pb-3 text-base font-bold">
-                    {readLang === "ar" ? summary.published.titleAr : summary.published.titleEn}
-                  </h3>
-                  <PolicyBody body={readLang === "ar" ? summary.published.bodyAr : summary.published.bodyEn} />
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line bg-paper/60 p-6">
-                <p className="m-0 text-sm text-ink-muted">{t("startFirst")}</p>
-                <Button variant="primary" icon={PencilIcon} loading={starting} onClick={() => void startDraft()}>
-                  {t("write")}
-                </Button>
-              </div>
-            )}
-
-            {state.status === "ready" ? <PolicyHistory versions={summary.versions} /> : null}
-          </section>
+              {state.status === "ready" ? <PolicyHistory versions={summary.versions} /> : null}
+            </SectionCard>
+          </div>
         </div>
       )}
     </div>

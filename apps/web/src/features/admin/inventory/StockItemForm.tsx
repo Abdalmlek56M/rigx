@@ -67,7 +67,6 @@ export function StockItemForm({ item, tree, brands, warrantyLabels, canEdit, sho
       }}
     >
       <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-        <h3 className="m-0 text-[15px] font-bold">{t("title")}</h3>
         <TextField label={t("model")} name="modelName" ltr value={form.modelName} onChange={(modelName) => set({ modelName })} error={error("modelName")} />
         <CategorySelect tree={tree} value={form.categoryId} onChange={(categoryId) => set({ categoryId })} error={error("categoryId")} />
         <BrandSelect brands={brands} tree={tree} categoryId={form.categoryId} value={form.brandId} onChange={(brandId) => set({ brandId })} error={error("brandId")} />

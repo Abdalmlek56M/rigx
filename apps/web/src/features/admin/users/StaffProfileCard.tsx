@@ -2,10 +2,11 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { cardClass } from "@/components/ui/Card";
+import { UserIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDateTime, formatEgp, listSeparator } from "@/lib/format";
 import { initials } from "@/features/account/profile-rules";
+import { SectionCard } from "../kit/SectionCard";
 import { usePermissions } from "../use-permissions";
 import { isCustomerOnly } from "./user-rules.ts";
 import { UserStatusBadge } from "./UserStatusBadge";
@@ -31,7 +32,7 @@ export function StaffProfileCard({ profile, roleNames }: { profile: StaffProfile
   const records = ownRecord ? [{ id: user.id, name: user.fullName, personCode: account.personCode }] : linkedCustomers;
 
   return (
-    <section className={cardClass({ className: "gap-4" })}>
+    <SectionCard title={t("title")} icon={UserIcon}>
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-carbon text-lg font-bold text-on-carbon">
           {initials(user.fullName)}
@@ -71,6 +72,6 @@ export function StaffProfileCard({ profile, roleNames }: { profile: StaffProfile
         ))}
         {!ownRecord && records.length > 0 ? <span className="text-xs text-ink-muted">{t("linkRule")}</span> : null}
       </div>
-    </section>
+    </SectionCard>
   );
 }

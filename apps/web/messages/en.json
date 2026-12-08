@@ -3077,7 +3077,11 @@
         "seoDescriptionEn": "SEO description (English)",
         "canonical": "Canonical URL"
       },
-      "back": "Back to articles"
+      "back": "Back to articles",
+      "sections": {
+        "basics": "Basics",
+        "content": "Article content"
+      }
     },
     "pos": {
       "title": "New sale",

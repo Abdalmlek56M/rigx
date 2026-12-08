@@ -8,9 +8,9 @@ import { useToast } from "../kit/Toast";
 import { useUndoDelete } from "../system/use-undo-delete";
 import { blacklistTitle, maskPhone } from "./blacklist-labels";
 import { fetchBlacklist, removeFromBlacklist, type BlacklistEntry } from "./orders-api";
-import { RefreshIcon, TrashIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { BanIcon, RefreshIcon, TrashIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 /** The blacklisted customers: recognised by phone, email or address; staff with approval rights can remove one. Entries are added from an order. */
 export function BlacklistPanel({ reloadKey, canManage, onChanged }: { reloadKey: number; canManage: boolean; onChanged: () => void }) {
@@ -22,8 +22,7 @@ export function BlacklistPanel({ reloadKey, canManage, onChanged }: { reloadKey:
   const [removing, setRemoving] = useState<BlacklistEntry | null>(null);
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={BanIcon}>
       <p className="m-0 text-sm text-ink-muted">{t("note")}</p>
       {state.status === "loading" ? <div role="status" className="h-16 animate-pulse rounded-control bg-line" /> : null}
       {state.status === "error" ? (
@@ -64,6 +63,6 @@ export function BlacklistPanel({ reloadKey, canManage, onChanged }: { reloadKey:
           }
         }}
       />
-    </section>
+    </SectionCard>
   );
 }

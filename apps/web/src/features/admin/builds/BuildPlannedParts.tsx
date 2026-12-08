@@ -15,9 +15,9 @@ import {
   emptyPlannedRow, pickPlannedModel, plannedRows, plannedRowsValid, plannedTotal, toPlannedInputs, typePlannedName, type PlannedRow
 } from "./build-rules";
 import { useBuildAction, type BuildActionProps } from "./use-build-action";
-import { BoxIcon, PlusIcon, SaveIcon, TrashIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { BoxIcon, CpuIcon, PlusIcon, SaveIcon, TrashIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 let rowCounter = 0;
 const newRowKey = () => `planned-${++rowCounter}`;
@@ -41,13 +41,12 @@ export function BuildPlannedParts({ canEdit, lookups, ...action }: BuildActionPr
   }
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
-        {rows.length > 0 ? (
-          <span className="text-sm"><span className="text-ink-muted">{t("total")}</span> <span className="font-bold">{formatEgp(plannedTotal(rows), locale)}</span></span>
-        ) : null}
-      </div>
+    <SectionCard
+      title={t("title")} icon={CpuIcon}
+      actions={rows.length > 0 ? (
+        <span className="text-sm"><span className="text-ink-muted">{t("total")}</span> <span className="font-bold">{formatEgp(plannedTotal(rows), locale)}</span></span>
+      ) : undefined}
+    >
       <p className="m-0 text-xs text-ink-muted">{t("hint")}</p>
       <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
         {rows.length === 0 ? <p className="m-0 text-sm text-ink-muted">{t("empty")}</p> : null}
@@ -85,6 +84,6 @@ export function BuildPlannedParts({ canEdit, lookups, ...action }: BuildActionPr
         ) : null}
       </fieldset>
       {submit.dialog}
-    </section>
+    </SectionCard>
   );
 }

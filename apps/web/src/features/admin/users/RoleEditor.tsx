@@ -12,9 +12,9 @@ import { formMessage } from "../form-message.ts";
 import { PermissionPicker } from "./PermissionPicker";
 import { roleCodeValid, sameSet } from "./user-rules.ts";
 import { createRole, fetchPermissions, setRolePermissions, type StaffRole } from "./users-api";
-import { CloseIcon, PlusIcon, RefreshIcon, SaveIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { CloseIcon, KeyIcon, PlusIcon, RefreshIcon, SaveIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 /** Create a role (`role` = null) or change the permissions of an existing one; both need the step-up code. */
 export function RoleEditor({ role, onSaved, onClose }: { role: StaffRole | null; onSaved: (id: string | null) => void; onClose: () => void }) {
@@ -46,11 +46,10 @@ export function RoleEditor({ role, onSaved, onClose }: { role: StaffRole | null;
   }
 
   return (
-    <section className={cardClass({ className: "gap-4" })}>
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-[17px] font-bold [overflow-wrap:anywhere]">{role ? t("editTitle", { name: label(role) }) : t("newTitle")}</h2>
-        <Button icon={CloseIcon} onClick={onClose}>{t("close")}</Button>
-      </header>
+    <SectionCard
+      title={role ? t("editTitle", { name: label(role) }) : t("newTitle")} icon={KeyIcon}
+      actions={<Button icon={CloseIcon} onClick={onClose}>{t("close")}</Button>}
+    >
       <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); void save(); }}>
         {role ? null : (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -72,6 +71,6 @@ export function RoleEditor({ role, onSaved, onClose }: { role: StaffRole | null;
         <Button type="submit" variant="primary" icon={role ? SaveIcon : PlusIcon} className="self-start" loading={submit.busy} disabled={!valid}>{role ? t("save") : t("create")}</Button>
         {submit.dialog}
       </form>
-    </section>
+    </SectionCard>
   );
 }

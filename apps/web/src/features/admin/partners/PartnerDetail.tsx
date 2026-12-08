@@ -13,10 +13,11 @@ import { PartnerPayouts } from "./PartnerPayouts";
 import { PartnerStatement } from "./PartnerStatement";
 import { basisKey } from "./partner-rules";
 import { fetchPartner } from "./partners-api";
-import { CloseIcon, RefreshIcon } from "@/components/ui/icons";
+import { CloseIcon, HandshakeIcon, RefreshIcon } from "@/components/ui/icons";
 import { cardClass } from "@/components/ui/Card";
 import { Button, IconButton } from "../kit/Button";
 import { LoadingCard } from "../kit/LoadState";
+import { SectionCard } from "../kit/SectionCard";
 
 /** The picked partner: balances, the agreement form, financed parts, capital, payouts and the statement. */
 export function PartnerDetail({ id, today, onClose, onChanged }: { id: string; today: string; onClose: () => void; onChanged: () => void }) {
@@ -64,14 +65,8 @@ export function PartnerDetail({ id, today, onClose, onChanged }: { id: string; t
   ];
 
   return (
-    <section className={cardClass({ className: "gap-5" })}>
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-[17px] font-bold"><span dir="auto" className="[unicode-bidi:isolate]">{partner.name}</span></h2>
-          <span className="text-xs text-ink-muted">{t("summary", { percent: partner.defaultPercent, basis: basis(basisKey(partner.basis)) })}{partner.isActive ? "" : `${listSeparator(locale)}${t("inactive")}`}</span>
-        </div>
-        <IconButton icon={CloseIcon} label={t("close")} onClick={onClose} />
-      </header>
+    <SectionCard title={partner.name} icon={HandshakeIcon} actions={<IconButton icon={CloseIcon} label={t("close")} onClick={onClose} />}>
+      <span className="text-xs text-ink-muted">{t("summary", { percent: partner.defaultPercent, basis: basis(basisKey(partner.basis)) })}{partner.isActive ? "" : `${listSeparator(locale)}${t("inactive")}`}</span>
       <dl className="m-0 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {figures.map((figure) => (
           <div key={figure.key} className="flex flex-col gap-0.5 rounded-control border border-line bg-paper p-3">
@@ -94,6 +89,6 @@ export function PartnerDetail({ id, today, onClose, onChanged }: { id: string; t
       <PartnerCapital partnerId={id} today={today} accounts={accounts} canPost={has("Finance.ManagePartnerAgreements")} onChanged={refresh} />
       <PartnerPayouts partnerId={id} accounts={accounts} canPost={has("Finance.PostPartnerSettlements")} onChanged={refresh} />
       <PartnerStatement partnerId={id} today={today} movements={movements} />
-    </section>
+    </SectionCard>
   );
 }

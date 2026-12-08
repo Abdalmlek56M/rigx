@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useLoad } from "@/lib/hooks/use-load";
 import { ErrorPanel, LoadingCard } from "../kit/LoadState";
 import { PageHeader } from "../kit/PageHeader";
+import { SectionCard } from "../kit/SectionCard";
 import { useToast } from "../kit/Toast";
 import { useReveal } from "../kit/use-reveal";
 import { usePermissions } from "../use-permissions";
@@ -14,8 +15,7 @@ import { CategorySpecsEditor } from "./CategorySpecsEditor";
 import { CategoryTree } from "./CategoryTree";
 import { effectiveSpecs, findPath, reorderChildren } from "./category-rules";
 import { fetchCategories, reorderCategories, type Category } from "./categories-api";
-import { PlusIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { FolderIcon, PlusIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 
 /** ADM-Categories: the category tree on the start side and the edit / create panel on the end side. */
@@ -36,7 +36,7 @@ export function Categories() {
   const tree = pending && pending.over === loaded ? pending.next : loaded;
   const activeId = creating ? null : selectedId ?? tree[0]?.id ?? null;
   const selected = findPath(tree, activeId ?? "").at(-1) ?? null;
-  const panelRef = useReveal<HTMLElement>(creating ? `new-${creating.parentId ?? "root"}` : selectedId);
+  const panelRef = useReveal<HTMLDivElement>(creating ? `new-${creating.parentId ?? "root"}` : selectedId);
 
   const toggle = (id: string) => setCollapsed((current) => {
     const next = new Set(current);
@@ -81,43 +81,44 @@ export function Categories() {
             {canManage && tree.length > 1 ? <p className="m-0 px-1 text-xs text-ink-muted">{t("orderHint")}</p> : null}
           </div>
 
-          <section ref={panelRef} className={cardClass({ className: "scroll-mt-20 gap-4" })}>
-            {creating ? (
-              <>
-                <h2 className="m-0 text-[17px] font-bold">
-                  {creating.parentId ? t("createChildTitle", { parent: findPath(tree, creating.parentId).at(-1)?.name ?? "" }) : t("createTitle")}
-                </h2>
-                <CategoryForm
-                  key={`new-${creating.parentId ?? "root"}`} tree={tree} category={null} parentId={creating.parentId}
-                  canManage={canManage} onSaved={saved} onStale={reload} onCancel={() => setCreating(null)}
-                />
-              </>
-            ) : selected ? (
-              <>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="m-0 text-[17px] font-bold">
-                    {t("editTitle", { name: selected.name })}
-                    <span className="ms-2 text-[13px] font-medium text-ink-muted">
-                      {selected.parentId ? t("under", { parent: findPath(tree, selected.parentId).at(-1)?.name ?? "" }) : ""}
-                    </span>
-                  </h2>
+          <div ref={panelRef} className="scroll-mt-20 min-w-0">
+            <SectionCard
+              icon={FolderIcon}
+              title={creating
+                ? creating.parentId ? t("createChildTitle", { parent: findPath(tree, creating.parentId).at(-1)?.name ?? "" }) : t("createTitle")
+                : selected ? t("editTitle", { name: selected.name }) : t("title")}
+              actions={!creating && selected ? (
+                <>
+                  {selected.parentId ? (
+                    <span className="text-[13px] font-medium text-ink-muted">{t("under", { parent: findPath(tree, selected.parentId).at(-1)?.name ?? "" })}</span>
+                  ) : null}
                   {canManage ? (
                     <Button icon={PlusIcon} onClick={() => setCreating({ parentId: selected.id })}>
                       {t("newChild")}
                     </Button>
                   ) : null}
-                </div>
-                <CategoryForm key={`edit-${selected.id}`} tree={tree} category={selected} parentId={null} canManage={canManage} onSaved={saved} onStale={reload} onCancel={() => setSelectedId(null)} />
-                <CategoryImageCard category={selected} onChanged={() => reload()} />
-                <CategorySpecsEditor
-                  key={`specs-${selected.id}-${selected.rowVersion}`} category={selected} effective={effectiveSpecs(tree, selected.id)}
-                  canManage={canManage} onSaved={() => reload()} onStale={reload}
+                </>
+              ) : undefined}
+            >
+              {creating ? (
+                <CategoryForm
+                  key={`new-${creating.parentId ?? "root"}`} tree={tree} category={null} parentId={creating.parentId}
+                  canManage={canManage} onSaved={saved} onStale={reload} onCancel={() => setCreating(null)}
                 />
-              </>
-            ) : (
-              <p className="m-0 text-sm text-ink-muted">{t("empty")}</p>
-            )}
-          </section>
+              ) : selected ? (
+                <>
+                  <CategoryForm key={`edit-${selected.id}`} tree={tree} category={selected} parentId={null} canManage={canManage} onSaved={saved} onStale={reload} onCancel={() => setSelectedId(null)} />
+                  <CategoryImageCard category={selected} onChanged={() => reload()} />
+                  <CategorySpecsEditor
+                    key={`specs-${selected.id}-${selected.rowVersion}`} category={selected} effective={effectiveSpecs(tree, selected.id)}
+                    canManage={canManage} onSaved={() => reload()} onStale={reload}
+                  />
+                </>
+              ) : (
+                <p className="m-0 text-sm text-ink-muted">{t("empty")}</p>
+              )}
+            </SectionCard>
+          </div>
         </div>
       )}
     </>

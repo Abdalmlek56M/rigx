@@ -5,10 +5,11 @@ import { mediaUrl } from "@/lib/media";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextAreaField } from "@/components/ui/TextAreaField";
 import { TextField } from "@/components/ui/TextField";
-import { cardClass } from "@/components/ui/Card";
+import { GearIcon } from "@/components/ui/icons";
 import { flattenTree } from "../categories/category-rules";
 import type { Category } from "../categories/categories-api";
 import { CharCount } from "../kit/CharCount";
+import { SectionCard } from "../kit/SectionCard";
 import { textLength } from "../kit/char-count-rules";
 import { SEO_DESCRIPTION_LIMIT, SEO_TITLE_LIMIT, type ArticleForm } from "./article-rules";
 
@@ -26,8 +27,7 @@ export function ArticleMetaCard({ form, set, categories, errors }: {
   }));
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={GearIcon}>
       <SelectField
         label={t("category")} name="categorySlug" value={form.categorySlug} onChange={(categorySlug) => set({ categorySlug })}
         options={[{ value: "", label: t("noCategory") }, ...categoryOptions]} error={errors.categorySlug}
@@ -60,6 +60,6 @@ export function ArticleMetaCard({ form, set, categories, errors }: {
         />
         <TextField label={t("canonical")} name="canonicalUrl" value={form.canonicalUrl} onChange={(canonicalUrl) => set({ canonicalUrl })} ltr error={errors.canonicalUrl} />
       </div>
-    </section>
+    </SectionCard>
   );
 }

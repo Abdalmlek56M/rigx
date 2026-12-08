@@ -9,9 +9,9 @@ import { useSubmit } from "../kit/use-submit";
 import { OrderInvoiceLinks } from "../orders/OrderInvoiceLinks";
 import { OrderStatusBadge } from "../orders/OrderBadges";
 import { setOrderStatus, type Order } from "../orders/orders-api";
-import { EyeIcon, PlusIcon, TruckIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { CartIcon, EyeIcon, PlusIcon, TruckIcon } from "@/components/ui/icons";
 import { Button, buttonClass, buttonIconSize } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 interface PosSoldProps {
   order: Order;
@@ -45,8 +45,7 @@ export function PosSold({ order: sold, canDeliver, onNewSale }: PosSoldProps) {
   }, t("delivered"));
 
   return (
-    <section className={cardClass({ className: "gap-4" })}>
-      <h2 className="m-0 text-xl font-bold">{sold.status === "New" ? t("pending") : t("confirmed")}</h2>
+    <SectionCard title={sold.status === "New" ? t("pending") : t("confirmed")} icon={CartIcon}>
       <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Figure label={t("reference")} value={order.reference} mono />
         <div className="flex flex-col gap-1">
@@ -65,6 +64,6 @@ export function PosSold({ order: sold, canDeliver, onNewSale }: PosSoldProps) {
         <Button icon={PlusIcon} onClick={onNewSale}>{t("newSale")}</Button>
       </div>
       {submit.dialog}
-    </section>
+    </SectionCard>
   );
 }

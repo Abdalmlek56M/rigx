@@ -6,9 +6,9 @@ import { isConflict } from "@/lib/api/conflict";
 import { ConfirmDialog } from "../kit/ConfirmDialog";
 import { useToast } from "../kit/Toast";
 import { signOutStaff, updateUser, type StaffUser } from "./users-api";
-import { BanIcon, LogoutIcon, UndoIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { BanIcon, LockIcon, LogoutIcon, UndoIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 type Pending = "disable" | "enable" | "signOut" | null;
 
@@ -35,8 +35,7 @@ export function StaffAccountControls({ user, isSelf, onChanged }: { user: StaffU
     run(() => updateUser(user.id, { fullName: user.fullName, phoneNumber: user.phoneNumber ?? null, isActive }), isActive ? t("enabled") : t("disabled"));
 
   return (
-    <section className={cardClass({ className: "gap-2.5" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={LockIcon}>
       {isSelf ? (
         <p className="m-0 rounded-control bg-paper px-3 py-2 text-sm text-ink-muted">{t("self")}</p>
       ) : (
@@ -62,6 +61,6 @@ export function StaffAccountControls({ user, isSelf, onChanged }: { user: StaffU
         open={pending === "signOut"} title={t("signOutAll")} body={t("signOutBody")} confirmLabel={t("signOutAll")}
         onClose={() => setPending(null)} onConfirm={() => run(() => signOutStaff(user.id), t("signedOut"))}
       />
-    </section>
+    </SectionCard>
   );
 }

@@ -13,8 +13,8 @@ import { deleteArticle, publishArticle, unpublishArticle, type ArticleDetail, ty
 import { ArticleStatusBadge } from "./ArticleStatusBadge";
 import { isConflict } from "@/lib/api/conflict";
 import { TrashIcon, UndoIcon, UploadIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
 import { Button } from "../kit/Button";
+import { SectionCard } from "../kit/SectionCard";
 
 /** Publishing, revisions, the products the body shows and delete. */
 export function ArticlePublishCard({ detail, revisions, onSaved, onDeleted, onStale }: {
@@ -45,8 +45,7 @@ export function ArticlePublishCard({ detail, revisions, onSaved, onDeleted, onSt
   }
 
   return (
-    <section className={cardClass({ className: "gap-3" })}>
-      <h2 className="m-0 text-[17px] font-bold">{t("title")}</h2>
+    <SectionCard title={t("title")} icon={UploadIcon}>
       <div className="flex flex-wrap items-center gap-2">
         <ArticleStatusBadge status={article.status} publishedAtUtc={article.publishedAtUtc} />
         {article.status !== "Published" ? (
@@ -102,6 +101,6 @@ export function ArticlePublishCard({ detail, revisions, onSaved, onDeleted, onSt
           catch (error) { toast(toFormErrors(error, t("failed")).general ?? t("failed"), "error"); throw error; }
         }}
       />
-    </section>
+    </SectionCard>
   );
 }

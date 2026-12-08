@@ -101,7 +101,6 @@ export function StockUnits({ item, partners, canAssign, canEditStockValue, showC
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="m-0 text-[15px] font-bold">{t("title", { count: item.units.length })}</h3>
       {partners?.state.status === "error" ? <PartnersFailed onRetry={partners.reload} /> : null}
       <DataTable label={t("title", { count: item.units.length })} columns={columns} state={READY(item.units)} onRetry={onStale} rowKey={(unit) => unit.id} empty={t("empty")} />
       {editing && partners ? (

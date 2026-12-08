@@ -20,7 +20,7 @@ import { ArrowBackIcon, RefreshIcon } from "@/components/ui/icons";
 import { cardClass } from "@/components/ui/Card";
 import { Button, buttonClass, buttonIconSize } from "../kit/Button";
 
-const tabButton = "h-10 whitespace-nowrap rounded-control px-3.5 text-[13px]";
+const tabButton = "inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-control px-3.5 text-[13px] transition-colors";
 
 /** ADM-User profile: who the staff member is, account controls, and tabs for details, roles, purchases, note and restrictions. */
 export function StaffProfileScreen({ id }: { id: string }) {
@@ -64,32 +64,34 @@ export function StaffProfileScreen({ id }: { id: string }) {
           <StaffProfileCard profile={profile} roleNames={roleNames(user, roles, builtIn)} />
           <StaffAccountControls user={user} isSelf={isSelf} onChanged={reload} />
         </div>
-        <section className={cardClass({ className: "gap-3.5" })}>
-          <div role="group" aria-label={t("profile.sections")} className="flex flex-wrap gap-1 rounded-card border border-line bg-surface p-1">
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-soft">
+          <div role="group" aria-label={t("profile.sections")} className="flex gap-1 overflow-x-auto border-b border-line bg-sunken/60 p-2 [scrollbar-width:none]">
             {staffTabs(isSelf).map((key) => (
               <button
                 key={key} type="button" aria-pressed={tab === key} onClick={() => setRawTab(key)}
-                className={`${tabButton} ${tab === key ? "bg-carbon font-bold text-on-carbon" : "font-medium hover:bg-line"}`}
+                className={`${tabButton} ${tab === key ? "bg-carbon font-bold text-on-carbon shadow-soft" : "font-medium text-ink-muted hover:bg-surface hover:text-ink"}`}
               >
                 {tabLabel(key)}
               </button>
             ))}
           </div>
-          {tab === "details" ? <StaffDetailsForm key={`${user.fullName}|${user.phoneNumber}`} user={user} onSaved={reload} /> : null}
-          {tab === "roles" ? <UserRolesCard key={user.roleIds.join(",")} user={user} roles={roles} onSaved={reload} /> : null}
-          {tab === "purchases" ? (
-            <div className="flex flex-col gap-4">
-              <OrdersTable orders={sales.orders} onRetry={reload} />
-              {sales.warranties.length > 0 ? <WarrantiesTable warranties={sales.warranties} onRetry={reload} /> : null}
-            </div>
-          ) : null}
-          {tab === "notes" ? (
-            <NoteEditor
-              key={account.note ?? ""} note={account.note} canManage save={(note) => saveStaffNote(user.id, note)} onSaved={reload}
-              hint={t("profile.noteHint")}
-            />
-          ) : null}
-          {tab === "restrictions" ? <UserRestrictions userId={user.id} /> : null}
+          <div className="flex min-w-0 flex-col gap-4 p-4 md:p-5">
+            {tab === "details" ? <StaffDetailsForm key={`${user.fullName}|${user.phoneNumber}`} user={user} onSaved={reload} /> : null}
+            {tab === "roles" ? <UserRolesCard key={user.roleIds.join(",")} user={user} roles={roles} onSaved={reload} /> : null}
+            {tab === "purchases" ? (
+              <div className="flex flex-col gap-4">
+                <OrdersTable orders={sales.orders} onRetry={reload} />
+                {sales.warranties.length > 0 ? <WarrantiesTable warranties={sales.warranties} onRetry={reload} /> : null}
+              </div>
+            ) : null}
+            {tab === "notes" ? (
+              <NoteEditor
+                key={account.note ?? ""} note={account.note} canManage save={(note) => saveStaffNote(user.id, note)} onSaved={reload}
+                hint={t("profile.noteHint")}
+              />
+            ) : null}
+            {tab === "restrictions" ? <UserRestrictions userId={user.id} /> : null}
+          </div>
         </section>
       </div>
     </>

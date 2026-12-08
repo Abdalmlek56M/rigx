@@ -3,12 +3,12 @@
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLoad } from "@/lib/hooks/use-load";
-import { PlusIcon } from "@/components/ui/icons";
-import { cardClass } from "@/components/ui/Card";
+import { PlusIcon, TagIcon } from "@/components/ui/icons";
 import { fetchCategories } from "../categories/categories-api";
 import { Button } from "../kit/Button";
 import { ErrorPanel } from "../kit/LoadState";
 import { PageHeader } from "../kit/PageHeader";
+import { SectionCard } from "../kit/SectionCard";
 import { inOrder } from "../kit/reorder-rules";
 import { useToast } from "../kit/Toast";
 import { useReveal } from "../kit/use-reveal";
@@ -37,7 +37,7 @@ export function Brands() {
   const brands = pending && pending.over === loaded ? inOrder(loaded, pending.ids) : loaded;
   const shown = filterBrands(brands, query);
   const selected = creating ? null : brands.find((brand) => brand.id === selectedId) ?? null;
-  const panelRef = useReveal<HTMLElement>(creating ? "new" : selectedId);
+  const panelRef = useReveal<HTMLDivElement>(creating ? "new" : selectedId);
   const tree = categories.state.status === "ready" ? categories.state.data : [];
   const orderable = canManage && query.trim() === "";
 
@@ -87,25 +87,23 @@ export function Brands() {
             {orderable && shown.length > 1 ? <p className="m-0 px-1 text-xs text-ink-muted">{t("orderHint")}</p> : null}
           </div>
 
-          <section ref={panelRef} className={cardClass({ className: "scroll-mt-20 gap-4" })}>
-            {creating ? (
-              <>
-                <h2 className="m-0 text-[17px] font-bold">{t("createTitle")}</h2>
+          <div ref={panelRef} className="scroll-mt-20 min-w-0">
+            <SectionCard title={creating ? t("createTitle") : selected ? t("editTitle", { name: selected.name }) : t("title")} icon={TagIcon}>
+              {creating ? (
                 <BrandForm key="new" brand={null} tree={tree} canManage={canManage} onSaved={saved} onStale={reload} onCancel={() => setCreating(false)} />
-              </>
-            ) : selected ? (
-              <>
-                <h2 className="m-0 text-[17px] font-bold">{t("editTitle", { name: selected.name })}</h2>
-                <BrandForm
-                  key={`${selected.id}-${selected.rowVersion}`} brand={selected} tree={tree} canManage={canManage}
-                  onSaved={saved} onStale={reload} onCancel={() => setSelectedId(null)}
-                />
-                <BrandLogoCard brand={selected} onChanged={() => reload()} />
-              </>
-            ) : (
-              <p className="m-0 text-sm text-ink-muted">{t("empty")}</p>
-            )}
-          </section>
+              ) : selected ? (
+                <>
+                  <BrandForm
+                    key={`${selected.id}-${selected.rowVersion}`} brand={selected} tree={tree} canManage={canManage}
+                    onSaved={saved} onStale={reload} onCancel={() => setSelectedId(null)}
+                  />
+                  <BrandLogoCard brand={selected} onChanged={() => reload()} />
+                </>
+              ) : (
+                <p className="m-0 text-sm text-ink-muted">{t("empty")}</p>
+              )}
+            </SectionCard>
+          </div>
         </div>
       )}
     </>
