@@ -14,6 +14,7 @@ import { OptionPanel } from "./OptionPanel";
 import { SlotList, type SlotInfo } from "./SlotList";
 import { SummaryPanel } from "./SummaryPanel";
 import { partsParam, type BuilderParams } from "./builder-state";
+import { powerAdvice } from "./builder-summary";
 import { slotIsFull, takesSeveralParts } from "./slot-limits";
 import { useBuilder } from "./use-builder";
 
@@ -30,9 +31,10 @@ const MOBILE_QUERY = "(max-width: 1023px)";
 const ADVANCE_DELAY_MS = 480;
 
 /**
- * RIGX Builder's workbench in three columns: the case drawing with the slot list, the active slot's options, and the build summary
- * (the one place that shows progress, compatibility, power and the total; a bottom bar on phones). Phones also get a slot ribbon
- * above the options, since the slot list is a long scroll away there.
+ * RIGX Builder's workbench. Wide screens (xl) have three columns: the live stage with the slot list, the active slot's options, and the
+ * build summary (the one place that shows progress, compatibility, power and the total). Small laptops and tablets in landscape (lg) keep
+ * the stage beside the options and turn the summary into a bottom bar, so the options never get squeezed. Phones stack the stage, the
+ * options (with a slot ribbon above them) and then the slot list, under the same bottom bar.
  */
 export function BuilderApp({ start, slots, specNames, whatsApp, domain }: BuilderAppProps) {
   const t = useTranslations("builder");
@@ -123,7 +125,7 @@ export function BuilderApp({ start, slots, specNames, whatsApp, domain }: Builde
   }
 
   return (
-    <div className="flex shell flex-col gap-4 pb-32 lg:pb-16">
+    <div className="flex shell flex-col gap-4 pb-32 xl:pb-16">
       {b.openFailed ? <Card padding="sm"><p className="m-0 text-sm">{t("openFailed")}</p></Card> : null}
       {b.unmatched.length > 0 ? (
         <Card padding="sm" className="gap-2">
@@ -148,13 +150,18 @@ export function BuilderApp({ start, slots, specNames, whatsApp, domain }: Builde
         </Card>
       ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)_340px] xl:grid-cols-[330px_minmax(0,1fr)_360px]">
-        <div className="flex flex-col gap-4">
-          <CaseBlueprint slots={slots} parts={b.evaluation.parts} issues={b.evaluation.issues} active={active} onSelect={selectSlot} />
-          <SlotList slots={slots} parts={b.evaluation.parts} active={active} onSelect={selectSlot} onClear={b.clear} onRemove={b.remove} onQuantity={b.changeQuantity} />
+      <div className="grid items-start gap-5 lg:grid-cols-[330px_minmax(0,1fr)] xl:grid-cols-[350px_minmax(0,1fr)_340px] 2xl:grid-cols-[380px_minmax(0,1fr)_360px]">
+        <div className="flex flex-col gap-4 max-lg:contents">
+          <CaseBlueprint
+            slots={slots} parts={b.evaluation.parts} issues={b.evaluation.issues} active={active} onSelect={selectSlot}
+            power={powerAdvice(b.evaluation)}
+          />
+          <div className="max-lg:order-2">
+            <SlotList slots={slots} parts={b.evaluation.parts} active={active} onSelect={selectSlot} onClear={b.clear} onRemove={b.remove} onQuantity={b.changeQuantity} />
+          </div>
         </div>
 
-        <div ref={panel} className="flex min-w-0 scroll-mt-24 flex-col gap-3">
+        <div ref={panel} className="flex min-w-0 scroll-mt-24 flex-col gap-3 max-lg:order-1">
           <nav aria-label={t("slotsLabel")} className="flex gap-1.5 overflow-x-auto rounded-full border border-line bg-surface p-1.5 shadow-soft [scrollbar-width:none] lg:hidden">
             {slots.map((entry, index) => {
               const isCurrent = entry.slot === active;

@@ -111,7 +111,7 @@ export function SlotList({ slots, parts, active, onSelect, onClear, onRemove, on
                           isActive
                             ? "bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)]"
                             : done
-                              ? "bg-success-soft text-success-text ring-1 ring-success/30"
+                              ? "bg-success-soft text-success ring-1 ring-success/30"
                               : "border border-dashed border-ink-muted/35 bg-surface text-ink-muted"
                         }`}
                       >

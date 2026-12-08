@@ -51,7 +51,7 @@ export function FormSection({ step, icon: Icon, title, badge, hint, aside, compl
           <span className="relative shrink-0">
             <span
               aria-hidden="true"
-              className={`flex size-10 items-center justify-center rounded-[13px] transition-colors ${complete ? "bg-success-soft text-success-text ring-1 ring-success/30" : "bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)]"}`}
+              className={`flex size-10 items-center justify-center rounded-[13px] transition-colors ${complete ? "bg-success-soft text-success ring-1 ring-success/30" : "bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)]"}`}
             >
               <Icon size={19} />
             </span>

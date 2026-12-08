@@ -644,7 +644,14 @@
       "boardFacts": "What the drawing shows of the motherboard",
       "ramSlots": "Memory slots: {used} of {total}",
       "wifi": "Wi-Fi",
-      "complete": "Complete"
+      "complete": "Complete",
+      "hint": "Tap any part in the picture to choose it",
+      "hintComplete": "Build complete. Tap any part to change it",
+      "tapToPick": "Tap to choose",
+      "hudIdle": "Start with any part",
+      "hudOk": "Compatible",
+      "hudWarning": "Check the notes",
+      "hudConflict": "Conflict found"
     },
     "power": {
       "label": "Estimated power",

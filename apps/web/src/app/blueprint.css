@@ -4,7 +4,9 @@
  * A PC is a dark object, so the case keeps its own steel colours (the `--pc-*` tokens in globals.css) in both themes; the card around it follows the page.
  * A part that is not chosen is a faint outline on the back wall; a chosen one gets its real colours, steel edges and an orange light (fan
  * rings, memory and card strips), and flares once as it is added.
- * Motion: the flare, the slow turn of lit fans and the light tilt (`--tilt`, -1..1, from `useTilt`); all three are off under reduced motion.
+ * Motion: a chosen part travels into its place and flares as it snaps (with a burst of sparks), lit fans turn, air streams once there are
+ * fans, the empty slot being chosen pulses, a complete build runs its lights in a wave, and the picture tilts lightly (`--tilt`, -1..1, from
+ * `useTilt`); all of it is off under reduced motion.
  */
 .bp-svg,
 .bp-key {
@@ -37,11 +39,18 @@
   transition-duration: 140ms;
 }
 
+/* The layers stack in a fixed order (a transformed layer would otherwise paint, and catch clicks, over the parts): the back glow
+   never takes the pointer. */
 .bp-layer {
+  position: relative;
   grid-area: 1 / 1;
   width: 100%;
   height: auto;
   transition: transform 700ms var(--ease-out, ease-out);
+}
+
+.bp-layer-parts {
+  z-index: 1;
 }
 
 .bp-stage[data-moving="true"] .bp-layer {
@@ -49,10 +58,12 @@
 }
 
 .bp-layer-back {
+  pointer-events: none;
   transform: translateX(calc(var(--tilt) * -5px));
 }
 
 .bp-layer-glass {
+  z-index: 2;
   pointer-events: none;
   transform: translateX(calc(var(--tilt) * 7px));
 }
@@ -305,9 +316,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A part that has just been added flares and settles to its steady light (the animation starts when the part turns filled). */
+  /* A part that has just been added flares as it lands and settles to its steady light (the animation starts when the part turns filled). */
   .bp-part[data-state="filled"]:not([data-slot="CASE"]) {
-    animation: bp-ignite 900ms var(--ease-out, ease-out) both;
+    animation: bp-ignite 900ms var(--ease-out, ease-out) calc(var(--bp-delay, 0ms) + 380ms) both;
   }
 
   .bp-detail[data-role="blade"][data-state="filled"] {
@@ -345,7 +356,345 @@
 
 /* —— The forge panel around the picture (4.13): power rail, HUD stage, scan line, beacon. —— */
 .bp-panel {
+  --bp-glow: color-mix(in srgb, var(--orange) 60%, transparent);
   --bp-soft-glow: color-mix(in srgb, var(--orange) 28%, transparent);
+}
+
+/* —— The live stage: how parts move in, the "+" markers, the part under the mouse, the air, the sparks, the readings. —— */
+.bp-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bp-slot {
+  transition: opacity 220ms ease;
+}
+
+/* The part under the mouse is singled out: the others dim (the case stays, it is the backdrop) and its outline turns flame. */
+.bp-layer-parts[data-inspect="true"] .bp-slot:not([data-hovered="true"]):not([data-slot="CASE"]) {
+  opacity: 0.36;
+}
+
+.bp-slot[data-hovered="true"] .bp-part {
+  stroke: var(--orange);
+  stroke-dasharray: none;
+}
+
+/* The slot being chosen, still empty: a flame-tinted outline whose dashes march (motion only). */
+.bp-part[data-active="true"][data-state="empty"]:not([data-slot="CASE"]) {
+  fill: color-mix(in srgb, var(--orange) 10%, transparent);
+  stroke-dasharray: 5 4;
+}
+
+/* An empty slot's marker: a flame dot with a plus; the slot being chosen has it larger, with a ring that keeps opening. */
+.bp-hot {
+  cursor: pointer;
+}
+
+.bp-hot-dot,
+.bp-hot-ring,
+.bp-hot-plus {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bp-hot-dot {
+  fill: color-mix(in srgb, var(--orange) 90%, transparent);
+  stroke: color-mix(in srgb, var(--pc-white) 65%, transparent);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 4px var(--bp-glow));
+}
+
+.bp-hot-plus {
+  fill: none;
+  stroke: var(--pc-white);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.bp-hot-ring {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bp-hot:not([data-active="true"]) {
+  opacity: 0.78;
+}
+
+.bp-hot[data-active="true"] .bp-hot-dot,
+.bp-hot[data-active="true"] .bp-hot-plus {
+  transform: scale(1.25);
+}
+
+/* The callout of the part under the mouse, standing on a flame stem above it. */
+.bp-callout {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 11px;
+  border-radius: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--pc-black) 80%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--orange) 50%, transparent), 0 12px 26px -12px var(--pc-black);
+  backdrop-filter: blur(6px);
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.bp-callout::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 1.5px;
+  height: 9px;
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+  transform: translateX(-50%);
+}
+
+/* The air the fans move: thin dashed streams (motion only). */
+.bp-air {
+  pointer-events: none;
+}
+
+.bp-air path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--pc-white) 38%, transparent);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 14;
+  opacity: 0.5;
+}
+
+.bp-air[data-strong="true"] path {
+  stroke: color-mix(in srgb, var(--pc-white) 62%, transparent);
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+/* The snap of an installed part: an opening ring and a burst of sparks. */
+.bp-burst {
+  pointer-events: none;
+}
+
+.bp-burst-ring,
+.bp-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.bp-burst-ring {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+
+.bp-spark {
+  fill: color-mix(in srgb, var(--orange) 55%, var(--pc-white));
+  filter: drop-shadow(0 0 2px var(--orange));
+}
+
+/* The live readings over the stage: power drawn against the supply, and compatibility. */
+.bp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--pc-white) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc-white) 11%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.bp-meter {
+  position: relative;
+  width: 34px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pc-white) 14%, transparent);
+}
+
+.bp-meter > span {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: inherit;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  transition: width 650ms var(--ease-out, ease-out);
+}
+
+.bp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* The hint under the stage: the same flame "+" as the markers. */
+.bp-hint-plus {
+  position: relative;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--orange);
+  box-shadow: 0 0 7px var(--bp-glow);
+}
+
+.bp-hint-plus::before,
+.bp-hint-plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3.5px;
+  right: 3.5px;
+  height: 1.6px;
+  margin-top: -0.8px;
+  border-radius: 1px;
+  background: var(--pc-white);
+}
+
+.bp-hint-plus::after {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A chosen part travels into its place (`entryOf`: the offset, scale and turn it starts from) and snaps with a slight overshoot. */
+  .bp-piece[data-state="filled"]:not([data-slot="CASE"]) {
+    animation: bp-install 720ms cubic-bezier(0.2, 1.15, 0.3, 1) var(--bp-delay, 0ms) both;
+  }
+
+  .bp-part[data-active="true"][data-state="empty"]:not([data-slot="CASE"]) {
+    animation: bp-march 0.9s linear infinite;
+  }
+
+  .bp-hot[data-active="true"] .bp-hot-ring {
+    animation: bp-hot-ring 1.6s var(--ease-out, ease-out) infinite;
+  }
+
+  .bp-hot:not([data-active="true"]) .bp-hot-dot {
+    animation: bp-breathe 2.4s ease-in-out infinite;
+  }
+
+  .bp-air path {
+    animation: bp-air 1.7s linear var(--bp-air-delay, 0s) infinite;
+  }
+
+  .bp-air[data-strong="true"] path {
+    animation-duration: 0.95s;
+  }
+
+  .bp-burst-ring {
+    animation: bp-burst-ring 700ms var(--ease-out, ease-out) 380ms both;
+  }
+
+  .bp-spark {
+    animation: bp-spark 650ms cubic-bezier(0.2, 0.8, 0.3, 1) 380ms both;
+  }
+
+  /* The build is complete: the fans spin up and the lights run in a wave, slot after slot. */
+  .bp-panel[data-complete="true"] .bp-detail[data-role="blade"][data-state="filled"] {
+    animation-duration: 1.3s;
+  }
+
+  .bp-panel[data-complete="true"] .bp-detail[data-role="led"][data-state="filled"] {
+    animation: bp-led 2.6s ease-in-out calc(var(--bp-order, 0) * 180ms) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-air,
+  .bp-burst {
+    display: none;
+  }
+}
+
+@keyframes bp-install {
+  0% {
+    opacity: 0;
+    transform: translate(var(--bp-fx, 0px), var(--bp-fy, 0px)) scale(var(--bp-fs, 1)) rotate(var(--bp-fr, 0deg));
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bp-march {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes bp-hot-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.7);
+  }
+}
+
+@keyframes bp-air {
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+
+@keyframes bp-burst-ring {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+    stroke-width: 3;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+    stroke-width: 0.4;
+  }
+}
+
+@keyframes bp-spark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.3);
+  }
+}
+
+@keyframes bp-led {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  40% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px var(--orange)) brightness(1.5);
+  }
 }
 
 /* One segment per slot: lit flame once chosen; the slot being chosen breathes. */

@@ -26,7 +26,8 @@ const RESET_CLASS = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px
 
 /**
  * "تجميعتك", the builder's one status dock: the title with how many slots are filled (a segment per slot) and a way to clear them,
- * the build's facts and total, then the actions and the share box. On a phone it is a bottom bar with the total that expands.
+ * the build's facts and total, then the actions and the share box. Below the three-column layout (phones, tablets, small laptops) it is a
+ * bottom bar with the total that expands.
  */
 export function SummaryPanel({ evaluation, checking, checkFailed, slotCount, slotNames, specNames, onReset, ...actions }: SummaryPanelProps) {
   const t = useTranslations("builder.summary");
@@ -39,26 +40,26 @@ export function SummaryPanel({ evaluation, checking, checkFailed, slotCount, slo
     <aside
       aria-label={t("label")}
       aria-busy={checking}
-      data-sticky-bar="lg"
-      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col gap-4 overflow-y-auto rounded-t-[22px] border-t border-line bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lift lg:sticky lg:top-24 lg:z-auto lg:max-h-[calc(100dvh-7rem)] lg:rounded-panel lg:border lg:p-5 lg:shadow-soft"
+      data-sticky-bar="xl"
+      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col gap-4 overflow-y-auto rounded-t-[22px] border-t border-line bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lift xl:sticky xl:top-24 xl:z-auto xl:max-h-[calc(100dvh-7rem)] xl:rounded-panel xl:border xl:p-5 xl:shadow-soft"
     >
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)] max-lg:hidden">
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-flame text-white shadow-[0_10px_22px_-12px_var(--orange-glow)] max-xl:hidden">
             <CpuIcon size={20} />
           </span>
           <span className="flex min-w-0 flex-col">
             <h2 className="m-0 type-section-title">{t("title")}</h2>
-            <span className="text-xs font-medium text-ink-muted max-lg:hidden">{t("filled", { count: filled, total: slotCount })}</span>
+            <span className="text-xs font-medium text-ink-muted max-xl:hidden">{t("filled", { count: filled, total: slotCount })}</span>
           </span>
-          <span className="type-figure ms-auto whitespace-nowrap text-xl lg:hidden">{formatEgp(evaluation.total, locale)}</span>
+          <span className="type-figure ms-auto whitespace-nowrap text-xl xl:hidden">{formatEgp(evaluation.total, locale)}</span>
           {hasParts ? (
-            <button type="button" onClick={onReset} className={`${RESET_CLASS} ms-auto max-lg:hidden`}>
+            <button type="button" onClick={onReset} className={`${RESET_CLASS} ms-auto max-xl:hidden`}>
               <RefreshIcon size={13} />
               {t("reset")}
             </button>
           ) : null}
-          <Button type="button" variant="secondary" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="lg:hidden">
+          <Button type="button" variant="secondary" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="xl:hidden">
             {expanded ? t("hide") : t("show")}
           </Button>
         </div>
@@ -68,12 +69,12 @@ export function SummaryPanel({ evaluation, checking, checkFailed, slotCount, slo
           ))}
         </div>
       </div>
-      <div className={`${expanded ? "flex" : "hidden"} flex-col gap-4 lg:flex`}>
+      <div className={`${expanded ? "flex" : "hidden"} flex-col gap-4 xl:flex`}>
         {checkFailed ? <p role="alert" className="m-0 rounded-[14px] bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error-text">{t("checkFailed")}</p> : null}
         <BuildFacts evaluation={evaluation} slotNames={slotNames} specNames={specNames} bundleHint />
         <SummaryActions evaluation={evaluation} checking={checking} slotNames={slotNames} {...actions} />
         {hasParts ? (
-          <button type="button" onClick={onReset} className={`${RESET_CLASS} self-center lg:hidden`}>
+          <button type="button" onClick={onReset} className={`${RESET_CLASS} self-center xl:hidden`}>
             <RefreshIcon size={13} />
             {t("reset")}
           </button>

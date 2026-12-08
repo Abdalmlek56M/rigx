@@ -39,7 +39,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: "suc
   return (
     <div className="flex items-baseline justify-between gap-3 text-sm">
       <dt className="font-medium text-ink-muted">{label}</dt>
-      <dd className={`m-0 font-bold tabular-nums ${tone === "success" ? "text-success-text" : "text-ink"}`}>{value}</dd>
+      <dd className={`m-0 font-bold tabular-nums ${tone === "success" ? "text-success" : "text-ink"}`}>{value}</dd>
     </div>
   );
 }

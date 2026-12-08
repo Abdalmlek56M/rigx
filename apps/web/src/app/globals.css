@@ -599,12 +599,12 @@ select:not([multiple]):not([size])::picker-icon {
   }
 }
 
-/* The builder's summary is a bottom bar up to the desktop layout, with its own WhatsApp button inside. */
-@media (max-width: 1023px) {
-  body:has([data-sticky-bar="lg"]) .floating-lift {
+/* The builder's summary is a bottom bar up to its three-column layout, with its own WhatsApp button inside. */
+@media (max-width: 1279px) {
+  body:has([data-sticky-bar="xl"]) .floating-lift {
     bottom: calc(7rem + env(safe-area-inset-bottom));
   }
-  body:has([data-sticky-bar="lg"]) .floating-contact {
+  body:has([data-sticky-bar="xl"]) .floating-contact {
     display: none;
   }
 }
