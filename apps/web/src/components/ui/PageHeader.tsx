@@ -1,12 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { Atmosphere } from "@/components/atmosphere/Atmosphere";
-import { Link } from "@/i18n/navigation";
-
-export interface BreadcrumbItem {
-  label: string;
-  /** Omit on the last item (the current page). */
-  href?: string;
-}
+import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -30,45 +24,43 @@ interface PageHeaderProps {
   contained?: boolean;
   /** The dark theme's animated backdrop (full-width page headers of hero-like pages only: catalog, builder, builds, services). */
   atmosphere?: boolean;
+  /** `forge`: the dark panel of a tool page (RIGX Builder), dark in both themes; `wash` (default): the light header panel. */
+  tone?: "wash" | "forge";
   className?: string;
 }
 
 /**
- * The top of every storefront page: an optional breadcrumb, the 28 px page title, an optional lead line and the page
- * actions. This is the only place a heading sits directly on the page background.
+ * The top of every storefront page, as a panel of its own (never loose text on the page): an optional breadcrumb, a tinted icon
+ * tile, the page title, an optional lead line and the page actions, over a soft warm/cool wash with a faint grid.
  */
-export function PageHeader({ title, lead, breadcrumb, breadcrumbLabel, actions, below, icon: Icon, eyebrow, titleDir, contained = true, atmosphere = false, className = "" }: PageHeaderProps) {
+export function PageHeader({ title, lead, breadcrumb, breadcrumbLabel, actions, below, icon: Icon, eyebrow, titleDir, contained = true, atmosphere = false, tone = "wash", className = "" }: PageHeaderProps) {
+  const forge = tone === "forge";
   return (
-    <header className={`${contained ? "shell " : ""}${atmosphere ? "relative isolate " : ""}flex flex-col gap-3 pb-5 pt-8 md:pt-10${className ? ` ${className}` : ""}`}>
-      {atmosphere ? <Atmosphere /> : null}
-      {breadcrumb && breadcrumb.length > 0 ? (
-        <nav aria-label={breadcrumbLabel} className="text-[13px] text-ink-muted">
-          <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0">
-            {breadcrumb.map((item, index) => (
-              <li key={`${item.label}-${index}`} className="flex items-center gap-2">
-                {index > 0 ? <span aria-hidden="true" className="text-line">/</span> : null}
-                {item.href ? (
-                  <Link href={item.href} className="hover:text-ink hover:underline">{item.label}</Link>
-                ) : (
-                  <span aria-current="page" dir={titleDir}>{item.label}</span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-2">
-          {eyebrow ? <div className="type-label flex items-center gap-2 font-bold text-orange-text">{eyebrow}</div> : null}
-          <h1 dir={titleDir} className="m-0 flex min-w-0 items-center gap-2.5 type-page-title">
-            {Icon ? <span aria-hidden="true" className="flex text-ink-muted"><Icon size={26} /></span> : null}
-            <span className="min-w-0 [unicode-bidi:isolate]">{title}</span>
-          </h1>
-          {lead ? <p className="m-0 max-w-[70ch] text-sm leading-7 text-ink-muted">{lead}</p> : null}
+    <header className={`${contained ? "shell " : ""}pb-6 pt-5 md:pt-7${className ? ` ${className}` : ""}`}>
+      <div
+        data-theme={forge ? "dark" : undefined}
+        className={`relative isolate flex flex-col gap-5 overflow-hidden rounded-panel border border-line px-5 py-6 md:px-9 md:py-8 ${forge ? "bg-forge text-ink shadow-lift" : "bg-wash shadow-soft"}`}
+      >
+        {atmosphere ? <Atmosphere cover={forge} /> : null}
+        {forge ? <div aria-hidden="true" className="pointer-events-none absolute -top-24 end-[8%] -z-10 size-72 rounded-full bg-orange/20 blur-[100px]" /> : null}
+        {breadcrumb ? <Breadcrumb items={breadcrumb} label={breadcrumbLabel} currentDir={titleDir} /> : null}
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="flex min-w-0 items-start gap-4">
+            {Icon ? (
+              <span aria-hidden="true" className="icon-settle flex size-13 shrink-0 items-center justify-center rounded-[16px] bg-flame text-white shadow-[0_12px_26px_-12px_var(--orange-glow)] max-md:hidden">
+                <Icon size={26} />
+              </span>
+            ) : null}
+            <div className="flex min-w-0 flex-col gap-2">
+              {eyebrow ? <div className="type-eyebrow flex items-center gap-2">{eyebrow}</div> : null}
+              <h1 dir={titleDir} className="m-0 min-w-0 type-page-title [unicode-bidi:isolate]">{title}</h1>
+              {lead ? <p className="m-0 max-w-[68ch] text-[15px] leading-7 text-ink-muted">{lead}</p> : null}
+            </div>
+          </div>
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {below}
       </div>
-      {below}
     </header>
   );
 }

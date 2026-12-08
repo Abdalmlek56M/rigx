@@ -55,9 +55,9 @@ export default async function BuildsPage({ params, searchParams }: Props) {
             action={filtered ? <ButtonLink href="/builds" variant="secondary">{t("empty.all")}</ButtonLink> : undefined}
           />
         ) : (
-          <ul className="m-0 grid list-none gap-[18px] p-0 md:grid-cols-[repeat(auto-fit,minmax(360px,1fr))]">
+          <ul className="reveal-kids m-0 grid list-none items-start gap-5 p-0 md:grid-cols-2 xl:grid-cols-3">
             {builds.map((build) => (
-              <li key={build.code} className="flex">
+              <li key={build.code}>
                 <BuildCard build={build} />
               </li>
             ))}

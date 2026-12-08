@@ -14,7 +14,7 @@
 - Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
 - Double-sale prevention: row locks at order confirmation (PostgreSQL concurrency tests).
 - Public DTOs exclude cost/supplier/serial/partner/private data, except the invoice link (below).
-- Warranty lookup: anonymous, rate-limited 20 / 10 min per IP (`warranty-lookup`); phone masked to last 3 digits; no name, serial or prices.
+- Warranty lookup: anonymous, rate-limited 20 / 10 min per IP (`warranty-lookup`); phone masked to last 3 digits; no name, serial or prices. The public tracking page `/t/` shows the first 3 and last 2 digits instead (`TrackingRules.MaskPhone`).
 - Shared builds: `GET /api/v1/builder/saved/{token}` is open to anyone with the link, except a **private** build, which is a 404 to everyone but its signed-in owner (the web page forwards the visitor's cookie for that). Only a signed-in creator can save a build as private or public; a public build is listed (`GET /api/v1/builder/community`) only after an admin approves it (`/api/v1/admin/customer-builds`, `Catalog.ManageProducts`, every decision audited with who made it); a change to a public build's name, usage or parts sends it back to the queue. Hearts and likes `PUT|DELETE /api/v1/builder/saved/{token}/reactions/{Heart|Like}`: signed-in only, idempotent, rate-limited `builder-reaction` 60 / 10 min per IP, only on a build the account can open.
 - Invoice link `GET /api/v1/invoices/{token}`: anonymous, 32-byte unguessable token (the only access control), rate-limited (order-tracking policy), `no-store`. Returns the full customer document by design (name, phone, address, lines, serials, prices).
 - Quote `POST /api/v1/store/quote`: anonymous, rate-limited, no customer data, no invoice number.
@@ -53,6 +53,8 @@
 | ~~Content-Security-Policy~~ | Closed in 4.8: static allowlist CSP on the web (no nonce, decision 45) and `default-src 'none'` on the API | 4 |
 | ~~Off-host encrypted backups + restore drill~~ | Closed in 4.8: daily rclone **crypt** copy to Google Drive (`deploy/offsite-backup.sh`, 30 days); restore drill from 2.10 | 2/5 |
 | ~~Migration runner outside dev-only "preview" mode~~ | Closed: `--migrate` (1.2) runs as the one-shot `migrate` service before the API in production (4.8) | 0/1 |
-| External penetration test before launch | High | 5 |
+| External penetration test before launch | High | 6 (Launch), see `05-roadmap.md` |
 | ~~Rate limits for notify-me submissions~~ | Closed in 2.12: notify-me goes through the rate-limited requests endpoint | 2 |
 | Rate limits for new public endpoints (warranty lookup, tracking): partly closed | Normal | 2 |
+
+Operations and launch steps: `06-operations.md` (backups, secrets, production) and `11-launch-runbook.md` (owner's launch steps).

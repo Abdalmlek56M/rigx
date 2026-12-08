@@ -1,38 +1,44 @@
 import { useTranslations } from "next-intl";
 import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { CpuIcon, GpuIcon, PlusIcon, PowerIcon, RamIcon } from "@/components/ui/icons";
+import { SectionHead } from "@/components/ui/SectionHead";
+import { ArrowEndIcon, BoardIcon, CheckIcon, CpuIcon, GpuIcon, PlusIcon, PowerIcon, RamIcon, StorageIcon } from "@/components/ui/icons";
 
+/** A build sheet in miniature: the first two slots already chosen, the rest waiting. Decoration only. */
 const SLOTS = [
-  { name: "CPU", icon: CpuIcon },
-  { name: "GPU", icon: GpuIcon },
-  { name: "RAM", icon: RamIcon },
-  { name: "PSU", icon: PowerIcon }
+  { name: "CPU", icon: CpuIcon, done: true },
+  { name: "MB", icon: BoardIcon, done: true },
+  { name: "GPU", icon: GpuIcon, done: false },
+  { name: "RAM", icon: RamIcon, done: false },
+  { name: "SSD", icon: StorageIcon, done: false },
+  { name: "PSU", icon: PowerIcon, done: false }
 ] as const;
 
-/** The light "build it yourself" card next to the recommend widget, with a sketch of the builder's empty slots. */
+/** "RIGX Builder" beside the recommend card: a dark forge panel (both themes) with a miniature build sheet and the way in. */
 export function BuilderPromo() {
   const t = useTranslations("home.builderPromo");
   return (
-    <Card icon={CpuIcon} title={t("title")} padding="lg" className="accent-panel flex-1 basis-[420px] gap-4">
-      <p className="m-0 text-[13px] font-bold text-orange-text">{t("eyebrow")}</p>
-      <p className="m-0 max-w-[52ch] text-[15px] leading-[1.75] text-ink-muted">{t("body")}</p>
-      <ul aria-hidden="true" className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
-        {SLOTS.map(({ name, icon: SlotIcon }) => (
+    <section data-theme="dark" className="bg-forge relative isolate flex flex-1 basis-[420px] flex-col gap-5 overflow-hidden rounded-panel border border-line p-5 text-ink shadow-lift md:p-7">
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -end-16 -z-10 size-72 rounded-full bg-violet/25 blur-[90px]" />
+      <SectionHead icon={<CpuIcon size={22} />} title={t("title")} hint={t("eyebrow")} />
+      <p className="m-0 max-w-[56ch] text-[15px] leading-[1.8] text-ink-muted">{t("body")}</p>
+      <ul aria-hidden="true" className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:gap-2.5">
+        {SLOTS.map(({ name, icon: SlotIcon, done }) => (
           <li
             key={name}
             dir="ltr"
-            className="flex items-center justify-between gap-2 rounded-card border border-dashed border-input-line bg-surface px-3 py-2.5 text-xs font-semibold text-ink-muted"
+            className={`flex items-center justify-between gap-2 rounded-[14px] px-2.5 py-2.5 text-xs font-semibold sm:px-3 ${
+              done ? "bg-surface/80 text-ink ring-1 ring-orange/40" : "border border-dashed border-line bg-surface/30 text-ink-muted"
+            }`}
           >
             <span className="flex items-center gap-2">
-              <span className="text-orange-text"><SlotIcon size={16} /></span>
-              {name}
+              <span className={`flex size-7 items-center justify-center rounded-[9px] ${done ? "bg-flame text-white" : "bg-sunken text-ink-muted"}`}><SlotIcon size={15} /></span>
+              <span className="font-mono">{name}</span>
             </span>
-            <PlusIcon size={14} />
+            <span className={done ? "text-success" : "text-muted"}>{done ? <CheckIcon size={14} /> : <PlusIcon size={14} />}</span>
           </li>
         ))}
       </ul>
-      <ButtonLink href="/builder" variant="accent" className="mt-1 self-start">{t("start")}</ButtonLink>
-    </Card>
+      <ButtonLink href="/builder" variant="accent" icon={ArrowEndIcon} className="mt-auto h-12 self-start px-6 text-[15px] max-sm:w-full">{t("start")}</ButtonLink>
+    </section>
   );
 }

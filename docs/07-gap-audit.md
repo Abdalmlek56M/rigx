@@ -1,5 +1,7 @@
 # RIGX — Gap audit: approved design ↔ database ↔ backend API
 
+> Historical snapshot (13 Nov 2026). Current status lives in `docs/05-roadmap.md`.
+
 Date: 13 Nov 2026 · Roadmap step 2.0
 Design source: the approved canvas (page "المعتمد", 50 boards). Pages A/B/C ("أرشيف") are rejected directions and are out of scope. Brand, print and social boards (cover, labels, seal, posts, dark mode, UI kit) need no backend and are only noted where they rely on data.
 Backend source: every API route in `src/Host` and every EF entity in `src/Modules` as of commit `5c6549c`.

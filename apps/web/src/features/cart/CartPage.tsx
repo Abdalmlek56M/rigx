@@ -37,9 +37,9 @@ export function CartPage({ whatsAppNumber, freeShippingMinimum }: { whatsAppNumb
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
-      <Card padding="none" className="px-5 py-2 md:px-6">
-        {removedNotice ? <p role="status" className="m-0 border-b border-line py-3 text-sm text-ink-muted">{t("removedNotice")}</p> : null}
-        <ul className="m-0 list-none p-0">
+      <Card padding="md" className="gap-3">
+        {removedNotice ? <p role="status" className="m-0 rounded-[12px] bg-sunken px-3.5 py-2.5 text-sm text-ink-muted ring-1 ring-line">{t("removedNotice")}</p> : null}
+        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
           {lines.map((line) => (
             <CartLineRow key={`${line.code}:${line.priceOption}`} line={line} />
           ))}

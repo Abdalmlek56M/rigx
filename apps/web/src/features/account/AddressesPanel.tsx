@@ -42,7 +42,7 @@ function AddressCard({ address, governorates, onEdit, onDefault, onDelete }: { a
         </div>
       }
     >
-      <InfoGrid columns={2} className="gap-y-3">
+      <InfoGrid columns={2}>
         <InfoField label={t("recipientName")} icon={UserIcon} value={address.recipientName} />
         <InfoField label={t("phone")} icon={PhoneIcon} ltr value={address.phoneNumber} />
         <InfoField label={t("address")} icon={MapPinIcon} value={[localizedName(governorate, locale), line].filter(Boolean).join("، ")} wide />

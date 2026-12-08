@@ -15,6 +15,7 @@ export type BackupSettings = Schemas["BackupSettings"];
 
 export const SETTINGS_SECTIONS = [
   "store-info",
+  "homefront",
   "contact-links",
   "shipping",
   "payment",

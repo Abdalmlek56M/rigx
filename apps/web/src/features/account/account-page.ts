@@ -34,8 +34,7 @@ export async function loadAccountContact() {
   return {
     number: whatsAppNumber(storefront.contactLinks),
     orderTemplate: storefront.whatsAppTemplates.order,
-    warrantyTemplate: storefront.whatsAppTemplates.warranty,
-    pickupAddress: storefront.pickupAddress
+    warrantyTemplate: storefront.whatsAppTemplates.warranty
   };
 }
 

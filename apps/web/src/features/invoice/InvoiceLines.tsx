@@ -4,23 +4,31 @@ import { parseCondition } from "@/lib/condition";
 import { formatAmount, formatDateNumeric, joinValues } from "@/lib/format";
 import { shapeLines, type InvoiceRow, type UnitFacts } from "./invoice-lines";
 
-const CELL = "border border-line px-2 py-2";
+const CELL = "border border-line px-2.5 py-2";
 const CENTER = `${CELL} text-center tabular-nums`;
-const MONEY = `${CELL} whitespace-nowrap text-end tabular-nums`;
+const MONEY = `${CELL} whitespace-nowrap text-end font-mono tabular-nums`;
 /** Column widths in pixels; the item column takes what is left. */
-const WIDTHS = [36, null, 62, 112, 46, 92, 100];
+const WIDTHS = [38, null, 66, 118, 46, 94, 104];
 
-/** The name, then one quiet line: the part type, its code(s) and serial number(s). */
+/** The name, then one structured metadata line: part type, RX code(s), and serial number(s). */
 async function ItemCell({ facts }: { facts: UnitFacts }) {
   const t = await getTranslations("invoice");
   return (
     <td className={CELL}>
-      <div className="flex flex-col gap-0.5">
-        <span dir="auto" className="text-start font-bold [unicode-bidi:isolate]">{facts.name}</span>
-        <span className="flex flex-wrap gap-x-2.5 text-[11px] text-ink-muted">
+      <div className="flex flex-col gap-1">
+        <span dir="auto" className="text-start font-bold text-ink [unicode-bidi:isolate]">{facts.name}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-muted">
           {facts.category ? <span>{facts.category}</span> : null}
-          {facts.codes.length ? <span>{t("code")} <bdi dir="ltr" className="font-mono">{facts.codes.join(", ")}</bdi></span> : null}
-          {facts.serials.length ? <bdi dir="ltr" className="font-mono [overflow-wrap:anywhere]">{t("serial", { serial: facts.serials.join(", ") })}</bdi> : null}
+          {facts.codes.length ? (
+            <span className="rounded bg-paper px-1.5 py-0.5 [print-color-adjust:exact]">
+              {t("code")} <bdi dir="ltr" className="font-mono font-semibold text-ink">{facts.codes.join(", ")}</bdi>
+            </span>
+          ) : null}
+          {facts.serials.length ? (
+            <bdi dir="ltr" className="rounded bg-paper px-1.5 py-0.5 font-mono text-ink [overflow-wrap:anywhere] [print-color-adjust:exact]">
+              {t("serial", { serial: facts.serials.join(", ") })}
+            </bdi>
+          ) : null}
         </span>
       </div>
     </td>
@@ -34,7 +42,7 @@ async function ConditionCell({ conditions }: { conditions: string[] }) {
     const condition = parseCondition(value);
     return condition ? t(condition) : null;
   });
-  return <td className={`${CELL} text-center text-xs`}>{joinValues(labels, locale)}</td>;
+  return <td className={`${CELL} text-center text-xs font-semibold`}>{joinValues(labels, locale)}</td>;
 }
 
 async function WarrantyCell({ warranties }: { warranties: UnitFacts["warranties"] }) {
@@ -42,9 +50,9 @@ async function WarrantyCell({ warranties }: { warranties: UnitFacts["warranties"
   return (
     <td className={`${CELL} text-xs`}>
       {warranties.length ? warranties.map((warranty, index) => (
-        <span key={index} className="flex flex-col">
-          {warranty.label ? <span>{warranty.label}</span> : null}
-          {warranty.endsAtUtc ? <span className="text-[11px] text-ink-muted">{t("until", { date: formatDateNumeric(warranty.endsAtUtc) })}</span> : null}
+        <span key={index} className="flex flex-col gap-0.5">
+          {warranty.label ? <span className="font-bold text-ink">{warranty.label}</span> : null}
+          {warranty.endsAtUtc ? <span className="font-mono text-[11px] text-ink-muted">{t("until", { date: formatDateNumeric(warranty.endsAtUtc) })}</span> : null}
         </span>
       )) : <span className="text-ink-muted">—</span>}
     </td>
@@ -54,14 +62,14 @@ async function WarrantyCell({ warranties }: { warranties: UnitFacts["warranties"
 function ItemRows({ row }: { row: Extract<InvoiceRow, { kind: "item" }> }) {
   return (
     <tbody className="break-inside-avoid">
-      <tr className="align-top">
-        <td className={`${CENTER} text-ink-muted`}>{row.no}</td>
+      <tr className={`align-top ${row.no % 2 === 0 ? "bg-paper/45 [print-color-adjust:exact]" : ""}`}>
+        <td className={`${CENTER} font-mono text-xs text-ink-muted`}>{row.no}</td>
         <ItemCell facts={row} />
         <ConditionCell conditions={row.conditions} />
         <WarrantyCell warranties={row.warranties} />
-        <td className={CENTER}>{row.quantity}</td>
+        <td className={`${CENTER} font-semibold`}>{row.quantity}</td>
         <td className={MONEY}>{formatAmount(row.unitPrice)}</td>
-        <td className={`${MONEY} font-bold`}>{formatAmount(row.lineTotal)}</td>
+        <td className={`${MONEY} font-bold text-ink`}>{formatAmount(row.lineTotal)}</td>
       </tr>
     </tbody>
   );
@@ -74,14 +82,14 @@ async function BuildRows({ row }: { row: Extract<InvoiceRow, { kind: "build" }> 
   return (
     <tbody className="break-inside-avoid border-y-2 border-ink">
       <tr className={`${band} break-after-avoid`}>
-        <td className={CENTER}>{row.no}</td>
+        <td className={`${CENTER} font-mono`}>{row.no}</td>
         <th scope="rowgroup" colSpan={6} className={`${CELL} text-start`}>
           {row.name ? <>{t("build")}: <bdi>{row.name}</bdi></> : t("build")}
         </th>
       </tr>
       {row.parts.map((part, index) => (
         <tr key={index} className="break-inside-avoid align-top">
-          <td className={`${CENTER} text-[11px] text-ink-muted`}><bdi dir="ltr">{row.no}.{index + 1}</bdi></td>
+          <td className={`${CENTER} font-mono text-[11px] text-ink-muted`}><bdi dir="ltr">{row.no}.{index + 1}</bdi></td>
           <ItemCell facts={part} />
           <ConditionCell conditions={part.conditions} />
           <WarrantyCell warranties={part.warranties} />
@@ -103,8 +111,8 @@ async function BuildRows({ row }: { row: Extract<InvoiceRow, { kind: "build" }> 
 }
 
 /**
- * The invoice's table: number, item, condition, warranty, quantity, unit price and total. Its header repeats on every printed page and a
- * row (or a whole build, when it fits a page) is never cut between two pages.
+ * The invoice's table: number, item, condition, warranty, quantity, unit price and total.
+ * Its header repeats on every printed page and a row is never cut between two pages.
  */
 export async function InvoiceLines({ lines }: { lines: Schemas["InvoiceLineView"][] }) {
   const t = await getTranslations("invoice");
@@ -117,9 +125,9 @@ export async function InvoiceLines({ lines }: { lines: Schemas["InvoiceLineView"
         {WIDTHS.map((width, index) => <col key={index} style={width ? { width } : undefined} />)}
       </colgroup>
       <thead>
-        <tr className="bg-carbon text-on-carbon [print-color-adjust:exact]">
+        <tr className="border-b-2 border-orange bg-carbon text-on-carbon [print-color-adjust:exact]">
           {heads.map((head, index) => (
-            <th key={head} scope="col" className={`border border-carbon px-2 py-2 text-xs font-bold ${align(index)}`}>{head}</th>
+            <th key={head} scope="col" className={`border border-carbon px-2.5 py-2.5 text-xs font-bold ${align(index)}`}>{head}</th>
           ))}
         </tr>
       </thead>

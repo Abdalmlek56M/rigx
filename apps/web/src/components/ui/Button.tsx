@@ -18,21 +18,21 @@ export type ButtonSize = "md" | "sm";
 export type ButtonIcon = ComponentType<{ size?: number }>;
 
 const BASE =
-  "press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-bold select-none max-sm:min-h-11 " +
+  "press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold select-none max-sm:min-h-11 " +
   "[transition:background-color_150ms_ease,border-color_150ms_ease,color_150ms_ease,box-shadow_150ms_ease,transform_110ms_var(--ease-out)] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange " +
   "disabled:cursor-not-allowed aria-disabled:pointer-events-none";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "btn-off surface-strong hover:brightness-110",
+  primary: "btn-off surface-strong shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_8px_18px_-10px_rgba(10,14,27,0.6)] hover:bg-carbon-hover",
   accent: "btn-off accent-strong buy-sweep",
-  secondary: "btn-off border border-input-line bg-surface text-ink hover:border-ink-muted hover:bg-paper",
-  ghost: "btn-off-quiet text-ink-muted hover:bg-line hover:text-ink",
+  secondary: "btn-off border border-input-line bg-surface text-ink shadow-[0_1px_2px_rgba(10,14,27,0.05)] hover:border-ink/30 hover:bg-sunken",
+  ghost: "btn-off-quiet text-ink-muted hover:bg-sunken hover:text-ink",
   danger: "btn-off bg-error text-white hover:bg-error-hover"
 };
 
 const SIZES: Record<ButtonSize, { label: string; square: string; icon: number }> = {
-  md: { label: "h-11 px-4 text-sm", square: "size-11", icon: 18 },
+  md: { label: "h-11 px-5 text-sm", square: "size-11", icon: 18 },
   sm: { label: "h-9 px-3 text-[13px]", square: "size-9 max-sm:size-11", icon: 16 }
 };
 
@@ -90,21 +90,26 @@ export function Button({ variant = "primary", size = "md", icon: Icon, loading =
 
 interface IconButtonProps extends NativeButton {
   icon: ButtonIcon;
-  /** Read by screen readers and shown as the hover tip. */
+  /** Read by screen readers (`aria-label`) and, unless `tip` is given, shown as the hover tip. */
   label: string;
+  /** Optional concise hover tooltip when `label` includes a long item name for screen readers. */
+  tip?: string;
+  /** Opens the hover tip horizontally inward (`start`) on card corner buttons so it never clips or covers sibling icons. */
+  tipSide?: "top" | "start";
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
 }
 
-/** An icon-only action, with the label as `aria-label` and as the hover tip. */
-export function IconButton({ icon: Icon, label, variant = "ghost", size = "md", loading = false, disabled, className, type = "button", ...rest }: IconButtonProps) {
+/** An icon-only action, with `label` as `aria-label` and `tip ?? label` as the hover tip. */
+export function IconButton({ icon: Icon, label, tip, tipSide, variant = "ghost", size = "md", loading = false, disabled, className, type = "button", ...rest }: IconButtonProps) {
   const iconSize = SIZES[size].icon;
   return (
     <button
       type={type}
       aria-label={label}
-      data-tip={label}
+      data-tip={tip ?? label}
+      data-tip-side={tipSide}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={`tip ${buttonClass({ variant, size, iconOnly: true })}${className ? ` ${className}` : ""}`}

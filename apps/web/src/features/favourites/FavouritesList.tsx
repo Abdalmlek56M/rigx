@@ -42,7 +42,7 @@ export function FavouritesList() {
           return (
             <div className="flex flex-col gap-6">
               {items.length > 0 ? (
-                <ul className={`m-0 grid list-none gap-3 p-0 md:gap-4 ${ITEM_GRID_CLASS}`}>
+                <ul className={`reveal-kids m-0 grid list-none gap-3 p-0 md:gap-4 ${ITEM_GRID_CLASS}`}>
                   {items.map((item) => (
                     <li key={item.code} className="flex">
                       <ItemCard item={item} />
@@ -53,9 +53,9 @@ export function FavouritesList() {
               {builds.length > 0 ? (
                 <div className="flex flex-col gap-3">
                   {items.length > 0 ? <h2 className="m-0 type-section-title">{t("buildsTitle")}</h2> : null}
-                  <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 xl:grid-cols-2">
+                  <ul className="m-0 grid list-none grid-cols-1 items-start gap-4 p-0 xl:grid-cols-2">
                     {builds.map((build) => (
-                      <li key={build.code} className="flex">
+                      <li key={build.code}>
                         <BuildCard build={build} />
                       </li>
                     ))}

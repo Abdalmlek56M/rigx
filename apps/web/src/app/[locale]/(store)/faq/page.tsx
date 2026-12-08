@@ -4,10 +4,10 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Card } from "@/components/ui/Card";
-import { FaqList } from "@/components/ui/FaqList";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { GpuIcon, HelpIcon, MonitorIcon, ShieldIcon, TruckIcon, WalletIcon, WhatsAppIcon, WrenchIcon } from "@/components/ui/icons";
+import { HelpIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { FaqExplorer } from "@/features/faq/FaqExplorer";
 import { loadFaqPage } from "@/features/faq/load-faq-page";
 import { routing } from "@/i18n/routing";
 import { fillTemplate, whatsAppNumber, whatsAppUrl } from "@/lib/contact";
@@ -17,18 +17,6 @@ import { faqJsonLd } from "@/lib/seo/structured-data";
 
 interface Props {
   params: Promise<{ locale: string }>;
-}
-
-/** The group's mark: a loose keyword match on the owner's topic, falling back to the help icon. */
-function topicIcon(topic: string | null) {
-  const text = (topic ?? "").toLowerCase();
-  if (/شحن|توصيل|delivery|shipping/.test(text)) return TruckIcon;
-  if (/ضمان|warranty|إرجاع|استرجاع|return/.test(text)) return ShieldIcon;
-  if (/دفع|سعر|payment|price|تقسيط/.test(text)) return WalletIcon;
-  if (/كارت|شاشة|gpu|graphics|monitor/.test(text)) return GpuIcon;
-  if (/معالج|بورد|رام|تجميع|pc|cpu|build/.test(text)) return WrenchIcon;
-  if (/قطع|parts|accessor/.test(text)) return MonitorIcon;
-  return HelpIcon;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,21 +36,14 @@ export default async function FaqPage({ params }: Props) {
   const text = fillTemplate(storefront.whatsAppTemplates.general, {}) || t("moreMessage");
 
   return (
-    <div className="shell mx-auto flex max-w-[860px] flex-col gap-5 pb-16">
+    <div className="shell mx-auto flex max-w-[900px] flex-col gap-5 pb-16">
       <PageHeader contained={false} title={t("title")} lead={t("subtitle")} icon={HelpIcon} />
       {groups.length > 0 ? <JsonLd data={faqJsonLd(groups.flatMap((group) => group.entries))} /> : null}
-      {groups.length === 0 ? (
-        <Card padding="lg"><p role="status" className="m-0 text-center text-ink-muted">{t("empty")}</p></Card>
-      ) : (
-        groups.map((group) => (
-          <Card key={group.topic ?? ""} title={group.topic ?? t("other")} icon={topicIcon(group.topic)} padding="md" className="gap-1">
-            <FaqList entries={group.entries} plain videoTitle={(question) => t("video", { question })} />
-          </Card>
-        ))
-      )}
+      <FaqExplorer groups={groups} />
       {number ? (
-        <Card title={t("moreTitle")} icon={WhatsAppIcon} padding="md" className="gap-3">
-          <WhatsAppButton href={whatsAppUrl(number, text)} variant="outline" className="self-start">{t("moreLink")}</WhatsAppButton>
+        <Card title={t("moreTitle")} icon={WhatsAppIcon} padding="md" className="accent-panel gap-3">
+          <p className="m-0 text-sm text-ink-muted">{t("moreBody")}</p>
+          <WhatsAppButton href={whatsAppUrl(number, text)} className="self-start">{t("moreLink")}</WhatsAppButton>
         </Card>
       ) : null}
     </div>

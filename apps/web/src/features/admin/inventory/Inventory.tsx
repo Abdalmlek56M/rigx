@@ -8,6 +8,7 @@ import { fetchCategories } from "../categories/categories-api";
 import { parentOptions } from "../categories/category-rules";
 import { FilterBar, FilterSelect, SearchBox } from "../kit/FilterBar";
 import { DataTable } from "../kit/DataTable";
+import { GuideBanner } from "../kit/GuideBanner";
 import { PageHeader } from "../kit/PageHeader";
 import { Pager } from "../kit/Pager";
 import { useToast } from "../kit/Toast";
@@ -122,7 +123,25 @@ export function Inventory() {
           </>
         }
       />
+      <GuideBanner title={t("guideTitle")} body={t("guideBody")} />
       {has("Catalog.ManageProducts") ? <InventoryBuilds /> : null}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {([
+          { key: "all", active: !values.condition && !values.stock && !values.hidden, apply: () => set({ condition: "", stock: "", hidden: "", page: "1" }) },
+          { key: "available", active: values.stock === "true" && !values.condition && !values.hidden, apply: () => set({ condition: "", stock: "true", hidden: "", page: "1" }) },
+          { key: "new", active: values.condition === "New", apply: () => set({ condition: values.condition === "New" ? "" : "New", page: "1" }) },
+          { key: "used", active: values.condition === "Used", apply: () => set({ condition: values.condition === "Used" ? "" : "Used", page: "1" }) },
+          { key: "hidden", active: values.hidden === "true", apply: () => set({ hidden: values.hidden === "true" ? "" : "true", page: "1" }) },
+          { key: "outOfStock", active: values.stock === "false", apply: () => set({ stock: values.stock === "false" ? "" : "false", page: "1" }) }
+        ] as const).map((pill) => (
+          <button
+            key={pill.key} type="button" aria-pressed={pill.active} onClick={pill.apply}
+            className={`h-8 rounded-full border px-3.5 text-xs font-bold transition-colors ${pill.active ? "surface-strong border-transparent shadow-soft" : "border-line bg-surface text-ink-muted hover:border-input-line hover:text-ink"}`}
+          >
+            {t(`quickPills.${pill.key}`)}
+          </button>
+        ))}
+      </div>
       <FilterBar>
         <SearchBox label={t("search")} value={values.q} onChange={(q) => set({ q })} />
         <FilterSelect label={t("filters.category")} value={values.category} onChange={(category) => set({ category })} options={[{ value: "", label: t("filters.allCategories") }, ...categoryOptions]} />

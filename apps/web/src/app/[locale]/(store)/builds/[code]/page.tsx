@@ -82,11 +82,11 @@ export default async function BuildPage({ params }: Props) {
       <section className="grid shell items-start gap-6 pb-8 md:grid-cols-2 md:gap-10">
         <Gallery photos={build.photos} alt={title} favourite={{ code: build.code, modelName: title }} />
         <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-          {build.warrantyLabel ? <StatusBadge tone="success">{build.warrantyLabel}</StatusBadge> : null}
           <BuildPurchasePanel
             build={build}
             whatsApp={{ number: whatsAppNumber(storefront.contactLinks), template: storefront.whatsAppTemplates.build }}
             pageUrl={siteUrl(storefront.domain, `/builds/${build.code}`)}
+            pickupEnabled={storefront.pickupEnabled}
           />
         </div>
       </section>

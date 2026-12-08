@@ -5,8 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FaqList } from "@/components/ui/FaqList";
 import { ConditionBadge } from "@/components/ui/ConditionBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { Card } from "@/components/ui/Card";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { SECTION_PANEL, SectionHead } from "@/components/ui/SectionHead";
 import { HelpIcon } from "@/components/ui/icons";
 import { categoryHref } from "@/components/layout/nav-links";
 import { BrandMark } from "@/features/catalog/BrandMark";
@@ -24,7 +24,7 @@ import { loadItem } from "@/features/product/load-item";
 import { soldOutAlternatives } from "@/features/product/related-items";
 import { specRows } from "@/features/product/spec-rows";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { permanentRedirect } from "@/i18n/navigation";
+import { Link, permanentRedirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { categoryPath, effectiveSpecs } from "@/lib/categories";
 import { localizedName } from "@/lib/localized-name";
@@ -100,54 +100,69 @@ export default async function ProductPage({ params }: Props) {
   ];
   const availability = soldOut ? t("soldOut") : condition === "Used" ? t("availableUsed") : t("availableNew", { count: item.available });
 
+  const heading = (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {brand ? (
+          <Link
+            href={`/products?brand=${encodeURIComponent(brand.slug)}`}
+            title={t("brandLink", { brand: brand.name })}
+            className="inline-flex h-7 items-center gap-1.5 rounded-full bg-violet-soft px-3 text-[13px] font-semibold text-violet-text transition-colors hover:bg-violet hover:text-white"
+          >
+            <BrandMark logoStorageKey={brand.logoStorageKey} />
+            <span dir="ltr">{brand.name}</span>
+          </Link>
+        ) : null}
+        <ConditionBadge condition={condition} />
+        <StatusBadge tone={soldOut ? "neutral" : "success"}>{availability}</StatusBadge>
+      </div>
+      <h1 className="m-0 type-block-title"><bdi dir="ltr">{item.modelName}</bdi></h1>
+    </div>
+  );
+
   return (
     <div className="pb-44 md:pb-0">
       <JsonLd data={structuredData} />
-      <PageHeader
-        breadcrumb={[{ label: t("home"), href: "/" }, ...trail.map((node) => ({ label: localizedName(node, locale), href: `/products?category=${encodeURIComponent(node.slug)}` })), { label: item.modelName }]}
-        breadcrumbLabel={t("breadcrumb")}
-        title={item.modelName}
-        titleDir="ltr"
-        eyebrow={brand ? <><BrandMark logoStorageKey={brand.logoStorageKey} /><span dir="ltr">{brand.name}</span></> : undefined}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <ConditionBadge condition={condition} />
-            <StatusBadge tone={soldOut ? "neutral" : "success"}>{availability}</StatusBadge>
-          </div>
-        }
-      />
+      <div className="shell pt-4 md:pt-6">
+        <Breadcrumb
+          items={[{ label: t("home"), href: "/" }, ...trail.map((node) => ({ label: localizedName(node, locale), href: `/products?category=${encodeURIComponent(node.slug)}` })), { label: item.modelName }]}
+          label={t("breadcrumb")}
+          currentDir="ltr"
+          className="w-fit max-w-full rounded-[18px] border border-line bg-surface px-1.5 py-1 shadow-soft"
+        />
+      </div>
 
-      <section className="grid shell items-start gap-6 pb-8 md:grid-cols-2 md:gap-10">
-        <Gallery photos={item.photos} alt={item.modelName} favourite={{ code: item.code, modelName: item.modelName }} />
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-          <PurchasePanel
-            item={{
-              code: item.code,
-              modelName: item.modelName,
-              condition,
-              warrantyLabel: item.warrantyLabel,
-              thumbnailStorageKey: item.photos[0]?.thumbnailStorageKey ?? null,
-              available: item.available,
-              prices: item.prices,
-              priceOptions: item.priceOptions
-            }}
-            whatsApp={{ number: whatsAppNumber(storefront.contactLinks), template: storefront.whatsAppTemplates.product }}
-            pageUrl={siteUrl(storefront.domain, productPath(item.slug))}
-          />
+      {/* Gallery and details on the start side; on a tall enough screen the buy box on the end side stays in view while the details scroll by. */}
+      <div className="grid shell items-start gap-5 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] lg:gap-6">
+        <Gallery photos={item.photos} alt={item.modelName} favourite={{ code: item.code, modelName: item.modelName }} className="lg:col-start-1 lg:row-start-1" />
+        <PurchasePanel
+          className="lg:col-start-2 lg:[@media(min-height:820px)]:sticky lg:[@media(min-height:820px)]:top-24 lg:row-span-2 lg:row-start-1"
+          header={heading}
+          item={{
+            code: item.code,
+            modelName: item.modelName,
+            condition,
+            warrantyLabel: item.warrantyLabel,
+            thumbnailStorageKey: item.photos[0]?.thumbnailStorageKey ?? null,
+            available: item.available,
+            prices: item.prices,
+            priceOptions: item.priceOptions
+          }}
+          whatsApp={{ number: whatsAppNumber(storefront.contactLinks), template: storefront.whatsAppTemplates.product }}
+          pageUrl={siteUrl(storefront.domain, productPath(item.slug))}
+        />
+        <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
+          {soldOut ? <SoldOutAlternatives items={soldOutAlternatives(related)} /> : null}
+          <SpecsTable rows={specRows(item.specs, defs, { yes: t("specValue.yes"), no: t("specValue.no") })} />
+          {description ? <DescriptionCard text={description} /> : null}
+          <ProductInfoBoxes warrantyLabel={item.warrantyLabel} storefront={storefront} />
+          {faqs.length > 0 ? (
+            <section aria-labelledby="product-faqs" className={SECTION_PANEL}>
+              <SectionHead id="product-faqs" icon={<HelpIcon size={22} />} title={t("faqs")} />
+              <FaqList entries={faqs} plain />
+            </section>
+          ) : null}
         </div>
-      </section>
-
-      {soldOut ? <SoldOutAlternatives items={soldOutAlternatives(related)} /> : null}
-
-      <div className="flex shell flex-col gap-6">
-        <ProductInfoBoxes warrantyLabel={item.warrantyLabel} storefront={storefront} />
-        {description ? <DescriptionCard text={description} /> : null}
-        <SpecsTable rows={specRows(item.specs, defs, { yes: t("specValue.yes"), no: t("specValue.no") })} />
-        {faqs.length > 0 ? (
-          <Card title={t("faqs")} icon={HelpIcon} padding="md">
-            <FaqList entries={faqs} plain />
-          </Card>
-        ) : null}
       </div>
 
       <RelatedItems items={related} moreHref={moreHref} />

@@ -11,6 +11,7 @@ import { useUrlFilters } from "../kit/use-url-filters";
 import { BackupForm } from "./BackupForm";
 import { ContactLinksForm } from "./ContactLinksForm";
 import { ControlsForm } from "./ControlsForm";
+import { HomefrontForm } from "./HomefrontForm";
 import { InvoiceForm } from "./InvoiceForm";
 import { LanguageForm } from "./LanguageForm";
 import { LeadSourcesForm } from "./LeadSourcesForm";
@@ -39,6 +40,7 @@ function SectionBody({ section, view, rates, onSaved, onStale }: SectionProps & 
   const props = { view, onSaved, onStale };
   switch (section) {
     case "store-info": return <StoreInfoForm {...props} />;
+    case "homefront": return <HomefrontForm {...props} />;
     case "contact-links": return <ContactLinksForm {...props} />;
     case "shipping": return <ShippingForm {...props} rates={rates} />;
     case "payment": return <PaymentForm {...props} />;

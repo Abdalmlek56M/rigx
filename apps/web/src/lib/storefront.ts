@@ -48,6 +48,34 @@ export interface CheckoutSettings {
   freeShippingMinimum: number | null;
 }
 
+export interface HomeBanner {
+  id: string;
+  visible: boolean;
+  badgeAr: string | null;
+  badgeEn: string | null;
+  titleAr: string;
+  titleEn: string | null;
+  bodyAr: string | null;
+  bodyEn: string | null;
+  ctaAr: string;
+  ctaEn: string | null;
+  href: string;
+  imageUrl: string | null;
+  theme: "obsidian" | "flame" | "electric";
+}
+
+export interface HeroShortcut {
+  id: string;
+  visible: boolean;
+  titleAr: string;
+  titleEn: string | null;
+  bodyAr: string | null;
+  bodyEn: string | null;
+  href: string;
+  icon: string;
+  accent: boolean;
+}
+
 export interface StorefrontData {
   storeName: string;
   announcementText: string | null;
@@ -56,12 +84,16 @@ export interface StorefrontData {
   email: string | null;
   domain: string | null;
   whatsAppHours: string | null;
-  pickupAddress: string | null;
   pickupEnabled: boolean;
   payment: PaymentMethods;
   whatsAppTemplates: WhatsAppTemplates;
   checkout: CheckoutSettings;
   showSoldOut: boolean;
+  homepageSections: { key: string; visible: boolean }[];
+  /** Null until customized in Admin Homefront Studio (Storefront uses built-in RIGX defaults when null). */
+  homeBanners: HomeBanner[] | null;
+  /** Null until customized in Admin Homefront Studio (Storefront uses built-in 4 paths when null). */
+  heroShortcuts: HeroShortcut[] | null;
   categories: MenuCategory[];
   /** Every effectively active category with ids and specs (catalog filters, breadcrumbs, spec names). */
   categoryTree: CategoryNode[];
@@ -77,7 +109,6 @@ const FALLBACK: StorefrontData = {
   email: null,
   domain: null,
   whatsAppHours: null,
-  pickupAddress: null,
   pickupEnabled: false,
   payment: { cash: false, instaPay: false, wallet: false },
   whatsAppTemplates: { general: "", product: "", build: "", order: "", warranty: "" },
@@ -86,6 +117,9 @@ const FALLBACK: StorefrontData = {
     shippingPaidUpfront: false, instaPayAddress: null, walletNumber: null, transferInstructions: null, freeShippingMinimum: null
   },
   showSoldOut: true,
+  homepageSections: [],
+  homeBanners: null,
+  heroShortcuts: null,
   categories: [],
   categoryTree: [],
   brands: []
@@ -147,7 +181,6 @@ export async function loadStorefront(): Promise<StorefrontData> {
       email: info.email?.trim() || null,
       domain: info.domain?.trim() || null,
       whatsAppHours: info.whatsAppHours?.trim() || null,
-      pickupAddress: info.pickupAddress?.trim() || null,
       pickupEnabled: settings.shipping.pickupEnabled ?? false,
       payment: {
         cash: settings.payment.cashOnDeliveryEnabled ?? false,
@@ -174,6 +207,37 @@ export async function loadStorefront(): Promise<StorefrontData> {
         freeShippingMinimum: freeShippingMinimum(settings.shipping.freeShippingEnabled, settings.shipping.freeShippingMinimum)
       },
       showSoldOut: settings.controls.showSoldOut ?? true,
+      homepageSections: (settings.controls.homepageSections ?? []).map((s) => ({ key: s.key ?? "", visible: s.visible ?? true })),
+      homeBanners: settings.controls.homeBanners
+        ? settings.controls.homeBanners.map((b, idx) => ({
+            id: b.id || `banner-${idx + 1}`,
+            visible: b.visible ?? true,
+            badgeAr: b.badgeAr ?? null,
+            badgeEn: b.badgeEn ?? null,
+            titleAr: b.titleAr ?? "",
+            titleEn: b.titleEn ?? null,
+            bodyAr: b.bodyAr ?? null,
+            bodyEn: b.bodyEn ?? null,
+            ctaAr: b.ctaAr ?? "",
+            ctaEn: b.ctaEn ?? null,
+            href: b.href || "/products",
+            imageUrl: b.imageUrl ?? null,
+            theme: b.theme === "flame" || b.theme === "electric" ? b.theme : "obsidian"
+          }))
+        : null,
+      heroShortcuts: settings.controls.heroShortcuts
+        ? settings.controls.heroShortcuts.map((s, idx) => ({
+            id: s.id || `shortcut-${idx + 1}`,
+            visible: s.visible ?? true,
+            titleAr: s.titleAr ?? "",
+            titleEn: s.titleEn ?? null,
+            bodyAr: s.bodyAr ?? null,
+            bodyEn: s.bodyEn ?? null,
+            href: s.href || "/products",
+            icon: s.icon || "search",
+            accent: s.accent ?? false
+          }))
+        : null,
       categories: toMenu(categories),
       categoryTree: toTree(categories),
       brands: brands.map((brand) => ({ id: brand.id, name: brand.name, slug: brand.slug, logoStorageKey: brand.logoStorageKey ?? null }))

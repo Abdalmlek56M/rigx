@@ -14,5 +14,5 @@ export default async function OrderPage(props: Props) {
   await enterAccountPage(props);
   const { id } = await props.params;
   const contact = await loadAccountContact();
-  return <OrderDetail id={id} whatsApp={{ number: contact.number, template: contact.orderTemplate }} pickupAddress={contact.pickupAddress} />;
+  return <OrderDetail id={id} whatsApp={{ number: contact.number, template: contact.orderTemplate }} />;
 }

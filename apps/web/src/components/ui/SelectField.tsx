@@ -31,7 +31,7 @@ export function SelectField<T extends string>({ label, labelEnd, name, value, on
           const chosen = options.find((option) => option.value === event.target.value);
           if (chosen) onChange(chosen.value);
         }}
-        className={fieldClass}
+        className={`${fieldClass} appearance-none ps-3 pe-9`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>

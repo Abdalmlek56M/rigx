@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ConditionBadge } from "@/components/ui/ConditionBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatEgp } from "@/lib/format";
 import { useLoad } from "@/lib/hooks/use-load";
 import { ChipRadio, FormSection } from "@/features/checkout/form-parts";
@@ -20,8 +21,8 @@ const condition = (value: string) => (value === "New" ? "New" : "Used");
 
 function Result({ children, action }: { children: ReactNode; action: ReactNode }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-control border border-line p-3">
-      <div className="flex min-w-0 flex-col gap-1">{children}</div>
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card border border-line bg-paper/60 p-3 transition-colors hover:border-orange/40 hover:bg-surface">
+      <div className="flex min-w-0 flex-col gap-1.5">{children}</div>
       {action}
     </li>
   );
@@ -41,14 +42,16 @@ function ItemResults({ query, onAdd }: { query: string; onAdd: (line: CartLine) 
           action={<Button icon={PlusIcon} onClick={() => onAdd(itemLine(pick))}>{t("add")}</Button>}
         >
           <span className="flex flex-wrap items-center gap-2">
-            <span dir="ltr" className="font-mono text-[13px] font-bold">{pick.code}</span>
-            <span dir="auto" className="text-sm [unicode-bidi:isolate]">{pick.name}</span>
+            <span dir="ltr" className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs font-bold text-orange-text">{pick.code}</span>
+            <span dir="auto" className="text-sm font-bold [unicode-bidi:isolate]">{pick.name}</span>
             <ConditionBadge condition={condition(pick.condition)} />
-            <span className="text-xs text-ink-muted">{t("available", { count: pick.available })}</span>
+            <StatusBadge tone="success">{t("available", { count: pick.available })}</StatusBadge>
           </span>
-          <span className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-ink-muted">
-            {pick.priceOptions.map((option) => (
-              <span key={option}>{t(`prices.${option}`)} <b dir="ltr" className="text-ink">{formatEgp(shownPrice(pick, option), locale)}</b></span>
+          <span className="flex flex-wrap gap-1.5 text-xs">
+            {pick.priceOptions.map((option, idx) => (
+              <span key={option} className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 ${idx === 0 ? "bg-surface font-semibold text-ink border border-line" : "text-ink-muted"}`}>
+                {t(`prices.${option}`)}: <b dir="ltr" className="tabular-nums text-ink">{formatEgp(shownPrice(pick, option), locale)}</b>
+              </span>
             ))}
           </span>
         </Result>

@@ -20,8 +20,14 @@ internal sealed partial class PreviewDemoSeeder
             var note = PreviewDemoDefinitions.StockNotePrefix + definition.Key;
             if (!existing.TryGetValue(note, out var item))
             {
+                var warrantyLabel = definition.Condition == StockCondition.Used
+                    ? "ضمان 3 أشهر RIGX"
+                    : definition.CategorySlug is "cases" or "cooling" or "accessories"
+                        ? "ضمان سنة"
+                        : "ضمان 3 سنوات";
                 var line = new ReceiptLine(definition.ModelName, definition.Condition, definition.Quantity, definition.Cost,
                     definition.Price, CategoryId: categories.GetValueOrDefault(definition.CategorySlug),
+                    WarrantyLabel: warrantyLabel,
                     WithBoardExtra: definition.WithBoardExtra, AloneExtra: definition.AloneExtra, InternalNote: note,
                     Specs: definition.Specs);
                 var receipt = await Units.ReceiveAsync(new ReceiveRequest(Guid.CreateVersion7(), null,
@@ -69,7 +75,7 @@ internal sealed partial class PreviewDemoSeeder
             var build = await Assemblies.CreateAssemblyAsync(new AssemblyCreateRequest(name, unitIds), true, cancellationToken);
             var card = await Assemblies.UpdateAssemblyAsync(build.Id, new AssemblyUpdateRequest(name, definition.TitleAr,
                 definition.TitleEn, definition.SalePrice, build.RowVersion, definition.Usage, AssemblySellMode.Full,
-                Copies: 1, SuitableForAr: definition.SuitableForAr, SuitableForEn: definition.SuitableForEn), true,
+                Copies: 1, WarrantyLabel: "ضمان سنة شاملة", SuitableForAr: definition.SuitableForAr, SuitableForEn: definition.SuitableForEn), true,
                 cancellationToken);
             card = await Assemblies.SetAssemblyPublishedAsync(card.Id, true, card.RowVersion, true, cancellationToken);
             var upload = PreviewInitializationService.CreatePlaceholderUpload(

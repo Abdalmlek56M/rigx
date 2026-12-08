@@ -34,6 +34,7 @@ Writing rules used: formal Modern Standard Arabic, the customer is addressed in 
 
 # مصاريف الشحن
 - تختلف المصاريف باختلاف المحافظة، وتظهر لكم بوضوح قبل تأكيد الطلب، وتُسدَّد مقدّمًا.
+- عند تفعيل عرض الشحن المجاني، يُشحن مجانًا كل طلب تبلغ قيمته الحد المُعلن في الموقع.
 - يتحمّل العميل مصاريف الشحن عند الطلب، وعند الاسترجاع أو الاستبدال، وعند إرسال المنتج إلى الضمان وإعادته.
 
 # العربون
@@ -41,10 +42,9 @@ Writing rules used: formal Modern Standard Arabic, the customer is addressed in 
 - إذا ألغى العميل الطلب، لا يُردّ العربون.
 - إذا ألغى المتجر الطلب، يُردّ العربون إلى العميل كاملًا.
 
-# الاستلام من المحل
-- نستقبلكم يوميًا من الساعة 12 ظهرًا حتى الساعة 9 مساءً.
-- العنوان: العجمي، أبو يوسف القديم، بعد حضانة واحة الطفولة.
-- لا يُطلب أي دفع مقدّم عند الاستلام من المحل.
+# الاستلام من المقر
+- يمكنكم استلام طلبكم من المقر بدلًا من الشحن.
+- لا يُطلب أي دفع مقدّم عند الاستلام من المقر.
 ```
 
 **Title (English)**
@@ -65,6 +65,7 @@ We deliver to every governorate in Egypt.
 
 # Shipping fees
 - Fees depend on the governorate, are shown clearly before you confirm the order, and are paid in advance.
+- When the free-shipping offer is on, every order that reaches the amount shown on the site ships free.
 - The customer bears the shipping fees for orders, for returns and exchanges, and for sending a product to warranty and back.
 
 # Deposit
@@ -72,10 +73,9 @@ We deliver to every governorate in Egypt.
 - If the customer cancels the order, the deposit is not refunded.
 - If the store cancels the order, the deposit is refunded in full.
 
-# Store pickup
-- Open every day from 12 noon to 9 pm.
-- Address: El Agamy, Old Abu Youssef, after Wahet El Tofoula Nursery.
-- No advance payment is required for store pickup.
+# Pickup
+- You can collect your order from our premises instead of having it shipped.
+- No advance payment is required for pickup.
 ```
 
 ---
@@ -188,9 +188,8 @@ You may exchange a product under the conditions below.
 نضمن لكم جودة ما نبيعه، وفق الشروط الآتية.
 
 # مدة الضمان
-- المنتجات الجديدة: ضمان الوكيل أو الضمان الدولي، وتتراوح مدته بين 3 أشهر و3 سنوات حسب المنتج.
-- المنتجات المستعملة: ضمان RIGX، وتتراوح مدته بين 30 و60 يومًا حسب المنتج.
-- مدة ضمان كل منتج مكتوبة في صفحته وفي الفاتورة، ويبدأ الضمان من تاريخ الفاتورة.
+- يحدّد المتجر مدة ضمان كل منتج، وتُكتب في صفحته وفي الفاتورة، ويبدأ الضمان من تاريخ الفاتورة.
+- المنتجات الجديدة قد تكون بضمان الوكيل أو الضمان الدولي، والمستعملة بضمان RIGX.
 
 # ما يشمله الضمان
 - عيوب الصناعة فقط، بعد فحص المنتج.
@@ -224,9 +223,8 @@ Warranty policy
 We stand behind what we sell, under the conditions below.
 
 # Warranty period
-- New products: the agent's or the international warranty, from 3 months to 3 years depending on the product.
-- Used products: the RIGX warranty, from 30 to 60 days depending on the product.
-- Each product's warranty period is shown on its page and on the invoice, and starts on the invoice date.
+- The store sets each product's warranty period; it is shown on the product page and on the invoice, and starts on the invoice date.
+- New products may carry the agent's or the international warranty; used products carry the RIGX warranty.
 
 # What the warranty covers
 - Manufacturing defects only, after the product is inspected.
@@ -434,4 +432,5 @@ We respect your privacy and are committed to protecting your personal data and u
 - **Wording only (same rules):** shipping, returns, exchanges and warranty keep the same numbers (3 to 5 days, 14 days, 10% deduction, 10 days refund, 10% deposit above 10,000, warranty lengths).
 - **Left out because the customer does not need it:** that the warranty lookup shows only the last 3 digits of the phone, and the accounting reason for keeping invoices.
 - **Added (standard protective clauses, please confirm):** "without prejudice to statutory consumer rights" (returns and terms); in the terms: an order is final only after the store confirms it, the store may cancel when a product cannot be supplied and refunds everything, accurate details, changes to the terms, Egyptian governing law; in the privacy policy: basic visit data, cookies explained, disclosure when the law requires, protection and retention, updates, and that nothing is shared for marketing.
+- **Owner decisions (8 Dec 2026):** pickup is written only as "الاستلام من المقر" (arranged with the customer, no address or hours in public text); the owner sets each product's warranty length, so the text gives no ranges; free shipping is one line under shipping fees (default wording, the switch exists since 4.11 A2). Re-publish the shipping and warranty pages from this file.
 - **Open question:** for a proven factory defect the text still says shipping fees are not refunded. Egyptian consumer law generally puts the cost of a defective item on the seller, so consider refunding shipping in that case.

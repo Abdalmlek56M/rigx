@@ -26,10 +26,10 @@ const tileClass = ({ compact }: Pick<TileLook, "compact">) => `${TILE_BASE} ${co
 function TileBody({ icon: TileIconComponent, label, note, badge, selected, compact }: TileLook) {
   return (
     <>
-      <span aria-hidden="true" className={`flex ${compact ? "size-6 max-sm:hidden" : "size-9"} shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${selected ? "bg-orange text-on-orange" : "bg-paper text-ink-muted"}`}>
+      <span aria-hidden="true" className={`flex ${compact ? "size-6 max-sm:hidden" : "size-9"} shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${selected ? "bg-flame text-white shadow-[0_6px_14px_-6px_var(--orange-glow)]" : "bg-sunken text-ink-muted"}`}>
         <TileIconComponent size={compact ? 14 : 18} />
       </span>
-      <span className={`flex items-center justify-center gap-1.5 text-[13px] font-bold leading-snug ${compact ? "whitespace-nowrap" : "flex-wrap"}`}>
+      <span className={`flex items-center justify-center gap-1.5 text-[13px] font-semibold leading-snug ${compact ? "whitespace-nowrap" : "flex-wrap"}`}>
         {label}
         {badge}
       </span>

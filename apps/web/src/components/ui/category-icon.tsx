@@ -11,6 +11,11 @@ const ICONS: Record<CategoryIconKey, ComponentType<{ size?: number }>> = {
   laptop: LaptopIcon, network: WifiIcon, cable: CableIcon, accessories: BoxIcon
 };
 
+/** The icon component of a category, for slots that take a component (a page header tile). */
+export function categoryIconComponent(slug: string, icon?: string | null): ComponentType<{ size?: number }> {
+  return ICONS[categoryIconKey(slug, icon)];
+}
+
 /** A category's icon: the one the owner picked in the admin (`icon`), else one guessed from its slug. */
 export function CategoryIcon({ slug, icon, size }: { slug: string; icon?: string | null; size?: number }) {
   const Match = ICONS[categoryIconKey(slug, icon)];

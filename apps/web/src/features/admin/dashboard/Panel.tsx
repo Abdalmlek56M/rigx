@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
-import { cardClass } from "@/components/ui/Card";
 
-/** A white dashboard card with a title, an optional action at the end and an optional footnote. */
+/** A dashboard panel: a sunken head band (title, optional action), the content, and an optional footnote at the bottom. */
 export function Panel({ title, action, note, children }: { title: ReactNode; action?: ReactNode; note?: string; children: ReactNode }) {
   return (
-    <section className={cardClass({ className: "gap-3.5" })}>
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <section className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-soft">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-sunken/60 px-4 py-3 md:px-5">
         <h2 className="m-0 type-section-title">{title}</h2>
         {action}
       </div>
-      {children}
-      {note ? <p className="m-0 mt-auto text-xs text-ink-muted">{note}</p> : null}
+      <div className="flex flex-1 flex-col gap-3.5 p-4 md:p-5">
+        {children}
+        {note ? <p className="m-0 mt-auto text-xs text-ink-muted">{note}</p> : null}
+      </div>
     </section>
   );
 }

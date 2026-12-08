@@ -23,7 +23,7 @@ interface CatalogToolbarProps {
   queryKey: string;
 }
 
-/** Above the grid: the mobile filter button, removable chips of the active filters, the result count and the sort select. */
+/** A bar above the grid: the mobile filter button, removable chips of the active filters, the result count, the view and the sort select. */
 export async function CatalogToolbar({ state, tree, brands, total, panel, queryKey }: CatalogToolbarProps) {
   const t = await getTranslations("catalog");
   const tc = await getTranslations("common.condition");
@@ -60,7 +60,7 @@ export async function CatalogToolbar({ state, tree, brands, total, panel, queryK
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-surface px-3 py-2.5 shadow-soft md:px-4">
       <CatalogClickTracker queryKey={JSON.stringify(state)} />
       <div className="flex flex-wrap items-center gap-2">
         <FiltersDrawer queryKey={queryKey} activeCount={filters.length}>{panel}</FiltersDrawer>
@@ -72,7 +72,7 @@ export async function CatalogToolbar({ state, tree, brands, total, panel, queryK
                 <Link
                   href={catalogHref(state, filter.clear)}
                   aria-label={t("chips.remove", { label: text })}
-                  className="flex min-h-9 items-center gap-1.5 rounded-full surface-strong px-3 transition-colors duration-150 motion-reduce:transition-none"
+                  className="flex min-h-9 items-center gap-1.5 rounded-full bg-orange-soft px-3 font-semibold text-orange-text ring-1 ring-orange/30 transition-colors duration-150 hover:bg-orange hover:text-white motion-reduce:transition-none"
                 >
                   <span dir="auto" className="[unicode-bidi:isolate]">{text}</span>
                   <CloseIcon size={14} />
@@ -82,8 +82,8 @@ export async function CatalogToolbar({ state, tree, brands, total, panel, queryK
           })}
         </ul>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-sm text-ink-muted">{t("resultCount", { count: total })}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:w-full max-sm:justify-between">
+        <span className="rounded-full bg-sunken px-3 py-1 text-[13px] font-semibold text-ink ring-1 ring-line max-sm:hidden">{t("resultCount", { count: total })}</span>
         <ViewToggle state={state} />
         <SortSelect
           current={state.sort}

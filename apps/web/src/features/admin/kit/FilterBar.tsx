@@ -42,7 +42,7 @@ export function SearchBox({ label, value, onChange, focusKey, onEnter }: SearchB
   }
 
   return (
-    <div className="relative w-full min-w-0 md:w-72">
+    <div className="relative w-full min-w-0 md:w-88 lg:w-96">
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-orange-text"><SearchIcon size={16} /></span>
       <input
         type="search" aria-label={label} placeholder={label} value={text} data-focus={focusKey}
@@ -77,7 +77,7 @@ export function FilterSelect<V extends string>({ label, value, onChange, options
         const chosen = options.find((option) => option.value === event.target.value);
         if (chosen) onChange(chosen.value);
       }}
-      className="h-11 rounded-control border border-input-line bg-surface px-2.5 text-sm"
+      className="h-11 appearance-none rounded-control border border-input-line bg-surface ps-3 pe-8 text-sm"
     >
       {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>

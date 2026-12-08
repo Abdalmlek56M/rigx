@@ -122,3 +122,19 @@ export function validateCheckout(form: CheckoutFormState): FieldKey[] {
   if (!form.termsAccepted) found.push("terms");
   return found;
 }
+
+/** The form's numbered sections and the fields each must have right before its head shows a tick. */
+export const SECTION_FIELDS = {
+  customer: ["name", "phone", "whatsAppNumber", "emailConfirm"],
+  fulfillment: ["governorate", "area", "street"],
+  payment: ["paymentMethod"]
+} as const satisfies Record<string, readonly FieldKey[]>;
+
+export type CheckoutSection = keyof typeof SECTION_FIELDS;
+
+/** Which sections are filled in well enough to send (the same checks as `validateCheckout`). */
+export function sectionsDone(form: CheckoutFormState): Record<CheckoutSection, boolean> {
+  const open = validateCheckout(form);
+  const done = (fields: readonly FieldKey[]) => fields.every((field) => !open.includes(field));
+  return { customer: done(SECTION_FIELDS.customer), fulfillment: done(SECTION_FIELDS.fulfillment), payment: done(SECTION_FIELDS.payment) };
+}

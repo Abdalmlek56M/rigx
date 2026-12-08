@@ -14,7 +14,7 @@ Install form: `npx -y skills add <repo> --skill <name> --agent claude-code`.
 ## Installed 18 Nov 2026
 | Repo → skill | Use | Step |
 |---|---|---|
-| `leonxlnx/taste-skill` → `design-taste-frontend` (keep the store calm: no shader scenes or heavy effects) | visual taste, premium look | 4.6, brand |
+| `leonxlnx/taste-skill` → `design-taste-frontend` (keep the store calm: no shader scenes or heavy effects (approved exception: the circuit canvas, storefront-kit §6)) | visual taste, premium look | 4.6, brand |
 | `emilkowalski/skill` → `emil-design-eng` | motion and interaction detail | 4.6 |
 | `anthropics/skills` → `frontend-design` | intentional visual direction | brand |
 | `vercel-labs/agent-skills` → `web-design-guidelines`, `vercel-react-best-practices` | UI rules + React/Next performance | all frontend |

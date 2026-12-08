@@ -46,7 +46,7 @@ export function InvoicesList() {
                       </div>
                     }
                   >
-                    <InfoGrid columns={2} className="gap-y-3">
+                    <InfoGrid columns={2}>
                       {kind ? <InfoField label={t("kindLabel")} value={t(`kind.${kind}`)} /> : null}
                       <InfoField label={t("date")} value={formatDate(invoice.issuedAtUtc, locale)} />
                       <InfoField label={t("total")} value={formatEgp(invoice.total, locale)} />

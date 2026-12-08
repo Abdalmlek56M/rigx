@@ -26,8 +26,8 @@ export default async function OrderSuccessPage({ params }: Props) {
   const storefront = await loadStorefront();
 
   return (
-    <section className="shell pb-16 pt-8 md:pt-10">
-      <div className="mx-auto w-full max-w-[760px]">
+    <section className="shell flex flex-col gap-5 pb-16 pt-8 md:pt-10">
+      <div className="mx-auto w-full max-w-[920px]">
         <CheckoutSteps current={3} />
       </div>
       <OrderSuccess

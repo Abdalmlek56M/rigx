@@ -1,61 +1,62 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Card } from "@/components/ui/Card";
-import { BoxIcon, InfoIcon, MapPinIcon, ShieldIcon, TruckIcon, UndoIcon } from "@/components/ui/icons";
+import { SECTION_PANEL, SectionHead } from "@/components/ui/SectionHead";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ArrowEndIcon, BoxIcon, MapPinIcon, ShieldIcon, TruckIcon, UndoIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import type { StorefrontData } from "@/lib/storefront";
 
-const linkClass = "font-semibold text-orange-text underline hover:text-orange-text-hover";
-
-function InfoRow({ icon: Icon, label, children }: { icon: ComponentType<{ size?: number }>; label: string; children: ReactNode }) {
+/** A link that reads as an action: orange text with an arrow. */
+function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3 py-3.5 first:pt-0 last:pb-0 [&+&]:border-t [&+&]:border-line md:py-0 md:[&+&]:border-t-0">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-soft text-orange-text">
-        <Icon size={18} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="type-label">{label}</span>
-        <div className="text-sm leading-6">{children}</div>
-      </div>
-    </div>
+    <Link href={href} className="inline-flex min-h-8 items-center gap-1 text-[13px] font-semibold text-orange-text transition-colors hover:text-orange-text-hover">
+      {children}
+      <span aria-hidden="true" className="flex"><ArrowEndIcon size={14} /></span>
+    </Link>
   );
 }
 
-/** Warranty, returns and pickup/shipping, from the item and the store settings; one row each, three columns from `md` (the card spans the page width). */
-export function ProductInfoBoxes({ warrantyLabel, storefront }: { warrantyLabel: string | null; storefront: Pick<StorefrontData, "pickupEnabled" | "pickupAddress"> }) {
+function InfoTile({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <li className="flex min-w-0 flex-col gap-3 rounded-[18px] bg-sunken p-4 ring-1 ring-line">
+      <span className="flex items-center gap-3">
+        <span aria-hidden="true" className="icon-tile">{icon}</span>
+        <b className="text-[15px] font-bold">{label}</b>
+      </span>
+      <div className="flex flex-col items-start gap-1.5 text-sm leading-6">{children}</div>
+    </li>
+  );
+}
+
+/** Warranty duration, returns policy and pickup/shipping: three tiles in one panel. */
+export function ProductInfoBoxes({ warrantyLabel, storefront }: { warrantyLabel: string | null; storefront: Pick<StorefrontData, "pickupEnabled"> }) {
   const t = useTranslations("product.info");
-  const { pickupEnabled, pickupAddress } = storefront;
 
   return (
-    <Card title={t("title")} icon={InfoIcon} padding="md" className="gap-2">
-      <div className="flex flex-col md:grid md:grid-cols-3 md:gap-x-8">
-        <InfoRow icon={ShieldIcon} label={t("warranty")}>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {warrantyLabel ? <span className="type-value">{warrantyLabel}</span> : null}
-            <Link href="/policies/warranty" className={linkClass}>{t("warrantyLink")}</Link>
-          </div>
-        </InfoRow>
-        <InfoRow icon={UndoIcon} label={t("returns")}>
-          <Link href="/policies/returns" className={linkClass}>{t("returnsLink")}</Link>
-        </InfoRow>
-        <InfoRow icon={BoxIcon} label={t("pickupTitle")}>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {pickupEnabled && pickupAddress ? (
-              <li className="flex items-start gap-2">
-                <span aria-hidden="true" className="mt-1 inline-flex text-orange-text"><MapPinIcon size={15} /></span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="type-value">{t("pickupFrom")}</span>
-                  <span className="text-xs text-ink-muted">{pickupAddress}</span>
-                </span>
-              </li>
-            ) : null}
-            <li className="flex items-center gap-2 type-value">
-              <span aria-hidden="true" className="inline-flex text-orange-text"><TruckIcon size={15} /></span>
-              {t("shippingEverywhere")}
-            </li>
-          </ul>
-        </InfoRow>
-      </div>
-    </Card>
+    <section aria-labelledby="product-info" className={SECTION_PANEL}>
+      <SectionHead id="product-info" icon={<ShieldIcon size={22} />} title={t("title")} />
+      <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 md:grid-cols-3">
+        <InfoTile icon={<ShieldIcon size={20} />} label={t("warranty")}>
+          {warrantyLabel ? <StatusBadge tone="success" icon={ShieldIcon}>{warrantyLabel}</StatusBadge> : null}
+          <MoreLink href="/policies/warranty">{t("warrantyLink")}</MoreLink>
+          <MoreLink href="/warranty">{t("warrantyLookup")}</MoreLink>
+        </InfoTile>
+        <InfoTile icon={<UndoIcon size={20} />} label={t("returns")}>
+          <MoreLink href="/policies/returns">{t("returnsLink")}</MoreLink>
+        </InfoTile>
+        <InfoTile icon={<BoxIcon size={20} />} label={t("pickupTitle")}>
+          {storefront.pickupEnabled ? (
+            <span className="flex items-center gap-2 font-semibold">
+              <span aria-hidden="true" className="flex shrink-0 text-orange-text"><MapPinIcon size={15} /></span>
+              {t("pickupFrom")}
+            </span>
+          ) : null}
+          <span className="flex items-center gap-2 font-semibold">
+            <span aria-hidden="true" className="flex shrink-0 text-orange-text"><TruckIcon size={15} /></span>
+            {t("shippingEverywhere")}
+          </span>
+        </InfoTile>
+      </ul>
+    </section>
   );
 }

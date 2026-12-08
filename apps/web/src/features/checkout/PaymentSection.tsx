@@ -7,7 +7,7 @@ import { formatEgp } from "@/lib/format";
 import type { PaymentMethod } from "./checkout-request";
 import { FieldAlert, FormSection, useFieldError, type SectionProps } from "./form-parts";
 import { ChoiceRadioTile } from "@/components/ui/ChoiceTile";
-import { BankIcon, CashIcon, WalletIcon } from "@/components/ui/icons";
+import { BankIcon, CashIcon, InfoIcon, WalletIcon } from "@/components/ui/icons";
 import { isTransfer } from "./order-rules";
 import { TransferInstructions } from "./TransferInstructions";
 
@@ -15,6 +15,7 @@ interface PaymentSectionProps extends SectionProps {
   payment: PaymentMethods;
   settings: CheckoutSettings;
   pickupEnabled: boolean;
+  complete: boolean;
 }
 
 /** What is paid before the order is prepared, for the fulfilment the customer chose, worded from the owner's settings. */
@@ -41,7 +42,12 @@ function UpfrontNote({ settings, payment, pickup }: Pick<PaymentSectionProps, "s
 }
 
 function NoteBox({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-1.5 rounded-card bg-paper p-3.5 text-[13px] leading-6 text-ink-muted">{children}</div>;
+  return (
+    <div className="flex items-start gap-3 rounded-[16px] bg-sunken p-3.5 text-[13px] leading-6 text-ink-muted ring-1 ring-line">
+      <span aria-hidden="true" className="mt-0.5 flex text-orange-text"><InfoIcon size={16} /></span>
+      <div className="flex min-w-0 flex-col gap-1.5">{children}</div>
+    </div>
+  );
 }
 
 const METHODS: readonly { method: PaymentMethod; icon: ComponentType<{ size?: number }>; enabled: (payment: PaymentMethods) => boolean }[] = [
@@ -50,12 +56,12 @@ const METHODS: readonly { method: PaymentMethod; icon: ComponentType<{ size?: nu
   { method: "Wallet", icon: WalletIcon, enabled: (p) => p.wallet }
 ];
 
-export function PaymentSection({ form, set, errors, payment, settings, pickupEnabled }: PaymentSectionProps) {
+export function PaymentSection({ form, set, errors, payment, settings, pickupEnabled, complete }: PaymentSectionProps) {
   const t = useTranslations("checkout.payment");
   const error = useFieldError(errors);
 
   return (
-    <FormSection title={t("title")}>
+    <FormSection step={3} icon={WalletIcon} title={t("title")} complete={complete}>
       <div role="radiogroup" aria-label={t("title")} className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-2.5">
         {METHODS.filter(({ enabled }) => enabled(payment)).map(({ method, icon }) => (
           <ChoiceRadioTile

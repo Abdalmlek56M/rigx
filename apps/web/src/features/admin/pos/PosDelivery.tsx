@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextAreaField } from "@/components/ui/TextAreaField";
 import { TextField } from "@/components/ui/TextField";
@@ -23,13 +25,16 @@ interface PosDeliveryProps {
 
 const METHODS = ["Pickup", "Delivery"] as const;
 
-/** How the customer gets it (at the store, always offered at the counter; or shipping with the address), and the optional "how did you hear / what for / notes". */
+/** Handover method (store pickup vs shipping) plus a collapsible optional card for lead source, usage and notes. */
 export function PosDelivery({ form, set, errors, governorates, leadSources }: PosDeliveryProps) {
   const t = useTranslations("admin.pos.fulfillment");
   const kinds = useTranslations("admin.orders.fulfillmentKinds");
   const address = useTranslations("checkout.fulfillment");
   const extras = useTranslations("checkout.extras");
   const error = usePosError(errors);
+  const hasExtraValues = Boolean(form.leadSource || form.usage || form.notes.trim() || error("usageNote"));
+  const [extrasOpen, setExtrasOpen] = useState(hasExtraValues);
+  const showExtras = extrasOpen || Boolean(error("usageNote"));
 
   return (
     <>
@@ -59,24 +64,42 @@ export function PosDelivery({ form, set, errors, governorates, leadSources }: Po
           </>
         ) : null}
       </FormSection>
-      {leadSources.length > 0 ? (
-        <FormSection title={extras("leadSource")}>
-          <div role="radiogroup" aria-label={extras("leadSource")} className="flex flex-wrap gap-2">
-            {leadSources.map((source) => (
-              <ChipRadio key={source} name="pos-leadSource" label={source} selected={form.leadSource === source} onSelect={() => set("leadSource", source)} onClear={() => set("leadSource", null)} />
-            ))}
+
+      <section className="flex flex-col rounded-card border border-line bg-surface">
+        <button
+          type="button" aria-expanded={showExtras} onClick={() => setExtrasOpen((open) => !open)}
+          className="flex min-h-12 w-full items-center justify-between gap-3 px-5 py-3 text-start text-sm font-bold text-ink hover:bg-paper/60"
+        >
+          <span>{t("optionalMore")}</span>
+          <span aria-hidden="true" className={`flex text-ink-muted transition-transform duration-200 ${showExtras ? "rotate-180" : ""}`}>
+            <ChevronDownIcon size={18} />
+          </span>
+        </button>
+        {showExtras ? (
+          <div className="flex flex-col gap-4 border-t border-line p-5">
+            {leadSources.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-bold text-ink-muted">{extras("leadSource")}</span>
+                <div role="radiogroup" aria-label={extras("leadSource")} className="flex flex-wrap gap-2">
+                  {leadSources.map((source) => (
+                    <ChipRadio key={source} name="pos-leadSource" label={source} selected={form.leadSource === source} onSelect={() => set("leadSource", source)} onClear={() => set("leadSource", null)} />
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-bold text-ink-muted">{extras("usage")}</span>
+              <div role="radiogroup" aria-label={extras("usage")} className="flex flex-wrap gap-2">
+                {POS_USAGES.map((usage) => (
+                  <ChipRadio key={usage} name="pos-usage" label={extras(`usages.${usage}`)} selected={form.usage === usage} onSelect={() => set("usage", usage)} onClear={() => set("usage", null)} />
+                ))}
+              </div>
+              {form.usage === "Other" ? <TextField label={extras("usageNote")} name="usageNote" value={form.usageNote} onChange={(value) => set("usageNote", value)} required error={error("usageNote")} /> : null}
+            </div>
+            <TextAreaField label={extras("notes")} name="notes" value={form.notes} onChange={(value) => set("notes", value)} />
           </div>
-        </FormSection>
-      ) : null}
-      <FormSection title={extras("usage")}>
-        <div role="radiogroup" aria-label={extras("usage")} className="flex flex-wrap gap-2">
-          {POS_USAGES.map((usage) => (
-            <ChipRadio key={usage} name="pos-usage" label={extras(`usages.${usage}`)} selected={form.usage === usage} onSelect={() => set("usage", usage)} onClear={() => set("usage", null)} />
-          ))}
-        </div>
-        {form.usage === "Other" ? <TextField label={extras("usageNote")} name="usageNote" value={form.usageNote} onChange={(value) => set("usageNote", value)} required error={error("usageNote")} /> : null}
-        <TextAreaField label={extras("notes")} name="notes" value={form.notes} onChange={(value) => set("notes", value)} />
-      </FormSection>
+        ) : null}
+      </section>
     </>
   );
 }

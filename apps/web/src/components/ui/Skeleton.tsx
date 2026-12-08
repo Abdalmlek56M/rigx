@@ -2,7 +2,7 @@ import { cardClass } from "./Card";
 
 /** A muted block that holds the place of content while it loads (reduced motion stops the pulse). */
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={`block animate-pulse rounded-control bg-line motion-reduce:animate-none ${className}`} />;
+  return <span aria-hidden="true" className={`shimmer block rounded-control ${className}`} />;
 }
 
 /** A card-shaped skeleton for a list that is still loading. */

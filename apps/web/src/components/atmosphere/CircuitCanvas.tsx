@@ -76,7 +76,9 @@ export default function CircuitCanvas() {
     });
     if (mode === "off") return;
 
-    const tokens = getComputedStyle(document.documentElement);
+    // Read the colours where the canvas sits, so a dark panel inside the light theme (the home hero) draws light lines.
+    const tokens = getComputedStyle(host);
+    const isDark = host.closest('[data-theme="dark"]') !== null;
     const lineColor = hexToRgb(tokens.getPropertyValue("--ink"));
     const pulseColor = hexToRgb(tokens.getPropertyValue("--orange"));
 
@@ -138,8 +140,8 @@ export default function CircuitCanvas() {
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       traces = buildTraces(width, height);
-      base = paintLayer(width, height, ratio, traces, lineColor, 0.07);
-      bright = paintLayer(width, height, ratio, traces, lineColor, 0.34);
+      base = paintLayer(width, height, ratio, traces, lineColor, isDark ? 0.075 : 0.045);
+      bright = paintLayer(width, height, ratio, traces, lineColor, isDark ? 0.34 : 0.18);
       pulses = traces.length === 0 ? [] : Array.from({ length: Math.min(10, Math.max(3, Math.round(traces.length / 5))) }, () => newPulse(traces));
       draw();
     }

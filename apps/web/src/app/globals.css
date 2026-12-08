@@ -1,20 +1,30 @@
 @import "tailwindcss";
 
+/*
+ * RIGX "Forge" palette (4.13 redesign). Ink is a deep navy, not a grey; quiet text stays dark enough to read at 12 px; the flame orange
+ * is the one loud colour and violet is the quiet "tech" partner (compatibility, info, glows). Every colour is a token: never a hex value
+ * in a component.
+ */
 :root {
-  /* "Workshop white" (4.10): light by default — a near-white page, pure white surfaces, graphite ink, the RIGX orange as the one accent. */
-  --paper: #f5f5f2;
+  --paper: #f2f4f9;
   --surface: #ffffff;
-  --carbon: #121418;
-  /* Footer and top strip: graphite in both themes. */
-  --chrome: #121418;
-  /* Big dark feature panels (builder promo, sell form, banners): graphite on the light page, one step above the surface in dark. */
-  --feature: #121418;
-  --feature-line: #121418;
-  --ink: #121418;
-  --ink-muted: #4f535a;
-  --line: #e3e2dd;
-  --sand: #e3e2dd;
-  --orange: #ff6a2b;
+  /* A sunken well inside a card (a stat tile, a summary row, a field group). */
+  --sunken: #f6f7fb;
+  /* Primary buttons, selected chips and rows: deep navy ink. */
+  --carbon: #0e1224;
+  /* Top strip, footer and the admin sidebar: night navy in both themes. */
+  --chrome: #080b16;
+  /* Big dark feature panels (hero, builder promo, executive banners). */
+  --feature: #0b0f1f;
+  --feature-line: #1f2640;
+  --ink: #0a0e1b;
+  --ink-muted: #434a5f;
+  --line: #e1e4ee;
+  --sand: #eceef5;
+  --orange: #ff5a1f;
+  /* The second stop of every flame gradient (buy buttons, the hero word, active marks). */
+  --orange-deep: #e8400b;
+  --orange-glow: rgba(255, 90, 31, 0.42);
   /* The builder's PC picture: steel colours of a real case, the same in both themes (blueprint.css). */
   --pc-black: #050607;
   --pc-steel-950: #0f1114;
@@ -28,31 +38,38 @@
   --pc-steel-300: #8a919c;
   --pc-steel-200: #9aa1ab;
   --pc-white: #f4f5f7;
-  --orange-soft: #fff0e8;
-  --orange-text: #b84a12;
-  --orange-text-hover: #8f380c;
-  --success: #1f8a55;
-  --warning: #c98a12;
+  --orange-soft: #fff0e6;
+  --orange-text: #c2410c;
+  --orange-text-hover: #9a3412;
+  /* Violet: the calm technical accent (compatibility, info states, glows). Never a buying action. */
+  --violet: #6a5cff;
+  --violet-soft: #efedff;
+  --violet-text: #4b3ad6;
+  --success: #128a50;
+  --success-soft: #e5f7ee;
+  --warning: #b86e00;
+  --warning-soft: #fff5e0;
   /* Dark-theme atmosphere: the cool light behind the hero, and the backdrop a product photo is multiplied into. */
-  --glow-blue: #4f7dff;
+  --glow-blue: #6a5cff;
   --whatsapp: #1fa855;
-  --field: #f5f5f2;
-  --header-line: #e3e2dd;
-  --footer-text: #b4b7bd;
-  --footer-line: #2a2d33;
-  --muted: #6b6e74;
-  --input-line: #c9c8c1;
-  --error: #a3321a;
+  --field: #f6f7fb;
+  --header-line: #e1e4ee;
+  --footer-text: #a9b0c6;
+  --footer-line: #1b2138;
+  --muted: #5d6479;
+  --input-line: #cdd2e0;
+  --error: #c4291c;
   /* Red used as text or an icon on a surface: the dark theme lifts it so it stays readable. Fills (`bg-error`) keep --error. */
-  --error-text: #a3321a;
-  /* Hover fills of the admin primary and danger buttons (4.10b C). */
-  --carbon-hover: #2a2d33;
-  --error-hover: #872812;
-  --disabled: #ebeae5;
-  --on-carbon: #f5f5f2;
-  --on-orange: #121418;
-  --shadow-soft: 0 1px 2px rgba(18, 20, 24, 0.04), 0 8px 24px -12px rgba(18, 20, 24, 0.12);
-  --shadow-lift: 0 2px 4px rgba(18, 20, 24, 0.04), 0 18px 40px -18px rgba(18, 20, 24, 0.28);
+  --error-text: #b42318;
+  --error-soft: #fdecea;
+  /* Hover fills of the primary and danger buttons. */
+  --carbon-hover: #1c2244;
+  --error-hover: #9b1c13;
+  --disabled: #eceef4;
+  --on-carbon: #f6f7fb;
+  --on-orange: #ffffff;
+  --shadow-soft: 0 1px 2px rgba(10, 14, 27, 0.05), 0 10px 30px -14px rgba(10, 14, 27, 0.14);
+  --shadow-lift: 0 2px 6px rgba(10, 14, 27, 0.06), 0 26px 50px -22px rgba(10, 14, 27, 0.3);
   /* Spacing rhythm: 4 / 8 / 12 / 16 / 24 / 32. Use the nearest step, never an in-between value. */
   --rhythm-1: 4px;
   --rhythm-2: 8px;
@@ -63,38 +80,45 @@
 }
 
 [data-theme="dark"] {
-  --paper: #0e0f12;
-  --surface: #17191d;
-  /* Lifted graphite in dark mode, so "selected" fills and dark cards stand out from the page. */
-  --carbon: #2c3037;
-  --chrome: #08090b;
-  --feature: #1c1f24;
-  --feature-line: #30343b;
-  --ink: #eceae5;
-  --ink-muted: #a9abb0;
-  --line: #2a2d33;
-  --sand: #2a2d33;
-  --orange-soft: #2a1a12;
-  --orange-text: #ff8a5c;
-  --orange-text-hover: #ffa684;
-  --success: #3fd08a;
-  --warning: #f0b64a;
+  --paper: #060810;
+  --surface: #0d1019;
+  --sunken: #0a0d15;
+  /* Lifted navy in dark mode, so "selected" fills and dark cards stand out from the page. */
+  --carbon: #252c45;
+  --chrome: #04060c;
+  --feature: #0e1222;
+  --feature-line: #252c45;
+  --ink: #f1f3f9;
+  --ink-muted: #b2b8ca;
+  --line: #1d2232;
+  --sand: #1d2232;
+  --orange-soft: #2a150b;
+  --orange-text: #ff8a55;
+  --orange-text-hover: #ffab85;
+  --violet-soft: #1b1838;
+  --violet-text: #a99eff;
+  --success: #34d17f;
+  --success-soft: #0d2419;
+  --warning: #f5b43f;
+  --warning-soft: #2a1f08;
   --photo-backdrop: #bcbab4;
   --error-text: #ff8a7a;
-  --muted: #8c8f96;
-  --field: #0e0f12;
-  --header-line: #2a2d33;
-  --input-line: #3d4148;
-  --disabled: #24272c;
-  --carbon-hover: #3a3f47;
-  --error-hover: #bd3c1f;
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  --error-soft: #2b0f0d;
+  --muted: #8c93a8;
+  --field: #0a0d15;
+  --header-line: #1d2232;
+  --input-line: #30374e;
+  --disabled: #171b27;
+  --carbon-hover: #313a5a;
+  --error-hover: #d23a24;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lift: 0 2px 8px rgba(0, 0, 0, 0.45), 0 26px 50px -20px rgba(0, 0, 0, 0.85);
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
   --color-carbon: var(--carbon);
   --color-chrome: var(--chrome);
   --color-feature: var(--feature);
@@ -104,11 +128,19 @@
   --color-line: var(--line);
   --color-sand: var(--sand);
   --color-orange: var(--orange);
+  --color-orange-deep: var(--orange-deep);
   --color-orange-soft: var(--orange-soft);
   --color-whatsapp: var(--whatsapp);
   --color-orange-text: var(--orange-text);
   --color-orange-text-hover: var(--orange-text-hover);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-text: var(--violet-text);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error-soft: var(--error-soft);
   --color-field: var(--field);
   --color-header-line: var(--header-line);
   --color-footer-text: var(--footer-text);
@@ -122,14 +154,14 @@
   --color-disabled: var(--disabled);
   --color-on-carbon: var(--on-carbon);
   --color-on-orange: var(--on-orange);
-  --font-sans: var(--font-plex-sans), sans-serif;
-  --font-mono: var(--font-plex-mono), monospace;
-  --font-display: var(--font-display-face), var(--font-plex-sans), sans-serif;
+  --font-sans: var(--font-ui-face), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-display-face), var(--font-ui-face), system-ui, sans-serif;
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-panel: 20px;
+  --radius-control: 12px;
+  --radius-card: 18px;
+  --radius-panel: 26px;
 }
 
 html {
@@ -150,7 +182,11 @@ html[data-theme="dark"] {
 
 body {
   margin: 0;
-  font-family: var(--font-plex-sans), sans-serif;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   min-height: 100dvh;
   /* Icon-button tips are absolutely positioned and can reach past the last column; they never make a page scroll sideways. */
@@ -164,9 +200,11 @@ body {
   }
 
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: 0;
     text-wrap: balance;
   }
 
@@ -189,15 +227,54 @@ body {
   padding-inline: clamp(16px, 3.2vw, 48px);
 }
 
-/* —— Type scale: display title 22/30 (home rails, FAQ), page title 28, section title 17, value 14, label 12. Use these, not ad-hoc sizes. —— */
+/*
+ * —— Type scale (4.13). Headings are Zain, which draws smaller than Readex Pro at the same size, so its steps run larger:
+ * display 30 → 46 (home sections), page 34 → 42 (one h1 per page), section 21 (card, panel and drawer titles), value 15, label 12.5.
+ * Use these, never ad-hoc sizes on a heading.
+ */
 @utility type-display-title {
   position: relative;
-  padding-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-wrap: balance;
+
+  @media (min-width: 768px) {
+    font-size: 46px;
+  }
+}
+
+@utility type-page-title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-wrap: balance;
+
+  @media (min-width: 768px) {
+    font-size: 44px;
+  }
+}
+
+@utility type-section-title {
   font-family: var(--font-display);
   font-size: 22px;
-  line-height: 1.35;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* The title in a section panel's head (SectionHead): home blocks, related rails. */
+@utility type-block-title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0;
   text-wrap: balance;
 
   @media (min-width: 768px) {
@@ -205,35 +282,103 @@ body {
   }
 }
 
-@utility type-page-title {
+/* The home hero headline: the one oversized line on the site. */
+@utility type-hero-title {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 48px;
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: 0;
   text-wrap: balance;
-}
 
-@utility type-section-title {
-  font-family: var(--font-display);
-  font-size: 17px;
-  line-height: 1.4;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 72px;
+  }
+
+  @media (min-width: 1280px) {
+    font-size: 86px;
+  }
 }
 
 @utility type-value {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @utility type-label {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
   font-weight: 500;
   color: var(--ink-muted);
+}
+
+/* Big figures (prices, totals, KPI values): Readex Pro at weight 700 with tight tracking. */
+@utility type-figure {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+}
+
+/* A small coloured caption above a title ("eyebrow"): flame text on a soft tint, always inside its block. */
+@utility type-eyebrow {
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--orange-text);
+}
+
+/* The flame gradient as a text fill (one or two words of a hero title, never a whole sentence). */
+@utility text-flame {
+  background-image: linear-gradient(100deg, #ffae6b 0%, var(--orange) 45%, #ff3d6e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The flame fill of buying buttons, active steps and progress bars. */
+@utility bg-flame {
+  background-image: linear-gradient(135deg, #ff7a33 0%, var(--orange) 45%, var(--orange-deep) 100%);
+}
+
+/*
+ * The atmosphere of every hero-like panel: navy night with a flame glow on the start corner, a violet glow on the end corner and a
+ * faint grid. Text on it is always light.
+ */
+@utility bg-forge {
+  background-color: var(--feature);
+  background-image:
+    radial-gradient(70% 120% at 100% 0%, rgba(255, 90, 31, 0.32), transparent 60%),
+    radial-gradient(60% 110% at 0% 100%, rgba(106, 92, 255, 0.3), transparent 62%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  color: #f4f6fb;
+}
+
+/* The light twin of bg-forge for page headers and soft panels: white with a warm and a cool wash and the same faint grid. */
+@utility bg-wash {
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, var(--orange) 12%, transparent), transparent 62%),
+    radial-gradient(50% 120% at 0% 100%, color-mix(in srgb, var(--violet) 10%, transparent), transparent 62%),
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px, 28px 28px;
+}
+
+/* A tinted icon tile (card titles, list rows, menus): the icon in flame on a soft square, so icons carry colour, not grey. */
+@utility icon-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--orange-soft);
+  color: var(--orange-text);
 }
 
 /* Disabled kit buttons (storefront and admin): a flat grey fill, a muted label and a hairline edge, so they read "unavailable" rather than a
@@ -265,38 +410,40 @@ body {
 }
 
 /*
- * Buying buttons: on hover two diagonal fills of a deep flame red (white text, 4.8:1) grow from the bottom-right and the top-left corners and meet
- * on the diagonal (mouse devices only, never on a disabled button, and not at all with reduced motion). Each fill is half the
- * button cut corner to corner; a hair of overlap hides the seam.
+ * Buying buttons: subtle specular sheen + warm flame elevation glow on pointer hover (respects reduced motion and disabled state).
  */
 .buy-sweep {
-  --buy-fill: color-mix(in srgb, var(--orange) 40%, var(--error));
   background-image:
-    linear-gradient(to top left, var(--buy-fill) 50.5%, transparent 50.5%),
-    linear-gradient(to bottom right, var(--buy-fill) 50.5%, transparent 50.5%);
+    linear-gradient(112deg, transparent 20%, rgba(255, 255, 255, 0.26) 48%, rgba(255, 255, 255, 0.05) 54%, transparent 76%),
+    linear-gradient(135deg, #ff7a33 0%, var(--orange) 45%, var(--orange-deep) 100%);
   background-repeat: no-repeat;
-  background-position: right bottom, left top;
-  background-size: 0 0, 0 0;
+  background-size: 240% 100%, 100% 100%;
+  background-position: 130% 0, 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 22px -12px var(--orange-glow);
   transition:
-    background-size 420ms var(--ease-out),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    transform 110ms var(--ease-out);
+    background-position 480ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .buy-sweep:not(:disabled, [aria-disabled="true"]):hover {
-    background-size: 100% 100%, 100% 100%;
+    background-position: -30% 0, 0 0;
     color: #fff;
-    box-shadow: 0 8px 22px -10px var(--buy-fill);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 14px 28px -10px var(--orange-glow),
+      0 2px 6px -2px rgba(0, 0, 0, 0.16);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .buy-sweep {
-    background-image: none;
+    background-image: linear-gradient(135deg, #ff7a33 0%, var(--orange) 45%, var(--orange-deep) 100%);
     transition: none;
   }
 }
@@ -321,10 +468,68 @@ body {
   border-color: var(--error);
 }
 
+/* Consistent vertically-centered <select> with a crisp custom chevron in both LTR and RTL, Light and Dark. */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  align-items: center;
+  white-space: nowrap;
+  padding-block: 0;
+  padding-inline-end: 2.25rem;
+  line-height: 1.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2368707e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 16px 16px;
+}
+
+select:not([multiple]):not([size])::picker-icon {
+  display: none !important;
+  content: none !important;
+}
+
+[dir="rtl"] select:not([multiple]):not([size]) {
+  background-position: left 0.7rem center;
+}
+
+[data-theme="dark"] select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3aab8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.admin-topbar {
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(14px);
+}
+
 .ltr-text {
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--font-plex-mono), monospace;
+}
+
+/* Loading placeholders: a soft light sweep over the line colour (still under reduced motion). */
+.shimmer {
+  background-color: var(--line);
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
 }
 
 /* —— Motion: short, ease-out, transform/opacity only. Everything below switches off with reduced motion. —— */
@@ -493,6 +698,37 @@ body {
     --tip-x: 0;
     left: auto;
     inset-inline-end: 0;
+  }
+
+  /* Inside sticky top bars, open tooltips downward and inward so they never clip off the top or side of the browser window. */
+  .admin-topbar .tip:hover::after,
+  .admin-topbar .tip:focus-visible::after,
+  .tip[data-tip-side="bottom"]:hover::after,
+  .tip[data-tip-side="bottom"]:focus-visible::after {
+    bottom: auto;
+    top: calc(100% + 10px);
+    left: auto;
+    inset-inline-end: 0;
+    --tip-x: 0;
+    z-index: 40;
+  }
+
+  /* On card corner action stacks, open the tip horizontally inward so it never clips at the card edge or covers sibling icons. */
+  .tip[data-tip-side="start"]:hover::after,
+  .tip[data-tip-side="start"]:focus-visible::after {
+    bottom: auto;
+    top: 50%;
+    left: auto;
+    inset-inline-end: calc(100% + 8px);
+    transform: translateY(-50%);
+    animation: tip-in-side 140ms var(--ease-out) 200ms both;
+  }
+}
+
+@keyframes tip-in-side {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--dir) * 4px), -50%);
   }
 }
 
@@ -781,7 +1017,8 @@ dialog[data-sheet="side"][data-edge="start"] {
 
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
-    border-color: var(--ink);
+    border-color: color-mix(in srgb, var(--ink) 40%, var(--line));
+    background-color: var(--sunken);
   }
 }
 
@@ -791,31 +1028,16 @@ dialog[data-sheet="side"][data-edge="start"] {
 
 .chip[aria-pressed="true"],
 .chip:has(:checked) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
-  box-shadow: 0 6px 16px -8px rgba(18, 20, 24, 0.45);
+  background: var(--carbon);
+  border-color: var(--carbon);
+  color: var(--on-carbon);
+  box-shadow: 0 8px 18px -10px rgba(10, 14, 27, 0.55);
 }
 
 .chip:has(:focus-visible),
 .chip:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
-}
-
-/* Text fields everywhere: a soft orange focus ring instead of the outline, a red edge when invalid. */
-:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]), select, textarea) {
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-
-:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]), select, textarea):focus-visible {
-  outline: none;
-  border-color: var(--orange);
-  box-shadow: 0 0 0 4px var(--orange-soft);
-}
-
-:where(input, select, textarea)[aria-invalid="true"] {
-  border-color: var(--error);
 }
 
 /* —— 4.11 C: motion and atmosphere. Every animation here is decorative and ends or stops under reduced motion (the global rule below). —— */
@@ -1158,15 +1380,19 @@ dialog[data-sheet="side"][data-edge="start"] {
   }
 }
 
+.title-hook {
+  padding-bottom: 14px;
+}
+
 .title-hook::after {
   content: "";
   position: absolute;
   inset-inline-start: 0;
   bottom: 0;
-  width: 44px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--orange);
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  background-image: linear-gradient(90deg, var(--orange), var(--violet));
   transform-origin: left;
 }
 
@@ -1184,19 +1410,15 @@ dialog[data-sheet="side"][data-edge="start"] {
   }
 }
 
-/* Dark theme only: the circuit canvas of the hero and the page headers lives in this layer. */
+/* Subtle printed-circuit layer behind the hero and page headers in both Light and Dark themes. */
 .ambient {
-  display: none;
+  display: block;
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
   mask-image: radial-gradient(ellipse 90% 110% at 50% 30%, #000 35%, transparent 100%);
-}
-
-[data-theme="dark"] .ambient {
-  display: block;
 }
 
 .ambient-cover {
@@ -1418,7 +1640,8 @@ dialog[data-sheet="side"][data-edge="start"] {
 
 /* Pages marked data-print-document (the PDF quote), data-print-invoice (the A4 invoice) or data-print-export (the admin PDF export) print alone, on white paper, whatever the theme. */
 @media print {
-  .page-glow {
+  .page-glow,
+  .ambient {
     display: none !important;
   }
 
@@ -1534,8 +1757,8 @@ dialog[data-sheet="side"][data-edge="start"] {
 .choice-card[aria-current="true"],
 .choice-card:has(input:checked) {
   border-color: var(--orange);
-  background-color: var(--orange-soft);
-  box-shadow: 0 0 0 1px var(--orange), 0 10px 28px -10px color-mix(in srgb, var(--orange) 60%, transparent);
+  background-color: color-mix(in srgb, var(--orange-soft) 70%, var(--surface));
+  box-shadow: 0 0 0 1px var(--orange), 0 14px 30px -14px var(--orange-glow);
 }
 
 /* A tile that cannot be chosen: flat grey like a disabled button, no lift. */
@@ -1575,4 +1798,53 @@ dialog[data-sheet="side"][data-edge="start"] {
 
 [dir="rtl"] .wizard-panel[data-direction="back"] {
   --wizard-from: 24px;
+}
+
+/* —— 4.13 motion: panels and cards rise into place as they scroll into view; icon tiles answer the mouse. ——
+   Scroll-driven CSS (no JS): `.reveal` on one block, `.reveal-kids` on a list or grid (each child rises on its own).
+   Blocks already on screen at load show at once; older browsers and reduced motion get them static. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal,
+    .reveal-kids > * {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 180px;
+    }
+  }
+}
+
+/* A page header's icon tile settles in with a small turn when the page opens. */
+@keyframes icon-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-16deg);
+  }
+  65% {
+    transform: scale(1.06) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon-settle {
+    animation: icon-settle 460ms var(--ease-out) 80ms both;
+  }
+}
+
+/* Inside a hovered card, tile or row, its icon tile leans and grows a little (mouse only). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.lift, .path-tile, .hover-tile) .icon-tile {
+    transition: transform 260ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+  }
+
+  :is(.lift, .path-tile, .hover-tile):hover .icon-tile {
+    transform: rotate(-8deg) scale(1.08);
+  }
 }

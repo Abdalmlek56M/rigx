@@ -3,14 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { fieldClass } from "@/components/ui/field-class";
 import { SearchIcon } from "@/components/ui/icons";
 import { useRouter } from "@/i18n/navigation";
 import { lookupHref } from "./warranty-query";
 
-/** The single search box in a compact card; submitting puts the text in `?q=` so results are a shareable page. */
-export function WarrantySearchForm({ initial, resultFor }: { initial: string; resultFor?: string }) {
+/** The code / serial search in the warranty panel; puts `?q=` in the URL so results are shareable. */
+export function WarrantySearchForm({ initial }: { initial: string }) {
   const t = useTranslations("warranty");
   const router = useRouter();
   const [text, setText] = useState(initial);
@@ -21,13 +19,10 @@ export function WarrantySearchForm({ initial, resultFor }: { initial: string; re
   }
 
   return (
-    <Card as="div" padding="md" className="gap-3">
-      <form onSubmit={submit} role="search" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="warranty-q" className="text-xs font-bold">{t("label")}</label>
-          <p className="m-0 text-xs text-ink-muted">{t("hint")}</p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+    <form onSubmit={submit} role="search" className="flex w-full flex-col gap-2.5">
+      <label htmlFor="warranty-q" className="sr-only">{t("label")}</label>
+      <div className="flex flex-col gap-2 rounded-[20px] bg-surface/80 p-2 ring-1 ring-line backdrop-blur transition-shadow focus-within:ring-2 focus-within:ring-orange sm:flex-row">
+        <div className="flex-1">
           <input
             id="warranty-q"
             type="search"
@@ -36,14 +31,15 @@ export function WarrantySearchForm({ initial, resultFor }: { initial: string; re
             required
             autoComplete="off"
             dir="ltr"
+            aria-describedby="warranty-hint"
             placeholder={t("placeholder")}
             onChange={(event) => setText(event.target.value)}
-            className={`${fieldClass} min-w-0 flex-1 text-start`}
+            className="h-13 w-full rounded-[14px] bg-transparent px-4 text-start font-mono text-[15px] tracking-wide text-ink outline-none placeholder:text-muted"
           />
-          <Button type="submit" variant="accent" icon={SearchIcon}>{t("submit")}</Button>
         </div>
-      </form>
-      {resultFor ? <p className="m-0 border-t border-line pt-3 text-sm font-bold">{t("resultsFor", { query: resultFor })}</p> : null}
-    </Card>
+        <Button type="submit" variant="accent" icon={SearchIcon} className="h-13 shrink-0 px-7 text-[15px]">{t("submit")}</Button>
+      </div>
+      <p id="warranty-hint" className="m-0 text-[13px] leading-6 text-ink-muted">{t("hint")}</p>
+    </form>
   );
 }

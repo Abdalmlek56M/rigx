@@ -5,41 +5,62 @@
   },
   "home": {
     "hero": {
-      "title": "Your next PC,",
-      "titleAccent": "part by part.",
-      "subtitle": "New and used parts, and ready builds. We assemble and clean your PC, and buy or trade in your old one.",
-      "browse": "Browse products",
-      "recommend": "Recommend a build",
-      "startHere": "Where do you start?",
+      "eyebrow": "New & used hardware · Builds · Service",
+      "title": "Level up",
+      "titleAccent": "your rig.",
+      "subtitle": "New and used parts with a registered warranty, and ready-to-run PCs. We build and service your PC, and take your old one off the price of the new.",
+      "browse": "Shop now",
+      "startHere": "Pick your path",
+      "trust": {
+        "warranty": "Serial-registered warranty",
+        "tested": "Thermal & load tested",
+        "shipping": "Shipping nationwide"
+      },
       "paths": {
         "part": {
-          "title": "I know the part I want",
+          "title": "Shop parts",
           "body": "Search by model or browse the categories"
         },
         "build": {
-          "title": "I want a complete PC",
-          "body": "Ready-made builds by use and budget"
+          "title": "RIGX builds",
+          "body": "Ready PCs by use and budget"
         },
         "builder": {
-          "title": "I want to pick every part",
-          "body": "Build your PC and check compatibility"
+          "title": "RIGX Builder",
+          "body": "Pick every part, compatibility checked live"
         },
         "unsure": {
-          "title": "Not sure",
+          "title": "Recommend me a PC",
           "body": "Tell us your use and budget"
         }
-      }
+      },
+      "build": "Build your PC"
     },
     "categories": {
-      "title": "What part are you after?"
+      "title": "Shop by part"
+    },
+    "campaigns": {
+      "title": "RIGX picks",
+      "gpu": {
+        "badge": "Graphics Cards",
+        "title": "Uncompromising GPU Performance",
+        "body": "Stress-tested new and used GeForce RTX & Radeon cards backed by clear RIGX warranty.",
+        "cta": "Shop graphics cards"
+      },
+      "rig": {
+        "badge": "Upgrade & Build",
+        "title": "CPU, board and RAM that fit first time",
+        "body": "Pair your processor, board, and memory with verified compatibility and bundle savings.",
+        "cta": "Start building"
+      }
     },
     "rail": {
       "scrollLeft": "Scroll left",
       "scrollRight": "Scroll right"
     },
     "gpus": {
-      "title": "Your PC starts with the graphics card",
-      "seeAll": "See all cards"
+      "title": "Graphics cards",
+      "seeAll": "All cards"
     },
     "latest": {
       "title": "Just arrived",
@@ -47,9 +68,9 @@
       "all": "All"
     },
     "recommend": {
-      "eyebrow": "Can't decide?",
-      "title": "Recommend a build",
-      "usageLegend": "What will you use it for?",
+      "eyebrow": "Not sure?",
+      "title": "Recommend me a PC",
+      "usageLegend": "What's it mainly for?",
       "budgetLegend": "Your rough budget",
       "budgets": {
         "low": "Under 20K",
@@ -75,40 +96,49 @@
       "skip": "Skip"
     },
     "builderPromo": {
-      "eyebrow": "Know what you want?",
-      "title": "Build your own PC",
-      "body": "Pick the parts one by one and the site tells you if something doesn't fit. Then send it to us on WhatsApp or save it as a PDF.",
+      "eyebrow": "Build your PC part by part",
+      "title": "RIGX Builder",
+      "body": "Pick every part yourself; the site checks compatibility and works out the power draw as you go. Then send it on WhatsApp or save it as a PDF.",
       "start": "Start building"
     },
     "services": {
-      "title": "Our services",
+      "title": "RIGX services",
       "trade": {
         "title": "Trade in your PC",
         "body": "Send us your old part, get an offer, and its value comes off the new one."
       },
       "request": {
-        "title": "Request a part we don't have",
+        "title": "Part out of stock?",
         "body": "Tell us the model and we'll find it. The price is confirmed with you before you pay."
       },
       "assemble": {
-        "title": "Assembly with your parts",
+        "title": "We build your parts",
         "body": "Bring your parts. We put them together, power it up, and hand you a working PC."
       },
       "maintain": {
         "title": "Cleaning and maintenance",
         "body": "Full cleaning and new thermal paste, with temperatures measured before and after.",
         "example": "Illustrative example"
-      }
+      },
+      "seeAll": "All services"
     },
     "faq": {
-      "title": "What customers ask us",
+      "eyebrow": "Before you buy",
+      "title": "FAQ",
+      "lead": "Testing, warranty, assembly and shipping: what customers ask most, answered briefly.",
+      "askTitle": "Still have a question?",
+      "askBody": "Our hardware specialists are ready to help you pick the right part for your setup.",
+      "askWhatsApp": "Ask us on WhatsApp",
+      "viewAll": "All FAQs",
       "body": "If yours isn't here, <link>send it on WhatsApp</link>.",
       "bodyNoLink": "What people ask most."
     }
   },
   "notFound": {
     "title": "This page doesn't exist",
-    "home": "Back to home"
+    "home": "Back to home",
+    "lead": "The link may have changed or the page was removed. Search for a part or pick where to go.",
+    "goTo": "Quick links"
   },
   "common": {
     "close": "Close",
@@ -123,7 +153,7 @@
   "topBar": {
     "defaultAnnouncement": "Shipping to all governorates",
     "whatsAppHours": "We reply on WhatsApp {hours}",
-    "pickup": "Pickup from the shop is available",
+    "pickup": "Pickup from our office is available",
     "whatsAppAria": "Contact us on WhatsApp",
     "freeShipping": "Free shipping on orders over {amount}",
     "whatsApp": "WhatsApp"
@@ -132,17 +162,13 @@
     "home": "RIGX home",
     "navLabel": "Categories",
     "allCategories": "All categories",
-    "seeAll": "See all {name}",
-    "conditionNew": "New {name}",
-    "conditionUsed": "Used {name}",
-    "megaLatest": "Just in",
     "used": "Used",
     "new": "New",
-    "builds": "Builds",
-    "builder": "Build your PC",
-    "services": "Services",
+    "builds": "RIGX builds",
+    "builder": "RIGX Builder",
+    "services": "RIGX services",
     "searchLabel": "Search the store",
-    "searchPlaceholder": "Search parts and builds",
+    "searchPlaceholder": "Search by model or part name",
     "account": "My account",
     "menu": "Menu",
     "darkMode": "Dark mode",
@@ -150,7 +176,17 @@
     "searchResults": "Search results",
     "searchEmpty": "No parts match “{query}”.",
     "searchFailed": "Search is unavailable right now. Press Enter to see the results.",
-    "searchAll": "All results for “{query}”"
+    "searchAll": "All results for “{query}”",
+    "mobileLocation": "Abu Youssef, Agami — Alexandria",
+    "mobileBuilderHint": "Live compatibility & wattage",
+    "mobileWarranty": "Warranty & Tracking",
+    "mobileWarrantyHint": "Check by serial or order ref",
+    "mobileCategories": "Hardware categories",
+    "mobilePages": "Explore store",
+    "mobileAdmin": "Admin panel",
+    "mobileSignInHint": "Track orders, warranties & invoices",
+    "mobileFaq": "FAQs",
+    "allProducts": "All products"
   },
   "locale": {
     "switchAria": "Choose language",
@@ -159,20 +195,22 @@
     "switchLabel": "العربية"
   },
   "footer": {
-    "tagline": "New and used PC parts, and builds.",
+    "tagline": "New and used hardware, ready PCs and service. From Alexandria to every governorate.",
     "shop": {
       "title": "Shop",
       "new": "New",
       "used": "Used",
-      "builds": "Builds",
-      "builder": "Build your PC",
-      "customerBuilds": "Customer builds"
+      "builds": "RIGX builds",
+      "builder": "RIGX Builder",
+      "customerBuilds": "Customer builds",
+      "services": "RIGX services"
     },
     "allProducts": "All products",
-    "warrantyLookup": "Warranty lookup",
+    "warrantyLookup": "Check a warranty",
     "faq": "FAQ",
     "help": "Help",
     "contact": "Contact us",
+    "hours": "Working hours",
     "copyright": "© {year} RIGX Hardware",
     "platforms": {
       "WhatsApp": "WhatsApp",
@@ -189,7 +227,7 @@
   "floatingContact": {
     "label": "Contact us",
     "call": "Call us",
-    "warranty": "Warranty lookup",
+    "warranty": "Check a warranty",
     "faq": "FAQ"
   },
   "backToTop": "Back to top",
@@ -231,8 +269,9 @@
     "soldOutBadge": "Sold out",
     "inBuildOnly": "In a build",
     "soldOut": "Not available right now",
-    "buildIt": "Build your PC",
-    "inStockBadge": "In stock"
+    "buildIt": "Add it in RIGX Builder",
+    "inStockBadge": "In stock",
+    "bundleSave": "Save {amount} in a build"
   },
   "notify": {
     "cta": "Notify me when available",
@@ -287,7 +326,9 @@
       "availability": "Availability",
       "inStock": "In stock only",
       "allStock": "All",
-      "brand": "Brand"
+      "brand": "Brand",
+      "brandSearch": "Search brands…",
+      "noBrands": "No matching brand"
     },
     "chips": {
       "search": "Search: {query}",
@@ -323,7 +364,8 @@
       "label": "Layout",
       "grid": "Grid view",
       "list": "List view"
-    }
+    },
+    "subcategories": "Sub-categories"
   },
   "product": {
     "home": "Home",
@@ -362,22 +404,26 @@
     "buyNow": "Buy now",
     "askWhatsApp": "Ask about it on WhatsApp",
     "whatsApp": "Hello RIGX, I would like to ask about {item} ({code}).",
-    "fitsMyPc": "Will it fit your PC? Try it in “Build your PC”",
+    "fitsMyPc": "Will it fit your PC? Try it in RIGX Builder",
     "buildOnly": {
       "note": "This part is sold as part of a build only.",
-      "cta": "Build your PC"
+      "cta": "Open RIGX Builder"
     },
     "specs": "Specifications",
     "faqs": "Questions about this product",
     "info": {
-      "warranty": "Warranty",
+      "warranty": "Warranty duration",
       "warrantyLink": "What the warranty covers",
-      "returns": "Returns",
+      "warrantyLookup": "Verify serial warranty",
+      "returns": "Returns & exchanges",
       "returnsLink": "Returns and exchanges terms",
       "pickupTitle": "Pickup and shipping",
-      "pickupFrom": "From the store",
-      "title": "Purchase information",
-      "shippingEverywhere": "To every governorate"
+      "pickupFrom": "Pickup from our premises",
+      "title": "Warranty, pickup & shipping",
+      "shippingEverywhere": "Fast shipping to every governorate",
+      "itemCode": "Item code",
+      "copyCode": "Copy code",
+      "copiedCode": "Copied"
     },
     "orderWhatsApp": "Order it on WhatsApp",
     "brandLink": "All {brand} products",
@@ -394,7 +440,7 @@
     "description": "Description"
   },
   "builds": {
-    "title": "Ready-made builds",
+    "title": "RIGX builds",
     "subtitle": "Complete assembled PCs. Choose by usage and budget, or choose a build and edit it.",
     "all": "All",
     "usageGroup": "Use",
@@ -417,6 +463,10 @@
       "message": "I would like a build recommendation."
     },
     "specs": "Specifications",
+    "coreSpecs": "Core components",
+    "showMoreSpecs": "Show {count} more parts",
+    "hideMoreSpecs": "Hide extra parts",
+    "partsCount": "{count} parts",
     "loading": "Loading builds…",
     "soldOutBadge": "Sold out",
     "inStockBadge": "In stock",
@@ -425,9 +475,13 @@
   "build": {
     "breadcrumb": "Breadcrumb",
     "home": "Home",
-    "builds": "Builds",
+    "builds": "RIGX builds",
     "suitableFor": "Good for:",
-    "priceNote": "Assembly included",
+    "priceNote": "Assembly & testing included",
+    "testedReady": "Assembled & stress-tested",
+    "pickupLabel": "Pickup from our premises",
+    "shippingLabel": "Nationwide shipping",
+    "shippingReady": "Shock-safe rig packaging",
     "total": "Total",
     "quantity": {
       "label": "Number of builds",
@@ -452,7 +506,7 @@
     "relatedMore": "View more"
   },
   "builder": {
-    "title": "Build your own PC",
+    "title": "RIGX Builder",
     "subtitle": "Pick each part, new or used, and the site checks that they fit together.",
     "recommendLink": "Not sure? Let us suggest a build",
     "quickStart": {
@@ -470,8 +524,6 @@
     "unmatched": "We couldn't find these parts available in the same model right now. Pick a replacement:",
     "missing": "Parts no longer available:",
     "removeMissing": "remove",
-    "help": "Not sure what to pick?",
-    "helpLink": "Tell us what you'll use it for",
     "slots": {
       "choosing": "Choosing now…",
       "empty": "Not chosen yet",
@@ -481,20 +533,30 @@
       "quantityOf": "{slot} quantity",
       "decrease": "Decrease {slot} quantity",
       "increase": "Increase {slot} quantity",
-      "removeModel": "Remove {model}"
+      "removeModel": "Remove {model}",
+      "title": "Build parts"
     },
     "options": {
       "title": "Choose {slot}",
       "conditionTabs": "Type",
       "all": "All",
-      "hint": "Shows the parts that fit what you've chosen and are in stock now.",
-      "search": "Search by model",
+      "hint": "Only in-stock parts are shown, sorted by compatibility with your build.",
+      "search": "Search by model or spec…",
       "failed": "We can't load the parts right now. Please try again.",
-      "empty": "No parts match this choice.",
+      "empty": "No in-stock parts match this choice right now.",
       "more": "Show more",
       "conditionGroup": "New or used: {model}",
       "unavailable": "Unavailable",
       "incompatible": "Not compatible",
+      "incompatibleSection": "Incompatible with your current parts ({count})",
+      "showIncompatible": "Show parts & reasons",
+      "hideIncompatible": "Hide incompatible",
+      "compatibleCount": "{count} compatible models in stock",
+      "inStockCount": "In stock ({count})",
+      "bundleSaved": "Save {amount} in build",
+      "autoAdvance": "Auto-advance to next slot",
+      "justPicked": "{slot} selected — moving to {next}…",
+      "justPickedStay": "{slot} selected",
       "full": "Full",
       "hintSeveral": "You can add up to {max} parts here. Choose a chosen part again to remove it.",
       "chosen": "Chosen"
@@ -504,6 +566,8 @@
       "warning": "Notice",
       "specMismatch": "{slot} and {other} don't match on {spec}.",
       "overLimit": "{slot} is over the limit {other} supports ({spec}).",
+      "powerOverCapacity": "Total power draw with this part exceeds your selected PSU capacity ({slot}).",
+      "powerNearCapacity": "Total power draw is nearing your selected PSU capacity ({slot}).",
       "generic": "There is a problem with the compatibility of {slot}."
     },
     "summary": {
@@ -524,13 +588,16 @@
       "newCount": "{count} new",
       "usedCount": "{count} used",
       "filled": "{count} of {total} slots",
-      "partsCount": "{count, plural, =0 {No parts} one {One part} other {# parts}}"
+      "partsCount": "{count, plural, =0 {No parts} one {One part} other {# parts}}",
+      "reset": "Clear all",
+      "bundleUnlocked": "Build pricing on",
+      "bundleHint": "Pick a CPU + board for build pricing"
     },
     "actions": {
       "addAll": "Add all to cart",
       "cannotOrder": "To add it to the cart: no conflicts, and every part in stock.",
       "whatsApp": "WhatsApp",
-      "whatsAppItem": "my build from the PC builder",
+      "whatsAppItem": "my build from RIGX Builder",
       "whatsAppFallback": "Hi RIGX, I'd like to review a build with you:",
       "copyLink": "Copy link",
       "quote": "Quote",
@@ -581,13 +648,16 @@
     "power": {
       "label": "Estimated power",
       "of": "{estimate} W of {capacity} W",
-      "estimateOnly": "{estimate} W",
+      "estimateOnly": "~{estimate} W",
+      "recommendedShort": "Rec. {watts}W+",
+      "safeMark": "80% safe limit",
+      "headroom": "+{watts} W headroom",
       "meter": "Estimated power against the power supply",
-      "ok": "The power supply is enough.",
+      "ok": "Power supply has healthy headroom.",
       "near": "The margin is tight. A power supply of {watts} W or more is better.",
       "over": "The power supply is not enough. Choose one of {watts} W or more.",
-      "noSupply": "Choose a power supply of {watts} W or more.",
-      "unknown": "Choose parts to see the estimated power."
+      "noSupply": "Choose a power supply (PSU) of {watts} W or more.",
+      "unknown": "Choose parts to see the estimated wattage."
     },
     "visibility": {
       "title": "Who can see this build?",
@@ -617,10 +687,11 @@
       "body": "To keep the build private or show it in customer builds, sign in with your email or Google. You'll come back to your build with the same parts.",
       "signIn": "Sign in",
       "later": "Not now"
-    }
+    },
+    "slotsLabel": "Build slots"
   },
   "services": {
-    "title": "Our services",
+    "title": "RIGX services",
     "hero": {
       "line1": "Assembly and repair,",
       "line2": "selling and trade-in.",
@@ -773,6 +844,19 @@
   },
   "auth": {
     "title": "Sign in",
+    "showcase": {
+      "eyebrow": "One account for your RIGX hardware",
+      "headline": "Track your orders, part warranties, and custom builds in one place.",
+      "lead": "Instant, passwordless sign-in with a 6-digit email code or Google.",
+      "points": {
+        "otpTitle": "Passwordless 6-digit code",
+        "otpBody": "A one-time code sent straight to your inbox.",
+        "warrantyTitle": "Warranties & tax-ready invoices",
+        "warrantyBody": "Every serialized part and warranty date saved automatically.",
+        "buildsTitle": "Saved PC builds & favourites",
+        "buildsBody": "Save your build in RIGX Builder and come back to edit or order it anytime."
+      }
+    },
     "email": {
       "title": "Sign in",
       "subtitle": "Your orders, warranties and invoices are in your account.",
@@ -870,9 +954,8 @@
     },
     "fulfillment": {
       "title": "Receiving",
-      "pickup": "Pick up from {place}",
-      "pickupNoPlace": "Pick up in person",
-      "pickupBody": "At a time we agree on, with a chance to inspect the items on pickup.",
+      "pickup": "Pickup from our premises",
+      "pickupBody": "No shipping fee and no advance payment.",
       "delivery": "Delivery to all governorates",
       "deliveryBody": "By courier. The cost appears after choosing the governorate.",
       "governorate": "Governorate",
@@ -880,7 +963,8 @@
       "area": "Area",
       "street": "Street name",
       "building": "Building, floor and apartment",
-      "landmark": "Landmark"
+      "landmark": "Landmark",
+      "address": "Delivery address"
     },
     "extras": {
       "notes": "Order notes",
@@ -912,7 +996,7 @@
         "deposit": "If the order exceeds {threshold}, a {percent}% deposit is paid and deducted from the total.",
         "depositAll": "A {percent}% deposit is paid and deducted from the total.",
         "rest": "The remaining amount is paid in cash on delivery.",
-        "pickup": "There is no advance payment for store pickup; the amount is paid on pickup."
+        "pickup": "There is no advance payment for office pickup; the amount is paid on pickup."
       },
       "transferTitle": "How to pay"
     },
@@ -929,6 +1013,9 @@
       "confirm": "Confirm order",
       "sending": "Sending the order…",
       "callNote": "After confirmation we will contact you on WhatsApp to confirm the details.",
+      "trustSerial": "Official warranty registered by each item's serial number",
+      "trustTested": "Professionally tested and packed before pickup or shipping",
+      "itemsCount": "{count} items",
       "couponDiscount": "Coupon discount"
     },
     "coupon": {
@@ -973,7 +1060,7 @@
       "shipTitle": "Shipping.",
       "ship": "We will send the tracking number; you can follow it from the order link.",
       "pickupTitle": "Pickup.",
-      "pickup": "We will agree on a pickup time with you."
+      "pickup": "We will contact you when your order is ready for pickup."
     },
     "summary": {
       "title": "Order summary",
@@ -986,8 +1073,12 @@
     "track": {
       "title": "Track your order",
       "accountHint": "Create an account with your email to follow the order and keep every warranty in one place.",
-      "track": "Track your order",
-      "createAccount": "Create an account"
+      "track": "Track order live",
+      "myOrders": "View in my orders",
+      "copyRef": "Copy order ref",
+      "copiedRef": "Copied",
+      "refLabel": "Order reference",
+      "createAccount": "Create an account to manage orders"
     },
     "whatsApp": "Complete the order on WhatsApp"
   },
@@ -1011,6 +1102,9 @@
     "ask": "Message us about this order on WhatsApp",
     "items": "In the order",
     "privateNote": "This link is private to your order. You do not need to sign in to open it.",
+    "copyLink": "Copy tracking link",
+    "copiedLink": "Link copied",
+    "myOrders": "My account orders",
     "whatsAppMessage": "Hello RIGX, about my order {reference}.",
     "rating": {
       "title": "How was your experience?",
@@ -1028,6 +1122,7 @@
   "account": {
     "greeting": "Welcome, {name}",
     "signOut": "Sign out",
+    "editProfile": "Profile & security",
     "navLabel": "My account",
     "nav": {
       "orders": "My orders",
@@ -1067,7 +1162,10 @@
       "more": "and {count} more",
       "itemCount": "{count, plural, one {One item} other {# items}}",
       "showItems": "Show items ({count})",
-      "hideItems": "Hide items"
+      "hideItems": "Hide items",
+      "filterAll": "All orders ({count})",
+      "filterOpen": "Active ({count})",
+      "filterDone": "Completed & past ({count})"
     },
     "order": {
       "back": "Back to my orders",
@@ -1083,8 +1181,8 @@
       "upfrontDue": "Due upfront",
       "pickupTitle": "Pickup",
       "deliveryTitle": "Delivery",
-      "pickupFrom": "Pick up from",
-      "pickupShop": "The shop",
+      "pickupFrom": "Pickup point",
+      "pickupShop": "Our premises",
       "address": "Address",
       "deliveryTime": "Expected time",
       "payment": "Payment",
@@ -1118,7 +1216,9 @@
       "code": "Item code",
       "condition": "Condition",
       "build": "Build",
-      "batteryLabel": "Warranty time remaining"
+      "batteryLabel": "Warranty time remaining",
+      "lookup": "Check a warranty by serial",
+      "certificate": "RIGX warranty certificate"
     },
     "invoices": {
       "title": "My invoices",
@@ -1236,7 +1336,9 @@
     },
     "profile": {
       "title": "Profile and security",
-      "security": "Security",
+      "personalInfo": "Identity & personal details",
+      "avatarHint": "JPG, PNG, or WebP image up to 5 MB.",
+      "security": "Email, login methods & alerts",
       "form": {
         "fullName": "Name",
         "phone": "Mobile",
@@ -1361,7 +1463,7 @@
     "fulfillment": {
       "label": "Receiving",
       "Delivery": "Delivery",
-      "Pickup": "Pickup from the store"
+      "Pickup": "Pickup from our premises"
     },
     "payment": "Payment",
     "seller": "Seller",
@@ -1421,11 +1523,15 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "subtitle": "What people ask most.",
+    "subtitle": "Everything about hardware testing, warranties, shipping, and payment options at RIGX.",
     "other": "General questions",
+    "allTopics": "All topics ({count})",
+    "searchPlaceholder": "Search questions or answers…",
+    "noMatch": "No questions match your search.",
     "empty": "No questions published yet.",
     "video": "Video: {question}",
-    "moreTitle": "Still have a question?",
+    "moreTitle": "Didn't find your answer?",
+    "moreBody": "Message us directly on WhatsApp and a hardware specialist will help right away.",
     "moreLink": "Message us on WhatsApp",
     "moreMessage": "Hi RIGX, I have a question."
   },
@@ -1441,6 +1547,9 @@
       "on": "Active",
       "off": "Inactive",
       "total": "Total of the active accounts",
+      "shareOfTotal": "{percent}% of active cash",
+      "guideTitle": "How accounts and vaults work",
+      "guideBody": "Sales, purchases, expenses and partner payouts post automatically to the account linked to each payment method. Use “Transfer between accounts” to move cash between drawer, InstaPay, wallet and bank without affecting profit.",
       "add": "Add account",
       "empty": "No accounts yet.",
       "edit": "Edit {name}",
@@ -1484,8 +1593,20 @@
       },
       "statement": {
         "open": "Statement of {name}",
+        "shortOpen": "Statement",
+        "quickTransfer": "Transfer",
         "title": "Statement of {name}",
         "hint": "The newest movements on this account. Negative amounts left the account.",
+        "totalIn": "Total inflow (+)",
+        "totalOut": "Total outflow (−)",
+        "currentBalance": "Current balance",
+        "filterAll": "All movements",
+        "filterIn": "Inflow (+)",
+        "filterOut": "Outflow (−)",
+        "searchPlaceholder": "Search by reference, note, or movement kind…",
+        "copyRef": "Copy reference",
+        "copied": "Reference copied",
+        "autoNote": "Automatic ledger entry",
         "date": "Date",
         "source": "Kind",
         "note": "Note",
@@ -1514,6 +1635,27 @@
       "openMenu": "Open menu",
       "eyebrow": "Admin",
       "viewStore": "View store",
+      "quickCreate": {
+        "button": "Quick action",
+        "label": "Create a quick operation",
+        "pos": "New counter sale (POS)",
+        "posHint": "Instant in-store sale receipt",
+        "purchase": "Receive stock purchase",
+        "purchaseHint": "Add new or used parts into stock",
+        "expense": "Record expense",
+        "expenseHint": "Log an expense from cash or wallet",
+        "build": "New PC build",
+        "buildHint": "Assemble a ready PC from stock",
+        "orders": "Review orders",
+        "ordersHint": "Confirm and fulfill store orders"
+      },
+      "topBar": {
+        "searchPlaceholder": "Search pages or run a command…",
+        "alerts": "Pending alerts ({count})",
+        "noAlerts": "No pending alerts",
+        "toggleTheme": "Switch light and dark theme",
+        "toggleDensity": "Switch table density"
+      },
       "menu": {
         "label": "User menu",
         "appearance": "Appearance",
@@ -1653,12 +1795,14 @@
         "view": "View",
         "edit": "Edit",
         "viewEdit": "View and edit"
+      },
+      "guide": {
+        "show": "How does this screen work?",
+        "hide": "Hide guide"
       }
     },
     "dashboard": {
       "title": "Overview",
-      "receive": "Receive stock",
-      "newSale": "New sale",
       "loading": "Loading",
       "failed": "We couldn't load the numbers.",
       "retry": "Try again",
@@ -1715,7 +1859,7 @@
       },
       "usages": {
         "title": "What PCs are bought for",
-        "note": "From the \"What will you use it for?\" question in the builder, builds and in-store sales."
+        "note": "From the \"What will you use it for?\" question in RIGX Builder, builds and in-store sales."
       },
       "categories": {
         "title": "Top categories",
@@ -1763,13 +1907,20 @@
         "earned": "Share",
         "empty": "No partner profits this month."
       },
+      "hero": {
+        "eyebrow": "RIGX Operations Cockpit",
+        "greeting": "Welcome back, {name}",
+        "allClear": "All urgent orders and tasks are up to date.",
+        "needsAction": "You have {count} orders and tasks waiting for your review."
+      },
       "accounts": {
         "title": "Cash boxes and wallets",
         "account": "Account",
         "balance": "Balance",
-        "empty": "No accounts."
-      },
-      "quickExpense": "Quick expense"
+        "empty": "No accounts.",
+        "manage": "Manage accounts",
+        "share": "{percent}% of cash"
+      }
     },
     "orders": {
       "title": "Orders",
@@ -1843,6 +1994,14 @@
       "none": "—",
       "blacklisted": "Blacklisted",
       "moreItems": "+{count}",
+      "copyRef": "Copy order reference",
+      "copiedRef": "Copied order reference {ref}",
+      "quickFilters": {
+        "all": "All visible",
+        "needsConfirm": "Needs confirmation",
+        "awaitingPayment": "Payment check",
+        "expiringHold": "Active hold"
+      },
       "reservation": {
         "held": "Held, {hours} h",
         "expired": "Hold ended"
@@ -1997,6 +2156,12 @@
           "reason": "Reason",
           "confirm": "Add",
           "done": "Customer added to the blacklist"
+        },
+        "short": {
+          "Confirmed": "Confirm",
+          "Preparing": "Prepare",
+          "Shipped": "Ship",
+          "Delivered": "Deliver"
         }
       },
       "payment": {
@@ -2081,6 +2246,24 @@
         "awaitingPayment": "Orders waiting for payment",
         "expiredReservations": "Expired reservations",
         "clear": "Clear filter"
+      },
+      "drawerTabs": {
+        "label": "Order detail sections",
+        "workflow": "Workflow & payment",
+        "items": "Items ({count})",
+        "customer": "Customer & delivery",
+        "history": "History & tools"
+      },
+      "summaryStrip": {
+        "total": "Total",
+        "paid": "Paid",
+        "remaining": "Remaining",
+        "settled": "Settled"
+      },
+      "nextStep": {
+        "readyAdvance": "Next step ready: {action}",
+        "readyComplete": "Delivered and paid — ready to complete the order.",
+        "completed": "All steps for this order are completed."
       }
     },
     "requests": {
@@ -2369,7 +2552,7 @@
         "description": "Description",
         "active": "Visible",
         "showInMenu": "Show in the menu",
-        "showInBuilder": "Show in the builder",
+        "showInBuilder": "Show in RIGX Builder",
         "priceTitle": "Sale prices offered",
         "priceHint": "A price that is off is not shown in the store or at the POS and cannot be chosen in an online order. At least one stays on. A category's switches also apply to its sub-categories, which can only switch off more prices.",
         "priceAlone": "Alone",
@@ -2413,7 +2596,7 @@
         "save": "Save the specs",
         "saved": "Specs saved",
         "empty": "This category has no specs of its own yet. Press \"Add a spec\".",
-        "note": "Compatibility feeds the PC builder: it offers boards with the same socket and a PSU that covers the power draw.",
+        "note": "Compatibility feeds RIGX Builder: it offers boards with the same socket and a PSU that covers the power draw.",
         "inherited": "Inherited",
         "types": {
           "Choice": "Choice",
@@ -2461,6 +2644,28 @@
     },
     "policies": {
       "title": "Policies",
+      "subtitle": "Manage official store policies for warranty, returns, shipping, terms, and privacy.",
+      "stats": {
+        "total": "Total policies",
+        "published": "Live on store",
+        "drafts": "Active drafts"
+      },
+      "viewPublic": "View on store",
+      "tabs": {
+        "ar": "Arabic content",
+        "en": "English content",
+        "preview": "Full preview"
+      },
+      "livePreview": "Live preview",
+      "livePublished": "Currently published customer version",
+      "inspectVersion": "View text",
+      "hideVersion": "Hide text",
+      "readyCheck": {
+        "ar": "Arabic complete",
+        "en": "English complete",
+        "missingAr": "Complete Arabic text",
+        "missingEn": "Complete English text"
+      },
       "version": "Version {version}",
       "publishedInfo": "Published: version {version}, {date}",
       "notPublished": "Not published yet",
@@ -2498,8 +2703,8 @@
       "retry": "Try again",
       "toolbar": {
         "label": "Formatting for {field}",
-        "heading": "Heading (the line starts with #)",
-        "list": "Bulleted list (the line starts with -)"
+        "heading": "Section heading (#)",
+        "list": "Bulleted list (-)"
       }
     },
     "faq": {
@@ -2930,7 +3135,8 @@
         "title": "Handover",
         "deliveryFee": "Delivery fee",
         "deliveryFeeHint": "Leave empty to use the fee from the shipping settings.",
-        "noRates": "The governorate list is not available right now. Reload the page."
+        "noRates": "The governorate list is not available right now. Reload the page.",
+        "optionalMore": "Lead source, usage & notes (optional)"
       },
       "payments": {
         "title": "Payment",
@@ -3018,6 +3224,16 @@
         "collapse": "Hide the parts of {name}",
         "expand": "Show the parts of {name}"
       },
+      "quickPills": {
+        "all": "All items",
+        "available": "Available",
+        "new": "New",
+        "used": "Used",
+        "hidden": "Hidden",
+        "outOfStock": "Sold out"
+      },
+      "guideTitle": "Storefront visibility & builds",
+      "guideBody": "An item appears in the public store when it is marked “Shown” and has at least 3 photos. Hidden items still count in stock and can be sold at the POS or placed inside a build.",
       "title": "Inventory",
       "search": "Search by code or model",
       "none": "—",
@@ -3224,6 +3440,7 @@
       },
       "shortcuts": {
         "edit": "Quick edit",
+        "shortEdit": "Edit",
         "hide": "Hide from the store",
         "show": "Show in the store",
         "sell": "Add to the point of sale",
@@ -3445,7 +3662,19 @@
         "dropPhotos": "Without the photos",
         "serialRepeated": "This serial number is also on another line.",
         "margin": "Profit margin",
-        "marginPercent": "{percent}%"
+        "marginPercent": "{percent}%",
+        "zones": {
+          "identity": "1. Part identity & condition",
+          "pricing": "2. Cost, pricing & margin",
+          "extras": "3. Warranty, partner & optional specs"
+        }
+      },
+      "liveBar": {
+        "parts": "Lines",
+        "totalCost": "Purchase total",
+        "expectedSale": "Expected sale value",
+        "expectedMargin": "Expected margin",
+        "remaining": "Owed to seller"
       },
       "payment": {
         "payFromCash": "Take the paid amount from the cash accounts",
@@ -3709,6 +3938,8 @@
     },
     "partners": {
       "title": "Partners",
+      "guideTitle": "Partner agreement types",
+      "guideBody": "A partner paid “Only on the parts they financed” can be selected on individual purchase lines and builds. A partner paid from “The whole shop's profit” is settled once per month using “Month close” below.",
       "new": "New partner",
       "empty": "No partners yet.",
       "percent": "{percent}%",
@@ -3888,12 +4119,28 @@
       }
     },
     "audit": {
-      "title": "Activity log",
+      "title": "Activity & audit log",
+      "subtitle": "Complete trail of data changes, additions, deletions, and security sign-in events with before/after inspection.",
       "viewLabel": "View",
       "views": {
-        "changes": "Changes",
-        "security": "Sign-in & security"
+        "changes": "Data & operations log",
+        "security": "Sign-in & security log"
       },
+      "modes": {
+        "feed": "Live recent feed",
+        "calendar": "Monthly & daily archive"
+      },
+      "stats": {
+        "shown": "Shown operations",
+        "created": "Additions",
+        "updated": "Updates",
+        "deleted": "Deletions / trash"
+      },
+      "backToList": "Back to list",
+      "inspect": "Inspect",
+      "changedFieldsCount": "{count} fields changed",
+      "recordId": "Entry ID",
+      "clearFilters": "Reset filters",
       "close": "Close",
       "empty": "No records in this period.",
       "none": "—",
@@ -4904,6 +5151,7 @@
       },
       "sections": {
         "store-info": "Store data",
+        "homefront": "Homefront & banners",
         "contact-links": "Contact links",
         "shipping": "Shipping & pickup",
         "payment": "Payment & deposit",
@@ -4917,6 +5165,73 @@
         "sales": "Reservations & sales",
         "watermark": "Watermark",
         "backup": "Backup"
+      },
+      "homefront": {
+        "title": "Homefront banners & quick shortcuts",
+        "hint": "Customize promotional banners, headlines, background visuals, hero quick-shortcut tiles, and homepage section order.",
+        "visible": "Visible",
+        "restoreDefaults": "Restore defaults",
+        "quickLinks": "Quick links",
+        "links": {
+          "products": "All products",
+          "gpus": "Graphics cards",
+          "used": "Used parts",
+          "builds": "RIGX builds",
+          "builder": "RIGX Builder",
+          "services": "RIGX services"
+        },
+        "banners": {
+          "title": "Homepage promo banners",
+          "hint": "Add campaign or category banners with custom copy, button text, and studio or external imagery.",
+          "add": "Add banner",
+          "badgeAr": "Eyebrow badge",
+          "headlineAr": "Banner headline (Arabic)",
+          "headlinePlaceholder": "e.g. Stress-tested RTX Graphics Cards",
+          "headlineEn": "Headline in English (optional)",
+          "bodyAr": "Short description",
+          "ctaAr": "Button label",
+          "ctaEn": "Button label in English (optional)",
+          "href": "Target link",
+          "imageUrl": "Image path or URL",
+          "theme": "Lighting theme",
+          "themes": {
+            "obsidian": "Studio Obsidian",
+            "flame": "RIGX Flame",
+            "electric": "Tech Electric"
+          },
+          "quickImages": "Studio presets",
+          "presets": {
+            "gpuStudio": "GPU Studio",
+            "cpuMobo": "CPU & Motherboard",
+            "gamingRig": "RGB Gaming Rig",
+            "motherboard": "ROG Motherboard",
+            "keyboard": "Mechanical Keyboard",
+            "monitor": "Gaming Monitor"
+          }
+        },
+        "shortcuts": {
+          "title": "Hero quick-shortcut buttons",
+          "hint": "Interactive shortcut tiles displayed in the hero section to guide visitors immediately.",
+          "add": "Add shortcut",
+          "labelAr": "Shortcut title (Arabic)",
+          "labelPlaceholder": "e.g. Browse Used GPUs",
+          "labelEn": "Title in English (optional)",
+          "bodyAr": "Short subtitle",
+          "icon": "Icon",
+          "accent": "Highlight with orange frame",
+          "icons": {
+            "search": "Search & catalog",
+            "builds": "RIGX builds",
+            "builder": "RIGX Builder",
+            "recommend": "Recommendation",
+            "gpu": "Graphics card",
+            "cpu": "Processor",
+            "used": "Trade-in & used",
+            "services": "Services & care",
+            "warranty": "Warranty",
+            "whatsapp": "WhatsApp"
+          }
+        }
       },
       "logo": {
         "store": {
@@ -4953,11 +5268,11 @@
         "domain": "Domain",
         "email": "Email",
         "whatsAppHours": "WhatsApp hours",
-        "pickupTitle": "Pickup from the store",
+        "pickupTitle": "Pickup from our premises",
         "pickupAddress": "Pickup address",
         "pickupHours": "Pickup hours",
         "pickupInstructions": "Pickup instructions",
-        "pickupHint": "The address and hours show on the pickup page, footer and invoice.",
+        "pickupHint": "The address shows on the invoice only, never on the store pages. Hours and instructions are for the team.",
         "summariesTitle": "Page summaries",
         "warrantySummary": "Warranty summary",
         "serviceSummary": "Service summary",
@@ -4991,7 +5306,7 @@
         "hint": "The fee and delivery time per governorate, and pickup from the store.",
         "courier": "Courier name",
         "pickup": "Pickup from the store",
-        "pickupHint": "Its address and hours are in Store data.",
+        "pickupHint": "The address is under Store info and shows on the invoice only.",
         "restTitle": "Every other governorate",
         "defaultFee": "Default shipping fee",
         "defaultTime": "Default delivery time",
@@ -5070,7 +5385,7 @@
         "hint": "The ready messages; each button opens WhatsApp with this text.",
         "general": "Floating button",
         "product": "Product page",
-        "build": "Build / build your PC",
+        "build": "Build / RIGX Builder",
         "order": "Order",
         "warranty": "Warranty",
         "requestReply": "Request reply",
@@ -5424,11 +5739,12 @@
     "brand": "Brand",
     "warranty": "Warranty",
     "failed": "The details could not be loaded. You can open the product page.",
-    "openPage": "Product page"
+    "openPage": "Product page",
+    "specsTitle": "Key specifications"
   },
   "sharedBuild": {
     "home": "Home",
-    "builder": "Build your own PC",
+    "builder": "RIGX Builder",
     "breadcrumb": "Breadcrumb",
     "untitled": "A PC build",
     "by": "Assembled by {name}",
@@ -5436,7 +5752,7 @@
     "quantity": "Quantity: {count}",
     "unavailable": "Currently unavailable",
     "missing": "Some parts of this build are no longer available in the store.",
-    "edit": "Edit it in the builder",
+    "edit": "Edit it in RIGX Builder",
     "copied": "Link copied",
     "visibilityTitle": "Who can see this build?",
     "save": {
@@ -5507,6 +5823,16 @@
       "replyByPhone": "We will contact you on the mobile number you entered. Sign in to find our reply in your account.",
       "open": "Open my own requests",
       "signIn": "Sign in"
+    },
+    "formTitle": "Write your message",
+    "next": {
+      "title": "What happens next?",
+      "received": "We receive it and give you a follow-up number.",
+      "review": "Our team reviews it and replies in writing.",
+      "account": "You find the reply in your account under “My requests”.",
+      "faster": "Need a faster answer?",
+      "whatsApp": "Message us on WhatsApp",
+      "requests": "My requests"
     }
   },
   "documentImage": {

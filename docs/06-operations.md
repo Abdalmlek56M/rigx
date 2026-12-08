@@ -37,7 +37,7 @@ dotnet test --filter "FullyQualifiedName~Retail"   # one area only
 ## Demo data (Development)
 The preview initializer can fill a local database with a realistic demo store for testing the storefront and the admin:
 ~32 published stock items (`RX-…`, new and used, four of them sold out), 3 published builds (`BLD-…`), 10 customers with
-saved addresses, 12 online orders covering every customer status, 5 paid POS sales, 6 expenses, the five published policies
+saved addresses, 12 online orders covering every customer status, 5 paid POS sales, 6 expenses, the five published policies (seeded by the demo data: shipping, returns, exchanges, warranty, terms; privacy is not seeded)
 and six general FAQs. Shipping rates, the pickup address and the demo payment methods are filled only while those settings
 are still empty.
 
@@ -121,17 +121,19 @@ With no destination, backups are off and the backup and reset endpoints answer 4
 
 ## Data reset
 `POST /api/v1/admin/system/reset` with `{ "sections": ["business", "content", "customers"], "confirm": "RESET" }`; owner-only (`System.ResetData`) with a fresh email code. A successful backup (trigger `BeforeReset`) is taken first; if backups are off or the backup fails, the answer is 409 and nothing is deleted.
-- `business`: stock items and units, builds, purchases and sellers, orders (lines, payments, returns, reservations), invoices and their counters, warranties and extensions, money movements (accounts kept; balances fall back to the opening balance), expenses and recurring templates, partner earnings/payouts/capital/month closes, customer requests, saved builds, wishlists, and the private photos (request photos, receipts).
+- `business`: stock items and units, builds, purchases and sellers, orders (lines, payments, returns, reservations), invoices and their counters, warranties and extensions, money movements (accounts kept; balances fall back to the opening balance), expenses and recurring templates, partner earnings/payouts/capital/month closes, customer requests, saved builds, and the private photos (request photos, receipts).
 - `content`: articles with revisions, FAQ entries, the media library (assets, usages, image files).
 - `customers` (needs `business` in the same call): accounts holding only the Customer role, with sessions, addresses, notifications, restrictions, Google links and pending codes.
 - Never reset: staff and owner accounts, roles and permissions, store settings and logos, categories/brands/spec schemas, catalog products, audit logs (their link to a deleted customer becomes empty), backup runs, person-code counters and the database sequences behind public codes. Each module clears its own explicit table list in one transaction.
 
 ## Production (owner VPS, roadmap 4.8)
+Owner's launch steps: `11-launch-runbook.md`; policy texts: `12-policies.md`.
+
 Owner facts (18 Nov 2026):
 - **VPS:** Ubuntu 24.04, shared with two low-traffic sites: one served by host nginx, the other probably in Docker. The owner logs in over SSH with a user and password; the plan is an SSH key, then password login off (runbook §2). The server IP is never written in the repo (only in the owner's own notes / `deploy/.env` if ever needed).
 - **Proxy:** host nginx already holds ports 80 and 443. RIGX adds one server block for `rigxhardware.com` that proxies to the RIGX compose services on loopback ports. No second reverse proxy, no Coolify. Before installing, the owner runs `sudo ss -tlnp` and `docker ps` (and the network list) and pastes the output, so nothing collides with the two live sites.
 - **DNS / TLS:** `rigxhardware.com` is on Cloudflare (other subdomains already exist there). Records `@` and `www` are proxied; SSL mode Full (strict) for these two hostnames only (a Configuration Rule when the zone mode is not already Full (strict), so the other subdomains are untouched); nginx serves a Cloudflare Origin certificate (`/etc/ssl/rigx/origin.pem` + `.key`); Always Use HTTPS on.
-- **Email:** Gmail SMTP (`smtp.gmail.com:587`, STARTTLS) from `rigxhardware@gmail.com` with an App Password (needs 2-step verification). The owner puts it in the server `deploy/.env` themselves; it is never pasted in chat or committed. Domain mail later.
+- **Email:** Brevo SMTP relay is in use since 24 Nov 2026 (`docs/checkpoints/4.11-phase-g-launch.md`). Gmail SMTP (`smtp.gmail.com:587`, STARTTLS) from `rigxhardware@gmail.com` with an App Password (needs 2-step verification) is only a fallback (`deploy/production.env.example`). The owner puts the secrets in the server `deploy/.env` themselves; they are never pasted in chat or committed. Domain mail later.
 - **Google sign-in:** a production OAuth client (Web application) in a Google Cloud project with no billing (the "Start free" trial is not needed for OAuth). Consent screen: name RIGX, support email, home page, privacy policy `/policies/privacy`, terms `/policies/terms`, authorized domain `rigxhardware.com`, published (basic scopes need no review). The button is Google Identity Services (popup + ID token checked by the API), so the client needs the JavaScript origin `https://rigxhardware.com` and **no redirect URI**; no client secret is stored anywhere.
 - **Sentry:** free Developer plan, projects `rigx-api` (ASP.NET Core) and `rigx-web` (Next.js), one uptime monitor on `https://rigxhardware.com/health`.
 - **DeepSeek:** the owner may let DeepSeek (OpenCode) draft deploy files; Opus reviews them. For 4.8 the files were written directly, so no brief was needed.

@@ -56,6 +56,114 @@ export function labelOf(names: Readonly<Record<string, string>>, value: string):
   return (Object.hasOwn(names, value) ? names[value] : undefined) ?? value;
 }
 
+const SECURITY_EVENT_GROUPS: Readonly<Record<string, Readonly<Record<string, { ar: string; en: string }>>>> = {
+  Identity: {
+    // Sign-in & Email delivery
+    "Login.Succeeded": { ar: "تسجيل دخول ناجح", en: "Successful sign-in" },
+    "Login.Failed": { ar: "محاولة دخول غير ناجحة أو مرفوضة", en: "Failed or rejected sign-in attempt" },
+    "EmailDelivery.Sent": { ar: "إرسال بريد كود التحقق", en: "Verification email sent" },
+    "EmailDelivery.Failed": { ar: "فشل إرسال بريد التحقق", en: "Verification email delivery failed" },
+    "EmailCode.Request.RateLimited": { ar: "تجاوز حد طلبات كود الدخول", en: "Sign-in code requests rate-limited" },
+    "EmailCode.Verify.RateLimited": { ar: "تجاوز حد محاولات إدخال الكود", en: "Code verification attempts rate-limited" },
+    RateLimited: { ar: "تجاوز الحد الأمني للطلبات", en: "Security rate limit exceeded" },
+    // Email changes & external logins
+    "EmailChange.Requested": { ar: "طلب تغيير البريد الإلكتروني", en: "Email change requested" },
+    "EmailChange.Completed": { ar: "تغيير البريد الإلكتروني بنجاح", en: "Email address changed" },
+    "EmailChange.RateLimited": { ar: "تجاوز حد طلبات تغيير البريد", en: "Email change requests rate-limited" },
+    "EmailChange.Confirm.RateLimited": { ar: "تجاوز حد تأكيد تغيير البريد", en: "Email change confirmations rate-limited" },
+    "Google.Linked": { ar: "ربط حساب Google", en: "Google account linked" },
+    "Google.Unlinked": { ar: "إلغاء ربط حساب Google", en: "Google account unlinked" },
+    // Sessions
+    "Session.LoggedOut": { ar: "تسجيل خروج من الجلسة الحالية", en: "Signed out of current session" },
+    "Session.LoggedOutAll": { ar: "تسجيل خروج من جميع الأجهزة", en: "Signed out of all devices" },
+    "Session.Revoked": { ar: "إنهاء جلسة جهاز", en: "Device session revoked" },
+    "Session.RevokedOthers": { ar: "إنهاء جميع الجلسات الأخرى", en: "Other device sessions revoked" },
+    // Account & addresses
+    ProfileUpdated: { ar: "تحديث بيانات الملف الشخصي", en: "Profile details updated" },
+    AddressCreated: { ar: "إضافة عنوان عميل", en: "Customer address added" },
+    AddressUpdated: { ar: "تعديل عنوان عميل", en: "Customer address updated" },
+    AddressDeleted: { ar: "حذف عنوان عميل", en: "Customer address deleted" },
+    // Staff, roles & governance
+    UserInvited: { ar: "دعوة أو إنشاء حساب موظف", en: "Staff account invited" },
+    UserUpdated: { ar: "تحديث بيانات حساب موظف", en: "Staff account updated" },
+    UserDeactivated: { ar: "تعطيل حساب موظف", en: "Staff account deactivated" },
+    UserRolesChanged: { ar: "تعديل أدوار وصلاحيات مستخدم", en: "User roles updated" },
+    UserNoteChanged: { ar: "تحديث ملاحظة إدارية على موظف", en: "Staff note updated" },
+    UserSignedOutAll: { ar: "إنهاء جميع جلسات موظف إداريًا", en: "Staff sessions force-revoked" },
+    RoleCreated: { ar: "إنشاء دور صلاحيات جديد", en: "Permission role created" },
+    RolePermissionsChanged: { ar: "تعديل صلاحيات دور وظيفي", en: "Role permissions updated" },
+    AccountSuspended: { ar: "إيقاف حساب مؤقتًا", en: "Account suspended" },
+    AccountBanned: { ar: "حظر حساب نهائيًا", en: "Account banned" },
+    AccountReinstated: { ar: "إلغاء تقييد وتفعيل الحساب", en: "Account reinstated" },
+    AdministrationRejected: { ar: "رفض إجراء إداري غير مصرح به", en: "Unauthorized admin action rejected" },
+    // Legacy Identity aliases
+    EmailCodeRequested: { ar: "طلب كود دخول عبر البريد الإلكتروني", en: "Email sign-in code requested" },
+    EmailCodeVerified: { ar: "تأكيد كود الدخول بنجاح", en: "Email sign-in code verified" },
+    EmailCodeFailed: { ar: "محاولة إدخال كود دخول غير صحيح", en: "Invalid sign-in code attempt" },
+    SessionCreated: { ar: "بدء جلسة دخول جديدة", en: "New session started" },
+    SessionRevoked: { ar: "إنهاء جلسة دخول", en: "Session revoked" },
+    SignedOut: { ar: "تسجيل خروج من الحساب", en: "Signed out" },
+    GoogleSignedIn: { ar: "تسجيل دخول بحساب Google", en: "Signed in with Google" },
+    GoogleLinked: { ar: "ربط حساب Google", en: "Google account linked" },
+    GoogleUnlinked: { ar: "إلغاء ربط حساب Google", en: "Google account unlinked" },
+    StepUpRequested: { ar: "طلب كود تأكيد أمني إضافي", en: "Step-up security code requested" },
+    StepUpVerified: { ar: "تأكيد الكود الأمني الإضافي", en: "Step-up security code verified" },
+    EmailChangeRequested: { ar: "طلب تغيير البريد الإلكتروني", en: "Email change requested" },
+    EmailChanged: { ar: "تغيير البريد الإلكتروني", en: "Email address changed" },
+    AccountRestricted: { ar: "تقييد صلاحية حساب", en: "Account restricted" },
+    RoleUpdated: { ar: "تحديث صلاحيات ودور مستخدم", en: "User role updated" }
+  },
+  Customer: {
+    ViewedAs: { ar: "معاينة حساب بصلاحية عميل", en: "Customer view opened" },
+    NoteChanged: { ar: "تعديل ملاحظة على ملف عميل", en: "Customer note updated" },
+    LoginCodeSent: { ar: "إرسال كود دخول لعميل من الإدارة", en: "Customer login code sent by admin" },
+    Merged: { ar: "دمج ملفي عميل في حساب واحد", en: "Customer profiles merged" }
+  },
+  Inventory: {
+    WarehouseCreated: { ar: "إنشاء مخزن جديد", en: "Warehouse created" },
+    WarehouseUpdated: { ar: "تعديل بيانات مخزن", en: "Warehouse updated" },
+    WarehouseDeactivated: { ar: "تعطيل مخزن", en: "Warehouse deactivated" }
+  },
+  Storefront: {
+    SettingsUpdated: { ar: "تحديث إعدادات المتجر", en: "Storefront settings updated" },
+    LogoUpdated: { ar: "تحديث شعار المتجر", en: "Store logo updated" },
+    LogoRemoved: { ar: "إزالة شعار المتجر", en: "Store logo removed" }
+  },
+  Trash: {
+    Deleted: { ar: "نقل سجل إلى سلة المهملات", en: "Record moved to trash" },
+    Restored: { ar: "استعادة سجل من سلة المهملات", en: "Record restored from trash" },
+    Purged: { ar: "حذف نهائي لسجل من السلة", en: "Record purged permanently" }
+  },
+  System: {
+    BackupCreated: { ar: "إنشاء نسخة احتياطية للنظام", en: "System backup created" },
+    BackupVerified: { ar: "التحقق من سلامة النسخة الاحتياطية", en: "System backup verified" },
+    BackupDownloaded: { ar: "تنزيل نسخة احتياطية للنظام", en: "System backup downloaded" },
+    Exported: { ar: "تصدير ملف بيانات من النظام", en: "System data export generated" },
+    DataReset: { ar: "تنفيذ إعادة تهيئة بيانات النظام", en: "System data reset executed" }
+  },
+  Owner: {
+    Bootstrapped: { ar: "تأسيس حساب المالك الأساسي", en: "Owner account bootstrapped" },
+    BootstrapFailed: { ar: "فشل تأسيس حساب المالك", en: "Owner bootstrap failed" }
+  }
+};
+
+/** Humanizes dotted/PascalCase security audit event codes into natural Arabic or English labels. */
+export function humanizeSecurityEvent(code: string, locale: string): string {
+  const dot = code.indexOf(".");
+  if (dot > 0) {
+    const area = code.slice(0, dot);
+    const name = code.slice(dot + 1);
+    const group = Object.hasOwn(SECURITY_EVENT_GROUPS, area) ? SECURITY_EVENT_GROUPS[area] : undefined;
+    if (group && Object.hasOwn(group, name)) {
+      const entry = group[name]!;
+      return locale === "en" ? entry.en : entry.ar;
+    }
+  }
+  return code
+    .replace(/\./g, " · ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2");
+}
+
 /** The kinds of work the list groups a day's entries by, in the order they show. */
 export const AUDIT_GROUPS = ["sales", "stock", "money", "partners", "catalog", "content", "customers", "accounts", "settings", "other"] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];

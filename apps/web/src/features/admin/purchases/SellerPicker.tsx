@@ -77,12 +77,15 @@ export function SellerPicker({ seller, readOnly, missing = false, governorates, 
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <SearchBox label={t("search")} value={query} onChange={setQuery} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SearchBox label={t("search")} value={query} onChange={setQuery} />
+            {canManage ? <Button icon={PlusIcon} onClick={() => setEditing({ seller: null, phone: looksLikePhone(query) ? query : "" })}>{t("new")}</Button> : null}
+          </div>
           {query.length >= MIN_QUERY && matches.state.status === "ready" ? (
             <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
               {matches.state.data.map((match) => (
                 <li key={match.id}>
-                  <button type="button" onClick={() => onPick(toSummary(match))} className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-control border border-line bg-paper px-3 py-2 text-start text-sm">
+                  <button type="button" onClick={() => onPick(toSummary(match))} className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-control border border-line bg-paper px-3 py-2 text-start text-sm hover:border-orange/50">
                     <span dir="auto" className="font-bold [unicode-bidi:isolate]">{match.name}</span>
                     <span dir="ltr" className="font-mono text-xs text-ink-muted">{match.phone}</span>
                   </button>
@@ -92,7 +95,6 @@ export function SellerPicker({ seller, readOnly, missing = false, governorates, 
             </ul>
           ) : null}
           {matches.state.status === "error" ? <p role="alert" className="m-0 text-sm font-bold text-error-text">{t("searchFailed")}</p> : null}
-          {canManage ? <Button icon={PlusIcon} className="self-start" onClick={() => setEditing({ seller: null, phone: looksLikePhone(query) ? query : "" })}>{t("new")}</Button> : null}
         </div>
       )}
     </section>

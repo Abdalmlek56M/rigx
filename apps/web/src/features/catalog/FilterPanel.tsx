@@ -6,15 +6,14 @@ import { localizedName } from "@/lib/localized-name";
 import type { Brand } from "@/lib/storefront";
 import { catalogHref, toSearchParams, type CatalogState } from "./catalog-query";
 import { CategoryIcon } from "@/components/ui/category-icon";
-import { BoxIcon, CheckIcon, CloseIcon, FilterIcon, GridIcon, TagIcon, WalletIcon } from "@/components/ui/icons";
+import { BoxIcon, CloseIcon, FilterIcon, GridIcon, TagIcon, WalletIcon } from "@/components/ui/icons";
 import { SpecIcon } from "@/components/ui/SpecIcon";
 import { Button } from "@/components/ui/Button";
 import { FIELD_BASE } from "@/components/ui/field-class";
+import { BrandFilterList } from "./BrandFilterList";
 import { BrandMark } from "./BrandMark";
 import { FilterGroup } from "./FilterGroup";
 
-// Rows keep a 40 px touch height in the phone drawer and tighten to 32 px in the desktop sidebar.
-const linkRow = "flex min-h-10 items-center rounded-control px-3 text-[13px] transition-colors duration-150 hover:bg-paper motion-reduce:transition-none lg:min-h-8";
 const fieldset = "m-0 flex flex-col gap-0.5 border-0 p-0";
 const numberInput = `${FIELD_BASE} h-11 px-2.5`;
 
@@ -27,6 +26,8 @@ interface FilterPanelProps {
   showSoldOut: boolean;
   /** Keeps the two copies (sidebar and mobile sheet) from sharing input ids. */
   idPrefix: string;
+  /** The panel's own title row; off inside the mobile sheet, which has its own title. */
+  titled?: boolean;
 }
 
 function CategoryList({ nodes, state, openIds, locale }: { nodes: CategoryNode[]; state: CatalogState; openIds: ReadonlySet<string>; locale: string }) {
@@ -39,9 +40,9 @@ function CategoryList({ nodes, state, openIds, locale }: { nodes: CategoryNode[]
             <Link
               href={catalogHref(state, { category: selected ? null : node.slug })}
               aria-current={selected ? "true" : undefined}
-              className={`flex min-h-10 items-center gap-2.5 rounded-control px-2 hover:bg-paper lg:min-h-9 ${openIds.has(node.id) ? "font-bold" : ""} ${selected ? "bg-paper" : ""}`}
+              className={`group flex min-h-10 items-center gap-2.5 rounded-[12px] px-2 transition-colors hover:bg-sunken lg:min-h-9 ${openIds.has(node.id) ? "font-semibold" : ""} ${selected ? "bg-orange-soft text-orange-text" : ""}`}
             >
-              <span aria-hidden="true" className={`flex size-7 shrink-0 items-center justify-center rounded-full ${selected ? "accent-strong" : "bg-orange-soft text-orange-text"}`}>
+              <span aria-hidden="true" className={`flex size-7 shrink-0 items-center justify-center rounded-[9px] transition-colors ${selected ? "bg-flame text-white" : "bg-sunken text-ink-muted group-hover:text-orange-text"}`}>
                 <CategoryIcon slug={node.slug} icon={node.icon} size={15} />
               </span>
               <span className="min-w-0 flex-1 truncate">{localizedName(node, locale)}</span>
@@ -58,25 +59,14 @@ function CategoryList({ nodes, state, openIds, locale }: { nodes: CategoryNode[]
   );
 }
 
-function CheckBox({ checked }: { checked: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border text-xs transition-colors duration-150 ${checked ? "border-transparent surface-strong" : "border-input-line"} motion-reduce:transition-none`}
-    >
-      {checked ? <CheckIcon size={13} /> : null}
-    </span>
-  );
-}
-
 /** The filter sidebar (the condition is the segmented control above the grid): category tree, brands, spec chips of the chosen category, price range and availability. Plain links and a GET form, so it works without scripts. */
-export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut, idPrefix }: FilterPanelProps) {
+export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut, idPrefix, titled = true }: FilterPanelProps) {
   const t = await getTranslations("catalog.filters");
   const locale = (await getLocale()) as Locale;
   const openIds = new Set(categoryId ? categoryPath(tree, categoryId).map((node) => node.id) : []);
   const specs = categoryId ? effectiveSpecs(tree, categoryId).filter((spec) => spec.isFilter && spec.options.length > 0) : [];
   const hidden = [...toSearchParams(state).entries()].filter(([name]) => name !== "min" && name !== "max" && name !== "page");
-  const active = [...toSearchParams(state).keys()].some((name) => name !== "sort" && name !== "page");
+  const active = [...toSearchParams(state).keys()].some((name) => name !== "sort" && name !== "page" && name !== "view");
   const stocks = [
     { value: "all", label: t("allStock") },
     { value: "in", label: t("inStock") }
@@ -84,21 +74,25 @@ export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="flex items-center gap-2 text-[17px] font-bold">
-          <span aria-hidden="true" className="text-orange-text"><FilterIcon size={18} /></span>
-          {t("title")}
-        </span>
-        {active ? (
-          <Link
-            href="/products"
-            className="press inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-medium transition-colors hover:border-orange/50 hover:text-orange-text"
-          >
-            <CloseIcon size={14} />
-            {t("clearAll")}
-          </Link>
-        ) : null}
-      </div>
+      {titled || active ? (
+        <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
+          {titled ? (
+            <span className="flex items-center gap-2.5 text-[17px] font-bold">
+              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-[11px] bg-flame text-white shadow-[0_8px_18px_-10px_var(--orange-glow)]"><FilterIcon size={17} /></span>
+              {t("title")}
+            </span>
+          ) : null}
+          {active ? (
+            <Link
+              href="/products"
+              className="press ms-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-sunken px-3 text-xs font-semibold ring-1 ring-line transition-colors hover:text-error-text hover:ring-error/40"
+            >
+              <CloseIcon size={14} />
+              {t("clearAll")}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       {tree.length > 0 ? (
         <FilterGroup icon={<GridIcon size={16} />} title={t("category")}>
@@ -108,24 +102,19 @@ export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut
 
       {brands.length > 0 ? (
         <FilterGroup icon={<TagIcon size={16} />} title={t("brand")}>
-          <ul className="m-0 flex max-h-60 list-none flex-col overflow-y-auto overscroll-contain p-0">
-            {brands.map((brand) => {
+          <BrandFilterList
+            idPrefix={idPrefix}
+            items={brands.map((brand) => {
               const selected = state.brand === brand.slug;
-              return (
-                <li key={brand.id}>
-                  <Link
-                    href={catalogHref(state, { brand: selected ? null : brand.slug })}
-                    aria-current={selected ? "true" : undefined}
-                    className={`${linkRow} gap-2.5 ${selected ? "bg-paper font-bold" : ""}`}
-                  >
-                    <CheckBox checked={selected} />
-                    <span dir="ltr" className="min-w-0 truncate">{brand.name}</span>
-                    <BrandMark logoStorageKey={brand.logoStorageKey} size="sm" className="ms-auto" />
-                  </Link>
-                </li>
-              );
+              return {
+                id: brand.id,
+                name: brand.name,
+                selected,
+                href: catalogHref(state, { brand: selected ? null : brand.slug }),
+                logo: <BrandMark logoStorageKey={brand.logoStorageKey} size="sm" className="ms-auto" />
+              };
             })}
-          </ul>
+          />
         </FilterGroup>
       ) : null}
 
@@ -142,7 +131,7 @@ export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut
                     href={catalogHref(state, { specs: selected ? rest : { ...rest, [spec.key]: option } })}
                     aria-current={selected ? "true" : undefined}
                     dir="ltr"
-                    className={`flex h-10 items-center rounded-control px-3 font-mono lg:h-8 text-[13px] transition-colors duration-150 motion-reduce:transition-none ${selected ? "surface-strong" : "border border-input-line bg-surface hover:bg-paper"}`}
+                    className={`flex h-10 items-center rounded-[10px] px-3 font-mono text-[13px] font-semibold transition-colors duration-150 lg:h-8 motion-reduce:transition-none ${selected ? "bg-flame text-white" : "bg-sunken ring-1 ring-line hover:ring-orange/50"}`}
                   >
                     {option}
                   </Link>
@@ -174,7 +163,7 @@ export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut
 
       {showSoldOut ? (
         <FilterGroup icon={<BoxIcon size={16} />} title={t("availability")}>
-          <div className="flex gap-1 rounded-card bg-paper p-1">
+          <div className="flex gap-1 rounded-full bg-sunken p-1 ring-1 ring-line">
             {stocks.map((stock) => {
               const selected = state.stock === stock.value;
               return (
@@ -182,7 +171,7 @@ export async function FilterPanel({ state, tree, brands, categoryId, showSoldOut
                   key={stock.value}
                   href={catalogHref(state, { stock: stock.value })}
                   aria-current={selected ? "true" : undefined}
-                  className={`flex h-10 flex-1 items-center justify-center rounded-control text-[13px] lg:h-8 transition-colors duration-150 motion-reduce:transition-none ${selected ? "surface-strong font-bold" : "hover:bg-surface"}`}
+                  className={`flex h-10 flex-1 items-center justify-center rounded-full text-[13px] font-semibold transition-colors duration-150 lg:h-8 motion-reduce:transition-none ${selected ? "bg-surface text-orange-text shadow-soft" : "text-ink-muted hover:text-ink"}`}
                 >
                   {stock.label}
                 </Link>

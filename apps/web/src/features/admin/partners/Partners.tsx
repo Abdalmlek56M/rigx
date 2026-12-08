@@ -7,6 +7,7 @@ import { useLoad } from "@/lib/hooks/use-load";
 import { cairoToday } from "../dashboard/dashboard-rules";
 import { fetchPartners, type Partner } from "../expenses/expenses-api";
 import { actionsColumn, DataTable, type Column } from "../kit/DataTable";
+import { GuideBanner } from "../kit/GuideBanner";
 import { RowAction } from "../kit/RowAction";
 import { PageHeader } from "../kit/PageHeader";
 import { useReveal } from "../kit/use-reveal";
@@ -16,7 +17,7 @@ import { MonthClosePanel } from "./MonthClosePanel";
 import { NewPartnerDialog } from "./NewPartnerDialog";
 import { PartnerDetail } from "./PartnerDetail";
 import { basisKey, partnerTotals } from "./partner-rules";
-import { PlusIcon } from "@/components/ui/icons";
+import { BoxIcon, CashIcon, PlusIcon, UndoIcon, WalletIcon } from "@/components/ui/icons";
 import { Button } from "../kit/Button";
 
 const FILTERS = { partner: "" };
@@ -62,10 +63,10 @@ export function Partners() {
 
   const kpis = totals
     ? [
-        { key: "capital", label: t("kpi.capital"), value: money(totals.capital) },
-        { key: "due", label: t("kpi.due"), value: money(totals.due) },
-        { key: "recoverable", label: t("kpi.recoverable"), value: money(totals.recoverable) },
-        { key: "units", label: t("kpi.units"), value: totals.unsoldUnits }
+        { key: "capital", label: t("kpi.capital"), value: money(totals.capital), icon: CashIcon, accent: "bg-orange/14 text-orange-text" },
+        { key: "due", label: t("kpi.due"), value: money(totals.due), icon: WalletIcon, accent: "bg-success/14 text-success" },
+        { key: "recoverable", label: t("kpi.recoverable"), value: money(totals.recoverable), icon: UndoIcon, accent: "bg-warning/15 text-warning" },
+        { key: "units", label: t("kpi.units"), value: totals.unsoldUnits, icon: BoxIcon, accent: "bg-carbon/10 text-ink" }
       ]
     : [];
 
@@ -75,14 +76,23 @@ export function Partners() {
         title={t("title")}
         actions={canManage ? <Button variant="primary" icon={PlusIcon} onClick={() => setCreating(true)}>{t("new")}</Button> : null}
       />
+      <GuideBanner title={t("guideTitle")} body={t("guideBody")} />
       {kpis.length > 0 ? (
         <dl className="m-0 grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {kpis.map((kpi) => (
-            <div key={kpi.key} className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4">
-              <dt className="text-[13px] text-ink-muted">{kpi.label}</dt>
-              <dd className="m-0 text-[19px] font-bold">{kpi.value}</dd>
-            </div>
-          ))}
+          {kpis.map((kpi) => {
+            const KpiIcon = kpi.icon;
+            return (
+              <div key={kpi.key} className="lift flex flex-col justify-between gap-2 rounded-card border border-line bg-surface p-4 shadow-soft">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[13px] font-medium text-ink-muted">{kpi.label}</dt>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${kpi.accent}`}>
+                    <KpiIcon size={18} />
+                  </span>
+                </div>
+                <dd className="m-0 text-[21px] font-bold tabular-nums">{kpi.value}</dd>
+              </div>
+            );
+          })}
         </dl>
       ) : null}
       <DataTable label={t("title")} columns={columns} state={state} onRetry={reload} rowKey={(partner) => partner.id} empty={t("empty")} />

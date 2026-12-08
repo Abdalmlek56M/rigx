@@ -17,16 +17,23 @@ export function CartShippingRow({ label, note, minimum, total }: { label: string
   );
 }
 
-/** "Add X for free shipping", shown only when the order is close to the minimum. `remaining` is the server's when it has one. */
+/** "Add X for free shipping" with a visual progress bar toward the free-shipping threshold. */
 export function FreeShippingHint({ minimum, total, remaining }: { minimum: number | null; total: number; remaining?: number | null }) {
   const t = useTranslations("freeShipping");
   const locale = useLocale();
   const amount = freeShippingHint(minimum, remaining === undefined ? freeShippingRemaining(minimum, total) : remaining);
-  if (amount === null) return null;
+  if (amount === null || minimum === null || minimum <= 0) return null;
+  const pct = Math.min(100, Math.max(8, Math.round(((minimum - amount) / minimum) * 100)));
+
   return (
-    <p className="m-0 flex items-start gap-2 rounded-control bg-paper px-3 py-2 text-[13px] leading-6 text-ink-muted">
-      <span aria-hidden="true" className="mt-1 shrink-0 text-orange-text"><TruckIcon size={16} /></span>
-      <span>{t("hint", { amount: formatEgp(amount, locale) })}</span>
-    </p>
+    <div className="flex flex-col gap-2 rounded-control border border-orange/25 bg-orange-soft/60 px-3 py-2.5 text-[13px] leading-5">
+      <div className="flex items-center gap-2 text-ink">
+        <span aria-hidden="true" className="shrink-0 text-orange-text"><TruckIcon size={16} /></span>
+        <span className="font-medium">{t("hint", { amount: formatEgp(amount, locale) })}</span>
+      </div>
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface">
+        <div className="h-full rounded-full bg-orange transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }

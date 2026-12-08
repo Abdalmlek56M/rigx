@@ -15,9 +15,9 @@ interface EmptyStateProps {
 /** The empty state of any list: an icon, a title, one line and one action, centred in a card. */
 export function EmptyState({ icon: Icon, title, help, action, className }: EmptyStateProps) {
   return (
-    <Card className={`items-center gap-3 text-center ${className ?? ""}`} padding="lg">
-      <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-paper text-ink-muted">
-        <Icon size={26} />
+    <Card className={`bg-wash items-center gap-4 text-center ${className ?? ""}`} padding="lg">
+      <span aria-hidden="true" className="relative flex size-16 items-center justify-center rounded-[20px] bg-flame text-white shadow-[0_14px_30px_-12px_var(--orange-glow)]">
+        <Icon size={28} />
       </span>
       <div className="flex flex-col gap-1">
         <h2 className="m-0 type-section-title">{title}</h2>

@@ -12,7 +12,7 @@ export function FilterGroup({ icon, title, children }: { icon: ReactNode; title:
   const bodyId = useId();
 
   return (
-    <section className="flex flex-col border-b border-line pb-3 last:border-b-0 last:pb-0">
+    <section className="flex flex-col border-t border-line pt-3">
       <h3 className="m-0">
         <button
           type="button"
@@ -21,7 +21,7 @@ export function FilterGroup({ icon, title, children }: { icon: ReactNode; title:
           onClick={() => setOpen((value) => !value)}
           className="flex min-h-10 w-full items-center gap-2 rounded-control text-start text-sm font-bold transition-colors hover:text-orange-text lg:min-h-9"
         >
-          <span aria-hidden="true" className="flex text-orange-text">{icon}</span>
+          <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-[9px] bg-orange-soft text-orange-text">{icon}</span>
           <span className="min-w-0 flex-1">{title}</span>
           <span aria-hidden="true" className={`flex text-ink-muted transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>
             <ChevronDownIcon size={16} />

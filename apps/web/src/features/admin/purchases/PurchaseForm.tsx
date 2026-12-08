@@ -9,7 +9,7 @@ import { FormMessage } from "../kit/PageHeader";
 import { useSubmit } from "../kit/use-submit";
 import { clearDraft, draftIsFresh, draftKeyFor, readDraft, useFormDraft, type FormDraft } from "../kit/use-form-draft";
 import { CloseIcon, UndoIcon } from "@/components/ui/icons";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatEgp } from "@/lib/format";
 import { useSession } from "@/features/auth/use-session";
 import { PurchaseIntakeType } from "./PurchaseIntakeType";
 import { PurchaseActions } from "./PurchaseActions";
@@ -21,7 +21,7 @@ import { SellerPaymentCard } from "./SellerPaymentCard";
 import { SellerPicker } from "./SellerPicker";
 import type { Governorate } from "./SellerFormCard";
 import type { Purchase, PurchaseReceived, SellerSummary } from "./purchases-api";
-import { emptyPurchase, isDraft, lineDisplayName, lineFromItem, missingFields, purchaseFromView, type PurchaseForm as Form } from "./purchase-rules";
+import { emptyPurchase, isDraft, lineDisplayName, lineFromItem, missingFields, purchaseFromView, purchaseTotal, remainingAmount, type PurchaseForm as Form } from "./purchase-rules";
 
 export interface PurchaseLookups {
   tree: readonly Category[];
@@ -55,6 +55,7 @@ export function PurchaseForm({ purchase, today, lookups, onUpdated, onReceived, 
 }) {
   const t = useTranslations("admin.purchases.form");
   const tLines = useTranslations("admin.purchases.lines");
+  const tLive = useTranslations("admin.purchases.liveBar");
   const tDraft = useTranslations("admin.kit.draft");
   const locale = useLocale();
   const session = useSession();
@@ -159,8 +160,41 @@ export function PurchaseForm({ purchase, today, lookups, onUpdated, onReceived, 
   const firstFour = missingLabels.slice(0, 4);
   const items = firstFour.join(t("missing.separator")) + (missingLabels.length > 4 ? ` ${t("missing.more", { count: missingLabels.length - 4 })}` : "");
 
+  const totalCost = purchaseTotal(form.lines);
+  const expectedSale = form.lines.reduce((sum, line) => {
+    const qty = line.condition === "Used" ? 1 : Math.max(0, Math.trunc(Number(line.quantity)) || 0);
+    const unitSale = (Number(line.price) || 0) + (Number(line.aloneExtra) || 0);
+    return sum + unitSale * qty;
+  }, 0);
+  const expectedMargin = expectedSale - totalCost;
+  const remainingDue = remainingAmount(totalCost, Number(form.paidAmount) || 0, Number(form.tradeInValue) || 0);
+
   return (
     <>
+      <dl className="m-0 grid grid-cols-2 gap-2.5 rounded-card border border-line bg-surface p-3.5 shadow-soft sm:grid-cols-3 lg:grid-cols-5">
+        <div className="flex flex-col gap-0.5 rounded-control bg-paper px-3 py-2">
+          <dt className="text-xs text-ink-muted">{tLive("parts")}</dt>
+          <dd className="m-0 text-base font-bold tabular-nums">{form.lines.length}</dd>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-control bg-paper px-3 py-2">
+          <dt className="text-xs text-ink-muted">{tLive("totalCost")}</dt>
+          <dd className="m-0 text-base font-bold tabular-nums">{formatEgp(totalCost, locale)}</dd>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-control bg-paper px-3 py-2">
+          <dt className="text-xs text-ink-muted">{tLive("expectedSale")}</dt>
+          <dd className="m-0 text-base font-bold tabular-nums">{formatEgp(expectedSale, locale)}</dd>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-control bg-paper px-3 py-2">
+          <dt className="text-xs text-ink-muted">{tLive("expectedMargin")}</dt>
+          <dd className={`m-0 text-base font-bold tabular-nums ${expectedMargin < 0 ? "text-error-text" : "text-success"}`}>
+            {expectedMargin >= 0 ? "+" : ""}{formatEgp(expectedMargin, locale)}
+          </dd>
+        </div>
+        <div className="col-span-2 flex flex-col gap-0.5 rounded-control bg-orange-soft/70 px-3 py-2 sm:col-span-1">
+          <dt className="text-xs text-orange-text">{tLive("remaining")}</dt>
+          <dd className="m-0 text-base font-bold tabular-nums text-orange-text">{formatEgp(remainingDue, locale)}</dd>
+        </div>
+      </dl>
       {draftOffer ? (
         <section role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-orange bg-surface p-4">
           <p className="m-0 text-sm font-bold">{tDraft("found", { time: formatDateTime(draftOffer.savedAt, locale) })}</p>

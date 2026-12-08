@@ -6,6 +6,7 @@ import { CheckoutForm } from "@/features/checkout/CheckoutForm";
 import { CheckoutSteps } from "@/features/checkout/CheckoutSteps";
 import { loadShippingRates } from "@/features/checkout/load-shipping-rates";
 import { ErrorBlock } from "@/components/ui/ErrorBlock";
+import { LockIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { routing } from "@/i18n/routing";
 import { loadStorefront } from "@/lib/storefront";
@@ -30,14 +31,14 @@ export default async function CheckoutPage({ params }: Props) {
 
   return (
     <div className="pb-16">
-      <PageHeader title={t("title")} below={<CheckoutSteps current={2} />} />
+      <PageHeader title={t("title")} icon={LockIcon} tone="forge" atmosphere below={<CheckoutSteps current={2} />} />
       <section className="shell">
         {rates ? (
           <CheckoutForm
             settings={storefront.checkout}
             payment={storefront.payment}
             pickupEnabled={rates.pickupEnabled}
-            pickupAddress={rates.pickupAddress}
+
             governorates={rates.governorates}
           />
         ) : (

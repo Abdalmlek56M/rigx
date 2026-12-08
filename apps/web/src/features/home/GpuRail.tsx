@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { categoryHref } from "@/components/layout/nav-links";
-import { ChevronStartIcon } from "@/components/ui/icons";
+import { ChevronStartIcon, GpuIcon } from "@/components/ui/icons";
 import { ItemCard } from "@/features/catalog/ItemCard";
 import { ITEM_RAIL_ITEM_CLASS } from "@/features/catalog/item-layout";
 import { Link } from "@/i18n/navigation";
 import { categoryBySlug, type CategoryNode } from "@/lib/categories";
 import { newestItems } from "./newest-items";
+import { SECTION_MORE_LINK } from "@/components/ui/SectionHead";
 import { Rail } from "./Rail";
 
 /** The base graphics-cards category (`BaseCatalog` in the Catalog module). */
@@ -23,8 +24,9 @@ export async function GpuRail({ tree }: { tree: CategoryNode[] }) {
   return (
     <Rail
       title={t("title")}
+      icon={<GpuIcon size={22} />}
       action={
-        <Link href={categoryHref(GPU_SLUG)} className="press inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-sm font-bold text-orange-text hover:text-orange-text-hover">
+        <Link href={categoryHref(GPU_SLUG)} className={SECTION_MORE_LINK}>
           {t("seeAll")}
           <span aria-hidden="true" className="flex ltr:-scale-x-100"><ChevronStartIcon size={16} /></span>
         </Link>

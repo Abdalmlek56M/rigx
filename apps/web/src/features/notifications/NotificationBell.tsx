@@ -85,11 +85,13 @@ function Bell() {
         ) : null}
       </button>
       {open ? (
-        <div className={`absolute end-0 top-full z-50 mt-2 flex w-[360px] flex-col max-sm:fixed max-sm:inset-x-3 max-sm:top-auto max-sm:w-auto ${cardClass({ padding: "none" })} text-ink shadow-soft`}>
-          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <h2 className="m-0 flex items-center gap-2 type-section-title"><BellIcon size={18} />{t("title")}</h2>
+        <div className={`mega-in absolute end-0 top-full z-50 mt-2 flex w-[380px] flex-col overflow-hidden max-sm:fixed max-sm:inset-x-3 max-sm:top-auto max-sm:w-auto ${cardClass({ padding: "none" })} rounded-panel text-ink shadow-lift`}>
+          <div className="flex items-center gap-3 border-b border-line bg-sunken/60 px-4 py-3">
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-flame text-white shadow-[0_8px_18px_-10px_var(--orange-glow)]"><BellIcon size={18} /></span>
+            <h2 className="m-0 type-section-title">{t("title")}</h2>
+            {badge ? <span className="rounded-full bg-orange-soft px-2 py-0.5 text-xs font-bold tabular-nums text-orange-text">{badge}</span> : null}
             {unread > 0 ? (
-              <IconButton icon={CheckIcon} label={t("markAll")} variant="ghost" size="sm" onClick={() => void markAllRead()} />
+              <IconButton icon={CheckIcon} label={t("markAll")} variant="ghost" size="sm" className="ms-auto" onClick={() => void markAllRead()} />
             ) : null}
           </div>
           <Entries feed={feed} failed={failed} onOpen={opened} onRetry={() => void refresh()} />
@@ -105,24 +107,38 @@ function Entries({ feed, failed, onOpen, onRetry }: { feed: Feed | null; failed:
 
   if (failed && !feed) {
     return (
-      <p role="alert" className="m-0 flex flex-wrap items-center gap-2 px-4 py-5 text-sm text-ink-muted">
+      <p role="alert" className="m-3 flex flex-wrap items-center gap-2 rounded-[14px] bg-error/8 px-3.5 py-3 text-sm font-medium text-ink ring-1 ring-error/25">
         {t("failed")}
         <Button variant="ghost" size="sm" icon={RefreshIcon} onClick={onRetry}>{t("retry")}</Button>
       </p>
     );
   }
-  if (!feed) return <p className="m-0 px-4 py-5 text-sm text-ink-muted">{t("loading")}</p>;
-  if (feed.items.length === 0) return <p className="m-0 px-4 py-5 text-sm text-ink-muted">{t("empty")}</p>;
+  if (!feed) {
+    return (
+      <div aria-busy="true" className="flex flex-col gap-2 p-3">
+        <span className="sr-only">{t("loading")}</span>
+        {[0, 1].map((index) => <span key={index} aria-hidden="true" className="h-16 animate-pulse rounded-[14px] bg-sunken" />)}
+      </div>
+    );
+  }
+  if (feed.items.length === 0) {
+    return (
+      <div className="m-3 flex flex-col items-center gap-2.5 rounded-[18px] bg-sunken/70 px-4 py-6 text-center ring-1 ring-line">
+        <span aria-hidden="true" className="icon-tile size-12 rounded-full"><BellIcon size={22} /></span>
+        <p className="m-0 text-sm font-semibold text-ink">{t("empty")}</p>
+      </div>
+    );
+  }
 
   return (
-    <ul className="m-0 max-h-[min(420px,70vh)] list-none overflow-y-auto p-1.5">
+    <ul className="m-0 flex max-h-[min(440px,70vh)] list-none flex-col gap-1.5 overflow-y-auto p-2.5">
       {feed.items.map((entry) => {
         const text = notificationText(entry);
         const href = notificationHref(entry);
         const EntryIcon = ENTRY_ICONS[notificationIconKey(entry)];
         const body = (
           <>
-            <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-full ${entry.read ? "bg-paper text-ink-muted" : "bg-orange text-on-orange"}`}>
+            <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-[11px] ${entry.read ? "bg-surface text-ink-muted ring-1 ring-line" : "bg-flame text-white"}`}>
               <EntryIcon size={17} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -135,11 +151,11 @@ function Entries({ feed, failed, onOpen, onRetry }: { feed: Feed | null; failed:
             {entry.read ? null : <span aria-hidden="true" className="mt-3 size-2 shrink-0 rounded-full bg-orange" />}
           </>
         );
-        const row = "flex w-full items-start gap-3 rounded-control px-2.5 py-2.5 text-start";
+        const row = `flex w-full items-start gap-3 rounded-[14px] px-3 py-2.5 text-start ring-1 transition-colors ${entry.read ? "bg-sunken/50 ring-line" : "bg-orange-soft/60 ring-orange/30"}`;
         return (
           <li key={entry.id}>
             {href ? (
-              <Link href={href} onClick={() => onOpen(entry)} className={`${row} hover:bg-paper`}>{body}</Link>
+              <Link href={href} onClick={() => onOpen(entry)} className={`${row} hover:ring-orange/60`}>{body}</Link>
             ) : (
               <div className={row}>{body}</div>
             )}

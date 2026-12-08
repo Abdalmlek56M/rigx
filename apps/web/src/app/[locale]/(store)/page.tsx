@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -9,6 +10,7 @@ import { FaqSection } from "@/features/home/FaqSection";
 import { GpuRail } from "@/features/home/GpuRail";
 import { Hero } from "@/features/home/Hero";
 import { LatestItems } from "@/features/home/LatestItems";
+import { PromoBanners } from "@/features/home/PromoBanners";
 import { RecommendWidget } from "@/features/home/RecommendWidget";
 import { ServiceCards } from "@/features/home/ServiceCards";
 import { routing } from "@/i18n/routing";
@@ -21,6 +23,7 @@ import { absoluteUrl, localizedPath } from "@/lib/seo/urls";
 import { loadStorefront, type StorefrontData } from "@/lib/storefront";
 
 const FAQ_LIMIT = 5;
+const DEFAULT_ORDER = ["hero", "categories", "offers", "latest", "discovery", "guide", "closing"] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -28,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageSeo(locale, "/");
 }
 
-/** The store as an online business serving all governorates (no street address: service area only). */
+/** The store as an online business serving all governorates (service area + office pickup). */
 function organization(storefront: StorefrontData, locale: string, description: string) {
   const phone = findLink(storefront.contactLinks, Platform.Phone) ?? findLink(storefront.contactLinks, Platform.WhatsApp);
   const social: readonly string[] = SOCIAL_PLATFORMS.filter((platform) => platform !== Platform.WhatsApp);
@@ -54,19 +57,34 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const general = storefront.whatsAppTemplates.general;
   const t = await getTranslations("meta");
 
-  return (
-    <>
-      <JsonLd data={[organization(storefront, locale, t("description")), websiteJsonLd({ name: BRAND_NAME, alternateName: BRAND_NAME_AR, url: absoluteUrl(localizedPath(locale, "/")) })]} />
-      <Hero />
-      <CategoryGrid categories={storefront.categories} />
-      <LatestItems />
-      <GpuRail tree={storefront.categoryTree} />
-      <section className="flex shell flex-wrap items-stretch gap-[18px] pb-4 pt-12 md:pt-16">
+  const blocks: Record<string, ReactNode> = {
+    hero: <Hero key="hero" shortcuts={storefront.heroShortcuts} />,
+    categories: <CategoryGrid key="categories" categories={storefront.categories} />,
+    offers: <PromoBanners key="offers" banners={storefront.homeBanners} />,
+    latest: <LatestItems key="latest" />,
+    discovery: <GpuRail key="discovery" tree={storefront.categoryTree} />,
+    guide: (
+      <section key="guide" className="flex shell flex-wrap items-stretch gap-4 pt-5 md:gap-5 md:pt-7">
         {number ? <RecommendWidget whatsApp={{ number, template: general }} /> : null}
         <BuilderPromo />
       </section>
-      <ServiceCards />
-      <FaqSection entries={faqs} whatsAppHref={number ? whatsAppUrl(number, fillTemplate(general, {})) : null} />
+    ),
+    closing: (
+      <div key="closing">
+        <ServiceCards />
+        <FaqSection entries={faqs} whatsAppHref={number ? whatsAppUrl(number, fillTemplate(general, {})) : null} />
+      </div>
+    )
+  };
+
+  const orderedKeys = storefront.homepageSections.length > 0
+    ? storefront.homepageSections.filter((s) => s.visible && s.key in blocks).map((s) => s.key)
+    : [...DEFAULT_ORDER];
+
+  return (
+    <>
+      <JsonLd data={[organization(storefront, locale, t("description")), websiteJsonLd({ name: BRAND_NAME, alternateName: BRAND_NAME_AR, url: absoluteUrl(localizedPath(locale, "/")) })]} />
+      {orderedKeys.map((key) => blocks[key])}
     </>
   );
 }

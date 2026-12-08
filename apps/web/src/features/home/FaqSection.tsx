@@ -1,30 +1,40 @@
 import { getTranslations } from "next-intl/server";
+import { ButtonLink } from "@/components/ui/Button";
 import { FaqList, type FaqEntry } from "@/components/ui/FaqList";
-import { NEW_TAB } from "@/lib/contact";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { HelpIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { SectionHead } from "@/components/ui/SectionHead";
 
-/** "قبل ما تشتري، اسأل براحتك": the general FAQs; the WhatsApp link only when the store has a number. */
+/** "الأسئلة الشائعة": a sticky wash panel (title, lead and the "still asking?" box with WhatsApp and all-FAQ links) beside the questions, first one open. */
 export async function FaqSection({ entries, whatsAppHref }: { entries: FaqEntry[]; whatsAppHref: string | null }) {
   const t = await getTranslations("home.faq");
   if (entries.length === 0) return null;
 
   return (
-    <section className="flex shell flex-wrap gap-10 pb-16">
-      <div className="flex flex-1 basis-[320px] flex-col gap-3.5">
-        <h2 className="m-0 type-display-title title-hook">{t("title")}</h2>
-        <p className="m-0 leading-[1.75] text-ink-muted">
-          {whatsAppHref
-            ? t.rich("body", {
-                link: (chunks) => (
-                  <a {...NEW_TAB} href={whatsAppHref} className="text-orange-text underline hover:text-orange-text-hover">
-                    {chunks}
-                  </a>
-                )
-              })
-            : t("bodyNoLink")}
-        </p>
+    <section className="shell grid grid-cols-1 items-start gap-4 pb-8 pt-5 md:gap-5 md:pt-7 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="flex flex-col gap-4 rounded-panel border border-line bg-wash p-5 shadow-soft md:p-6 lg:sticky lg:top-24">
+        <SectionHead icon={<HelpIcon size={22} />} title={t("title")} hint={t("eyebrow")} />
+        <p className="m-0 text-sm leading-7 text-ink-muted">{t("lead")}</p>
+
+        <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
+          <div className="flex items-start gap-3">
+            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-whatsapp text-white"><WhatsAppIcon size={20} /></span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <b className="text-[15px] text-ink">{t("askTitle")}</b>
+              <p className="m-0 text-[13px] leading-6 text-ink-muted">{t("askBody")}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {whatsAppHref ? (
+              <WhatsAppButton href={whatsAppHref}>{t("askWhatsApp")}</WhatsAppButton>
+            ) : null}
+            <ButtonLink href="/faq" variant="secondary" size="sm">{t("viewAll")}</ButtonLink>
+          </div>
+        </div>
       </div>
-      <div className="flex-[2_1_560px]">
-        <FaqList entries={entries} />
+
+      <div className="min-w-0">
+        <FaqList entries={entries} defaultOpenFirst />
       </div>
     </section>
   );

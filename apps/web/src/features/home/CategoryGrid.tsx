@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { categoryHref } from "@/components/layout/nav-links";
 import { cardClass } from "@/components/ui/Card";
 import { CategoryIcon } from "@/components/ui/category-icon";
-import { ChevronStartIcon } from "@/components/ui/icons";
+import { ChevronStartIcon, GridIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { localizedName } from "@/lib/localized-name";
 import { mediaUrl } from "@/lib/media";
@@ -20,7 +20,7 @@ export function CategoryGrid({ categories }: { categories: MenuCategory[] }) {
   if (categories.length === 0) return null;
 
   return (
-    <Rail title={t("title")} autoAdvance>
+    <Rail title={t("title")} icon={<GridIcon size={22} />} autoAdvance>
       {categories.map((category) => (
         <li key={category.slug} className="flex w-[158px] shrink-0 md:w-[204px]">
           <Link
@@ -28,7 +28,7 @@ export function CategoryGrid({ categories }: { categories: MenuCategory[] }) {
             draggable={false}
             className={`${cardClass({ padding: "none", interactive: true })} path-tile group w-full overflow-hidden hover:border-orange/50`}
           >
-            <span className="category-stage flex h-32 w-full items-center justify-center p-4 md:h-[164px] md:p-5">
+            <span className="category-stage relative isolate flex h-28 w-full items-center justify-center overflow-hidden p-4 md:h-[142px] md:p-5">
               {category.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- media is served by the API through the same-origin rewrite
                 <img
@@ -38,11 +38,11 @@ export function CategoryGrid({ categories }: { categories: MenuCategory[] }) {
                   height={160}
                   loading="lazy"
                   draggable={false}
-                  className="pointer-events-none max-h-full max-w-full rounded-control object-contain drop-shadow-[0_10px_14px_rgb(0_0_0/0.14)] transition-transform duration-300 ease-out group-hover:scale-105"
+                  className="pointer-events-none max-h-full max-w-full rounded-control object-contain drop-shadow-[0_10px_14px_rgb(0_0_0/0.14)] transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
                 />
               ) : (
-                <span className="flex size-[72px] items-center justify-center rounded-full bg-surface text-orange-text shadow-soft transition-transform duration-300 ease-out group-hover:scale-105 md:size-20">
-                  <CategoryIcon slug={category.slug} icon={category.icon} size={38} />
+                <span className="relative flex size-16 items-center justify-center rounded-2xl border border-orange/20 bg-surface text-orange-text shadow-soft transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:scale-105 group-hover:border-orange/50 group-hover:shadow-lift motion-reduce:transition-none md:size-[72px]">
+                  <CategoryIcon slug={category.slug} icon={category.icon} size={34} />
                 </span>
               )}
             </span>

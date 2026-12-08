@@ -1,5 +1,7 @@
 # Admin UI review (22 Nov 2026)
 
+> Snapshot; some items here are done. Current status: `docs/05-roadmap.md` and `docs/checkpoints/4.13-redesign.md`.
+
 Method: the admin run locally (API on a throw-away PostgreSQL with the demo data, web dev server) and clicked through at 1280 px and 375 px: dashboard, inventory list and the new item page, categories, POS, builds list and a build, orders. Not every screen was opened: purchases, expenses, partners, users, settings, articles, audit, backups and the stock import still need a pass (see "Still to review").
 
 ## Fixed in this pass
@@ -31,3 +33,19 @@ Opened at 1280 px: purchases list and the new-purchase form, stock import, expen
 
 ## Still to review
 Purchase receive and pay screens with real data (the demo data has no purchases), POS with a full cart and payment, order detail, customers, offers and coupons, requests, policies and FAQ editors, backups with a real backup, dashboard on a phone. The local setup used here: a PostgreSQL container with the runtime roles from `docker/postgres/init/010-runtime-roles.sh`, the API from `.claude/launch.json` (`api-4.10`) and the web from `web-4.10`; sign-in with the preview owner and the code from `/api/v1/development/preview/email-code`.
+
+---
+
+## Flagship Admin UX & Workflow Simplification Pass (Dec 2026)
+
+Method: Live Playwright-seeded dataset (`npx playwright test --project=seed`) inspected visually in Chromium at `1440×900` and `375×812` across Light and Dark themes, signed in as preview owner.
+
+### Resolved & Upgraded
+1. **Global `<select>` Vertical Alignment & Custom Chevron (`globals.css`):** Fixed native Chromium `<select>` vertical clipping/misalignment and replaced the OS arrow with a theme-aware, RTL/LTR-positioned vector chevron across all `FilterSelect` and `SelectField` controls.
+2. **Sticky Command Top Bar (`AdminTopBar.tsx` + `AdminShell.tsx`):** Added a persistent top bar on desktop and mobile with section breadcrumbs, `Ctrl+K` global command palette trigger, `+ إجراء سريع` quick-create popover (`POS`, `Purchase`, `Expense`, `Build`, `Orders`), live pending alerts badge, table density toggle, and 1-click Light/Dark theme switch.
+3. **Executive Cockpit Dashboard (`ExecutiveBanner.tsx`, `Dashboard.tsx`, `KpiCards.tsx`, `SalesChart.tsx`, `BreakdownPanels.tsx`, `StockPanels.tsx`):** Added obsidian executive summary banner with profit margin bar and quick-jump pills, 6 KPI cards with semantic icons and inline SVG sparklines, smooth Catmull-Rom Bezier dual-series SVG `SalesChart` with hover crosshair/tooltip, actionable `TodoPanel` queue cards, and visual vault cards.
+4. **Order Completion Drawer (`OrderDetail.tsx`, `OrderStatusActions.tsx`):** Replaced the 11-card, 2300 px vertical scroll with a sticky financial summary header (`Total` · `Paid` · `Remaining`), numbered/checked lifecycle trail, `SmartNextStepBanner` guidance, separated `dangerGhost` Cancel trigger, and **4 focused tabs** (`التنفيذ والدفع` | `المنتجات` | `العميل والتسليم` | `السجل والأدوات`). Widened `FilterBar` `SearchBox` (`md:w-88 lg:w-96`) so placeholders never truncate.
+5. **POS Counter Workflow (`Pos.tsx`, `PosPicker.tsx`, `PosPayments.tsx`, `PosDelivery.tsx`):** Reordered `PosPayments` directly above `PosDelivery`, replaced all OS emojis (`💵⚡📱🏦`) with crisp vector icons and 1-click method tiles, upgraded `"املا الباقي"` to a primary button, and folded optional survey fields (`leadSource`, `usage`, `notes`) into a collapsible accordion.
+6. **Purchase Intake (`PurchaseForm.tsx`, `SellerPicker.tsx`, `PurchaseLineCard.tsx`):** Added a 5-metric live financial summary bar (`Parts`, `Total Cost`, `Expected Sale`, `Expected Margin`, `Owed to Seller`), aligned `SellerPicker` onto one balanced row, and organized `PurchaseLineCard` into 3 clear zones (`Identity & Condition`, `Cost, Pricing & Margin`, `Warranty, Partner & Specs`).
+7. **Accounts, Inventory & Partners (`GuideBanner.tsx`, `Accounts.tsx`, `Inventory.tsx`, `use-inventory-columns.tsx`, `Partners.tsx`, `MonthClosePanel.tsx`):** Added collapsible `GuideBanner` explanations, visual 4-vault liquidity cards on `Accounts`, 6 instant 1-click filter pills + merged status/visibility column on `Inventory`, and balanced inputs + semantic KPI cards on `Partners`.
+8. **Admin Homefront Studio (`StoreControlSettings.cs`, `openapi.v1.json`, `HomefrontForm.tsx`, `SettingsScreen.tsx`, `controls-rules.ts`, `settings-rules.ts`):** Added a dedicated `واجهة المتجر والبانرات` (`homefront`) settings studio allowing the store owner to add, edit, toggle, and drag-reorder custom Hero shortcut buttons (`HeroShortcuts`) with icon/accent pickers, custom promotional banners (`HomeBanners`) with bilingual copy, studio image presets, custom URLs, and 3 visual themes (`obsidian`, `flame`, `electric`), alongside homepage section ordering — stored cleanly in `store_settings.controls` JSONB with zero EF schema migration.

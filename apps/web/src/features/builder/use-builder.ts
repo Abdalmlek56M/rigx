@@ -94,6 +94,8 @@ export function useBuilder(start: BuilderParams) {
 
   const remove = useCallback((code: string) => setParts((current) => removeCode(current, code)), []);
 
+  const resetAll = useCallback(() => setParts([]), []);
+
   const copyLink = useCallback(async () => {
     setShareFailedKey(null);
     try {
@@ -123,6 +125,7 @@ export function useBuilder(start: BuilderParams) {
     clear,
     changeQuantity,
     remove,
+    resetAll,
     copyLink,
     path: builderPath(parts)
   };

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { groupOptions } from "./option-groups.ts";
+import {
+  extractHardwareHighlights,
+  filterInStockOptions,
+  groupOptions,
+  partitionGroupsByCompatibility
+} from "./option-groups.ts";
 
 type Options = Parameters<typeof groupOptions>[0];
 
@@ -11,8 +16,10 @@ interface Spec {
   alone?: number;
   inBuild?: number;
   available?: boolean;
+  stockCount?: number;
   compatible?: boolean;
   thumb?: string | null;
+  specs?: Record<string, string>;
 }
 
 const options = (specs: Spec[]): Options =>
@@ -23,6 +30,8 @@ const options = (specs: Spec[]): Options =>
       condition: spec.condition ?? "New",
       warrantyLabel: null,
       thumbnailStorageKey: spec.thumb ?? null,
+      available: spec.stockCount ?? (spec.available === false ? 0 : 1),
+      specs: spec.specs ?? {},
       prices: { alone: spec.alone ?? 100, withBoard: 90, inBuild: spec.inBuild ?? 80 }
     },
     issues: [],
@@ -78,5 +87,58 @@ describe("groupOptions", () => {
     const groups = groupOptions(options([{ code: "RX-1" }, { code: "RX-2", thumb: "t2" }, { code: "RX-3", thumb: "t3" }]), new Set(), false);
     assert.equal(groups[0]?.thumbnailStorageKey, "t2");
     assert.deepEqual(groupOptions([], new Set(), false), []);
+  });
+});
+
+describe("filterInStockOptions", () => {
+  it("hides sold-out items unless their code is currently selected in the build", () => {
+    const list = options([
+      { code: "RX-1", available: true, stockCount: 3 },
+      { code: "RX-2", available: false, stockCount: 0 },
+      { code: "RX-3", available: true, stockCount: 0 },
+      { code: "RX-4", available: false, stockCount: 0 }
+    ]);
+    assert.deepEqual(filterInStockOptions(list, new Set(["RX-4"])).map((o) => o.item.code), ["RX-1", "RX-4"]);
+  });
+});
+
+describe("partitionGroupsByCompatibility", () => {
+  it("puts compatible or currently selected groups first and isolates conflicting models", () => {
+    const list = options([
+      { code: "RX-1", model: "Conflict Only", compatible: false },
+      { code: "RX-2", model: "Compatible New", compatible: true },
+      { code: "RX-3", model: "Mixed Model", condition: "New", compatible: false },
+      { code: "RX-4", model: "Mixed Model", condition: "Used", compatible: true },
+      { code: "RX-5", model: "Selected Conflict", compatible: false }
+    ]);
+    const groups = groupOptions(list, new Set(["RX-5"]), false);
+    const { compatible, incompatible } = partitionGroupsByCompatibility(groups);
+    assert.deepEqual(compatible.map((g) => g.modelName), ["Compatible New", "Mixed Model", "Selected Conflict"]);
+    assert.deepEqual(incompatible.map((g) => g.modelName), ["Conflict Only"]);
+  });
+});
+
+describe("extractHardwareHighlights", () => {
+  it("extracts wattage badge separately and prioritizes up to 4 readable spec chips", () => {
+    const result = extractHardwareHighlights(
+      {
+        power_w: "65 W",
+        cores: "8 Cores",
+        socket: "AM4",
+        memory_type: "DDR4",
+        vram: "8GB",
+        capacity: "1TB",
+        brand_extra: "Boxed"
+      },
+      { socket: "السوكيت", memory_type: "الرام", cores: "الأنوية", capacity: "السعة" }
+    );
+    assert.equal(result.watts, 65);
+    assert.equal(result.chips.length, 4);
+    assert.deepEqual(result.chips.map((c) => [c.key, c.label, c.value]), [
+      ["socket", "السوكيت", "AM4"],
+      ["memory_type", "الرام", "DDR4"],
+      ["cores", "الأنوية", "8 Cores"],
+      ["vram", "vram", "8GB"]
+    ]);
   });
 });

@@ -37,7 +37,7 @@ export function InvoicePreview({ storeName, prefix, backgroundLogo, warrantyQr, 
             {backgroundLogo ? <InvoiceBackgroundMark storeName={name} /> : null}
             <InvoiceHeader storeName={name} title={t("title")} kindLabel={t("kind.Parts")} />
             <div className="flex flex-col gap-5 p-8">
-              <InfoGrid columns={3} className="rounded-card border border-line p-4">
+              <InfoGrid columns={3} plain className="rounded-card border border-line p-4">
                 <InfoField label={t("number")} ltr value={sampleInvoiceNumber(prefix, new Date().getFullYear())} />
                 <span className="flex flex-col gap-2 pt-1"><Bar width="70%" /><Bar width="50%" /></span>
                 <span className="flex flex-col gap-2 pt-1"><Bar width="60%" /><Bar width="80%" /></span>

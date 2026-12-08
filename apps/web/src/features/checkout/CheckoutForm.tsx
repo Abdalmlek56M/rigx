@@ -10,8 +10,8 @@ import type { CheckoutSettings, PaymentMethods } from "@/lib/storefront";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { CartIcon, UserIcon } from "@/components/ui/icons";
-import { FIELD_ORDER, joinFieldNames, type FieldKey } from "./checkout-request";
+import { AlertIcon, CartIcon, InfoIcon, UserIcon } from "@/components/ui/icons";
+import { FIELD_ORDER, joinFieldNames, sectionsDone, type FieldKey } from "./checkout-request";
 import { CustomerSection } from "./CustomerSection";
 import { ExtrasSection } from "./ExtrasSection";
 import { FulfillmentSection } from "./FulfillmentSection";
@@ -24,14 +24,14 @@ interface CheckoutFormProps {
   settings: CheckoutSettings;
   payment: PaymentMethods;
   pickupEnabled: boolean;
-  pickupAddress: string | null;
+
   governorates: Schemas["GovernorateShippingRate"][];
 }
 
 const linkClass = "text-orange-text underline hover:text-orange-text-hover";
 
 /** The checkout page body: gates (empty cart, guests not allowed), the form sections and the summary. */
-export function CheckoutForm({ settings, payment, pickupEnabled, pickupAddress, governorates }: CheckoutFormProps) {
+export function CheckoutForm({ settings, payment, pickupEnabled, governorates }: CheckoutFormProps) {
   const t = useTranslations("checkout");
   const fieldNames = useTranslations("checkout.fieldNames");
   const session = useSession();
@@ -65,25 +65,32 @@ export function CheckoutForm({ settings, payment, pickupEnabled, pickupAddress, 
   const summaryProblem = problem && problem.kind !== "incomplete" ? problem : null;
   const problemText = summaryProblem && summaryProblem.kind !== "invalid" ? t(`problems.${summaryProblem.kind}`) : null;
   const names = Object.fromEntries(FIELD_ORDER.map((field) => [field, fieldNames(field)])) as Record<FieldKey, string>;
+  const done = sectionsDone(form);
 
   return (
     <>
-      <form ref={formRef} onSubmit={submit} noValidate className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_380px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          {removedNotice ? <p role="status" className="m-0 rounded-card bg-paper p-3 text-sm text-ink-muted">{t("removedNotice")}</p> : null}
+      <form ref={formRef} onSubmit={submit} noValidate className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="flex min-w-0 flex-col gap-5">
+          {removedNotice ? (
+            <p role="status" className="m-0 flex items-center gap-2.5 rounded-[16px] bg-surface px-4 py-3 text-sm font-medium text-ink shadow-soft ring-1 ring-line">
+              <span aria-hidden="true" className="flex text-orange-text"><InfoIcon size={16} /></span>
+              {t("removedNotice")}
+            </p>
+          ) : null}
           {problem?.kind === "incomplete" ? (
-            <div role="alert" className="rounded-card border border-error bg-error/5 p-4 text-sm font-bold text-error-text">
+            <div role="alert" className="flex items-start gap-3 rounded-[16px] border border-error/40 bg-error/8 px-4 py-3 text-sm font-bold text-error-text">
+              <span aria-hidden="true" className="mt-0.5 flex"><AlertIcon size={17} /></span>
               <p className="m-0">{t("missingFields", { fields: joinFieldNames(problem.fields, names) })}</p>
             </div>
           ) : null}
           <CustomerSection
             form={form} set={set} errors={errors} showLogin={settings.guestCheckoutEnabled && session.status === "signedOut"}
-            onLogin={() => setSigningIn(true)}
+            onLogin={() => setSigningIn(true)} complete={done.customer}
           />
           <FulfillmentSection
-            form={form} set={set} errors={errors} pickupEnabled={pickupEnabled} pickupAddress={pickupAddress} governorates={governorates}
+            form={form} set={set} errors={errors} pickupEnabled={pickupEnabled} governorates={governorates} complete={done.fulfillment}
           />
-          <PaymentSection form={form} set={set} errors={errors} payment={payment} settings={settings} pickupEnabled={pickupEnabled} />
+          <PaymentSection form={form} set={set} errors={errors} payment={payment} settings={settings} pickupEnabled={pickupEnabled} complete={done.payment} />
           <ExtrasSection form={form} set={set} errors={errors} leadSources={settings.leadSources} />
         </div>
         <OrderSummary

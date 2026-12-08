@@ -456,6 +456,11 @@ public static class ApiErrorMessages
         ["code"] = "الرمز",
         ["condition"] = "الحالة",
         ["image"] = "الصورة",
+        ["iconKey"] = "أيقونة القسم",
+        ["The category icon is not one of the ready icons."] = "أيقونة القسم ليست من الأيقونات الجاهزة.",
+        ["Banner image must be a local '/...' path or 'https://' URL."] = "يجب أن تكون صورة البانر مسارًا محليًا يبدأ بـ / أو رابطًا يبدأ بـ https://.",
+        ["Hero shortcuts cannot exceed 8 items."] = "لا يمكن أن تزيد اختصارات الواجهة عن 8.",
+        ["Home banners cannot exceed 12 items."] = "لا يمكن أن تزيد بانرات الصفحة الرئيسية عن 12.",
         ["kind"] = "النوع",
         ["media"] = "الوسائط",
         ["parentId"] = "الفئة الأم",
@@ -578,6 +583,7 @@ public static class ApiErrorMessages
     [
         // --- Specific messages first (the first template that matches wins)
         ("A build can have at most {1} parts.", "يمكن أن تحتوي التجميعة على {1} قطعة كحد أقصى."),
+        ("Add between 1 and {1} identical builds at a time.", "أضف من 1 إلى {1} تجميعات مطابقة في المرة الواحدة."),
         ("A build can have at most {1} photos.", "يمكن أن تحتوي التجميعة على {1} صورة كحد أقصى."),
         ("A build has at most {1} parts.", "تحتوي التجميعة على {1} قطعة كحد أقصى."),
         ("A category can define at most {1} specs.", "يمكن أن تحدد الفئة {1} مواصفة كحد أقصى."),
@@ -670,6 +676,7 @@ public static class ApiErrorMessages
         ("{1} must be a domain name such as rigxhardware.com.", "يجب أن يكون {1} اسم نطاق مثل rigxhardware.com."),
         ("{1} must be a valid email address.", "يجب أن يكون {1} عنوان بريد إلكتروني صالحًا."),
         ("{1} must be an absolute http or https URL.", "يجب أن يكون {1} رابطًا مطلقًا يبدأ بـ http أو https."),
+        ("{1} must start with '/' or 'https://'.", "يجب أن يبدأ {1} بـ / أو https://."),
         ("{1} must be at most {2} characters.", "يجب ألا يزيد {1} عن {2} حرفًا."),
         ("{1} must be at most {2} with two decimals.", "يجب ألا تزيد قيمة {1} عن {2} بخانتين عشريتين."),
         ("{1} must be between 0 and 10,000,000 with at most 2 decimals.", "يجب أن تكون قيمة {1} بين 0 و10,000,000 بخانتين عشريتين على الأكثر."),

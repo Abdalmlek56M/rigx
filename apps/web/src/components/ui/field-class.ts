@@ -1,6 +1,6 @@
 /** The classes shared by every text input, select and textarea, so fields have one height, radius and border. */
 export const FIELD_BASE =
-  "w-full rounded-control border border-input-line bg-surface px-3 text-sm font-normal text-ink placeholder:text-muted";
+  "w-full rounded-control border border-input-line bg-field px-3.5 text-sm font-normal text-ink placeholder:text-muted hover:border-ink/25 focus:bg-surface";
 
 /** The classes of a standard 48 px field. */
 export const fieldClass = `h-12 ${FIELD_BASE}`;

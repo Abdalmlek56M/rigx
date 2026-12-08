@@ -12,9 +12,8 @@ import { InvoiceLines } from "./InvoiceLines";
 import { InvoiceTotals } from "./InvoiceTotals";
 
 /**
- * The invoice as an official store document: a graphite header with the logo and title; the store, customer and invoice blocks; the item
- * table; the totals beside the warranty QR; the terms. Always a light paper (`doc-paper`), whatever theme the visitor uses, and on screen
- * always the same layout (`DocumentFrame` scales it). On A4 it flows over as many pages as it needs (`data-print-invoice` in the CSS).
+ * Official RIGX store invoice: graphite + orange header with invoice number, structured 3-column metadata blocks,
+ * zebra-striped hardware table with serials & warranty dates, framed QR warranty verification card, and print-safe terms.
  */
 export async function InvoiceSheet({ document, storefront }: { document: Schemas["InvoiceDocument"]; storefront: StorefrontData }) {
   const { invoice, branding } = document;
@@ -31,13 +30,18 @@ export async function InvoiceSheet({ document, storefront }: { document: Schemas
   const terms = [t("warrantyNote"), branding.termsLine, t("electronic")].filter((term): term is string => Boolean(term));
 
   return (
-    <article data-print-invoice className="doc-paper relative isolate overflow-hidden rounded-card border border-line bg-surface text-ink print:overflow-visible print:rounded-none print:border-0">
+    <article data-print-invoice className="doc-paper relative isolate overflow-hidden rounded-card border border-line bg-surface text-ink shadow-soft print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
       {branding.showBackgroundLogo ? <InvoiceBackgroundMark storeName={branding.storeName} /> : null}
       {isVoid(invoice.status) ? (
         <span className="pointer-events-none absolute end-10 top-40 -rotate-12 select-none rounded-lg border-[5px] border-error px-6 py-1 text-5xl font-bold text-error-text opacity-80 [print-color-adjust:exact]">{t("void")}</span>
       ) : null}
 
-      <InvoiceHeader storeName={branding.storeName} title={t("title")} kindLabel={kind ? t(`kind.${kind}`) : null} />
+      <InvoiceHeader
+        storeName={branding.storeName}
+        title={t("title")}
+        kindLabel={kind ? t(`kind.${kind}`) : null}
+        invoiceNumber={invoice.number}
+      />
 
       <div className="flex flex-col gap-5 p-8 print:px-0 print:pb-0 print:pt-4">
         <div className="grid grid-cols-[1.15fr_0.9fr_1.1fr] gap-3">
@@ -62,15 +66,17 @@ export async function InvoiceSheet({ document, storefront }: { document: Schemas
 
         <InvoiceLines lines={invoice.lines} />
 
-        {/* The totals, the warranty code and the terms close the invoice together: in print they move to the next page as one block. */}
+        {/* The totals, the warranty QR card and the terms close the invoice together: in print they move to the next page as one block. */}
         <div className="flex break-inside-avoid flex-col gap-5">
           <div className="flex items-start justify-between gap-6">
             <div className="flex flex-col gap-3">
-              <span className="text-[13px] text-ink-muted">{t("pieces", { count: pieceCount(shapeLines(invoice.lines)) })}</span>
+              <span className="inline-flex self-start rounded-md border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink [print-color-adjust:exact]">
+                {t("pieces", { count: pieceCount(shapeLines(invoice.lines)) })}
+              </span>
               {qr ? (
-                <div className="flex items-start gap-3">
-                  <div aria-hidden="true" className="size-24 shrink-0 [&>svg]:size-full [print-color-adjust:exact]" dangerouslySetInnerHTML={{ __html: qr }} />
-                  <div className="flex max-w-[250px] flex-col gap-1 text-xs text-ink-muted">
+                <div className="flex items-center gap-3.5 rounded-control border border-line bg-paper/65 p-3 [print-color-adjust:exact]">
+                  <div aria-hidden="true" className="size-24 shrink-0 rounded bg-white p-1.5 ring-1 ring-line [&>svg]:size-full [print-color-adjust:exact]" dangerouslySetInnerHTML={{ __html: qr }} />
+                  <div className="flex max-w-[240px] flex-col gap-1 text-xs leading-5 text-ink-muted">
                     <b className="text-sm text-ink">{t("warranty")}</b>
                     <span>{t("qrNote")}</span>
                   </div>
@@ -80,12 +86,12 @@ export async function InvoiceSheet({ document, storefront }: { document: Schemas
             <InvoiceTotals invoice={invoice} />
           </div>
 
-          <footer className="flex flex-col gap-2 border-t-2 border-ink pt-3 text-xs">
+          <footer className="flex flex-col gap-2 border-t-2 border-ink pt-3.5 text-xs">
             <b className="text-[13px]">{t("terms")}</b>
-            <ul className="m-0 flex list-disc flex-col gap-0.5 ps-4 text-ink-muted">
+            <ul className="m-0 flex list-disc flex-col gap-1 ps-4 leading-5 text-ink-muted">
               {terms.map((term) => <li key={term}>{term}</li>)}
             </ul>
-            <span className="mt-1 text-center font-bold">{t("thanks")}</span>
+            <span className="mt-1.5 text-center font-bold text-ink">{t("thanks")}</span>
           </footer>
         </div>
       </div>

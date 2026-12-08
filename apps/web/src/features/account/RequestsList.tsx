@@ -43,7 +43,7 @@ export function RequestsList() {
                     className="gap-3"
                     actions={<StatusBadge tone={requestTone(status)}>{t(`status.${status}`)}</StatusBadge>}
                   >
-                    <InfoGrid columns={2} className="gap-y-3">
+                    <InfoGrid columns={2}>
                       <InfoField label={t("typeLabel")} value={t(`type.${requestTypeKey(request.type)}`)} />
                       <InfoField label={t("date")} value={formatDate(request.createdAtUtc, locale)} />
                       {request.item ? <InfoField label={t("item")} value={request.item} wide /> : null}

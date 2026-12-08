@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  statusCounts,
   canSetPaymentStatus,
   canTakePayment,
   canMarkUnreachable,
@@ -215,5 +216,16 @@ describe("waiving only the deposit", () => {
     assert.equal(canWaiveDeposit(with_({ status: "Cancelled" })), false);
     assert.equal(canWaiveDeposit(with_({ paymentStatus: "Paid" })), false);
     assert.equal(canWaiveDeposit(with_({ depositAmount: 0 })), false);
+  });
+});
+
+describe("statusCounts", () => {
+  it("counts the open statuses and leaves closed ones out", () => {
+    const orders = ["New", "New", "Confirmed", "Shipped", "Completed", "Cancelled", "Delivered"].map((status) => ({ status }));
+    assert.deepEqual(statusCounts(orders), { New: 2, Confirmed: 1, Shipped: 1, Delivered: 1 });
+  });
+
+  it("is empty for no orders", () => {
+    assert.deepEqual(statusCounts([]), {});
   });
 });

@@ -13,6 +13,7 @@ import {
   deviceOf,
   diffRows,
   entryTitle,
+  humanizeSecurityEvent,
   monthOfDate,
   groupByKind,
   shortId
@@ -173,5 +174,21 @@ describe("audit device", () => {
     assert.deepEqual(deviceOf(ua.firefoxMac), { browser: "Firefox", os: "Mac" });
     assert.deepEqual(deviceOf("curl/8.4.0"), null);
     assert.equal(deviceOf(null), null);
+  });
+});
+
+describe("humanizeSecurityEvent", () => {
+  it("translates known security event codes into natural Arabic and English", () => {
+    assert.equal(humanizeSecurityEvent("Identity.Login.Succeeded", "ar"), "تسجيل دخول ناجح");
+    assert.equal(humanizeSecurityEvent("Identity.Login.Succeeded", "en"), "Successful sign-in");
+    assert.equal(humanizeSecurityEvent("Identity.Login.Failed", "ar"), "محاولة دخول غير ناجحة أو مرفوضة");
+    assert.equal(humanizeSecurityEvent("Identity.EmailDelivery.Sent", "ar"), "إرسال بريد كود التحقق");
+    assert.equal(humanizeSecurityEvent("System.Exported", "ar"), "تصدير ملف بيانات من النظام");
+    assert.equal(humanizeSecurityEvent("Storefront.SettingsUpdated", "en"), "Storefront settings updated");
+    assert.equal(humanizeSecurityEvent("Trash.Deleted", "ar"), "نقل سجل إلى سلة المهملات");
+  });
+
+  it("formats unknown dotted PascalCase codes cleanly as fallback", () => {
+    assert.equal(humanizeSecurityEvent("Inventory.CustomActionHappened", "ar"), "Inventory · Custom Action Happened");
   });
 });

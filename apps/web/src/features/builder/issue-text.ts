@@ -2,9 +2,11 @@ import type { Schemas } from "@rigx/api-client";
 import type { CategoryNode } from "../../lib/categories.ts";
 
 /** The issue codes the builder rules produce (`BuilderRules.cs`); the wording lives in the `builder.issues` messages. */
-const MESSAGE_KEYS: Record<string, "specMismatch" | "overLimit"> = {
+const MESSAGE_KEYS: Record<string, "specMismatch" | "overLimit" | "powerOverCapacity" | "powerNearCapacity"> = {
   SpecMismatch: "specMismatch",
-  OverLimit: "overLimit"
+  OverLimit: "overLimit",
+  PowerOverCapacity: "powerOverCapacity",
+  PowerNearCapacity: "powerNearCapacity"
 };
 
 const POWER_CODES: ReadonlySet<string> = new Set(["PowerOverCapacity", "PowerNearCapacity"]);

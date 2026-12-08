@@ -63,7 +63,7 @@ export function BuildsList() {
                       </div>
                     }
                   >
-                    <InfoGrid columns={2} className="gap-y-3">
+                    <InfoGrid columns={2}>
                       {usage ? <InfoField label={t("usage")} value={tUsage(usage)} /> : null}
                       <InfoField label={t("partsLabel")} value={t("parts", { count: build.partCount })} />
                       <InfoField label={t("updated")} value={formatDate(build.updatedAtUtc, locale)} />

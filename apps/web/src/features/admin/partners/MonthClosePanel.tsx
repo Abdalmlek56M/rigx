@@ -55,8 +55,8 @@ export function MonthClosePanel({ today, onClosed }: { today: string; onClosed: 
           if (valid) setConfirming(true);
         }}
       >
-        <TextField label={t("month")} name="closeMonth" type="number" ltr value={month} onChange={setMonth} />
-        <TextField label={t("year")} name="closeYear" type="number" ltr value={year} onChange={setYear} />
+        <div className="w-36"><TextField label={t("month")} name="closeMonth" type="number" ltr value={month} onChange={setMonth} /></div>
+        <div className="w-36"><TextField label={t("year")} name="closeYear" type="number" ltr value={year} onChange={setYear} /></div>
         <Button type="submit" variant="primary" icon={CheckIcon} disabled={!valid}>{t("close")}</Button>
       </form>
       <ConfirmDialog

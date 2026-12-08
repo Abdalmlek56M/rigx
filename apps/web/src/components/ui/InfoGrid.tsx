@@ -12,13 +12,18 @@ const COLUMNS: Record<InfoColumns, string> = {
 interface InfoGridProps {
   /** 1, 2 or 3 columns on wide screens; phones always read one field per row (except the invoice's compact 3-column block). */
   columns?: InfoColumns;
+  /** Bare label/value pairs with no tiles (a printed document such as the invoice). */
+  plain?: boolean;
   className?: string;
   children: ReactNode;
 }
 
-/** The label-above-value grid used everywhere a set of facts is shown (account, tracking, invoice, product facts). */
-export function InfoGrid({ columns = 2, className = "", children }: InfoGridProps) {
-  return <dl className={`m-0 grid gap-x-6 gap-y-4 ${COLUMNS[columns]}${className ? ` ${className}` : ""}`}>{children}</dl>;
+/** Each fact of a tiled grid sits in its own sunken tile, like the fields of an ERP record. */
+const TILES = "gap-2.5 [&>div]:rounded-[14px] [&>div]:bg-sunken [&>div]:px-3.5 [&>div]:py-2.5 [&>div]:ring-1 [&>div]:ring-line";
+
+/** The label-above-value grid used everywhere a set of facts is shown (account, tracking, orders, the invoice preview). */
+export function InfoGrid({ columns = 2, plain = false, className = "", children }: InfoGridProps) {
+  return <dl className={`m-0 grid ${plain ? "gap-x-6 gap-y-4" : TILES} ${COLUMNS[columns]}${className ? ` ${className}` : ""}`}>{children}</dl>;
 }
 
 interface InfoFieldProps {

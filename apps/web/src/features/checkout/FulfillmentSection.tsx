@@ -12,8 +12,8 @@ import { MapPinIcon, TruckIcon } from "@/components/ui/icons";
 
 interface FulfillmentSectionProps extends SectionProps {
   pickupEnabled: boolean;
-  pickupAddress: string | null;
   governorates: Schemas["GovernorateShippingRate"][];
+  complete: boolean;
 }
 
 interface OptionProps extends Pick<SectionProps, "form" | "set"> {
@@ -34,24 +34,28 @@ function Option({ method, form, set, title, body }: OptionProps) {
 }
 
 /** Pickup (when the owner enabled it) or delivery to any governorate with the address fields. */
-export function FulfillmentSection({ form, set, errors, pickupEnabled, pickupAddress, governorates }: FulfillmentSectionProps) {
+export function FulfillmentSection({ form, set, errors, pickupEnabled, governorates, complete }: FulfillmentSectionProps) {
   const t = useTranslations("checkout.fulfillment");
   const locale = useLocale();
   const error = useFieldError(errors);
 
   return (
-    <FormSection title={t("title")}>
+    <FormSection step={2} icon={TruckIcon} title={t("title")} complete={complete}>
       <div role="radiogroup" aria-label={t("title")} className="grid gap-2.5 sm:grid-cols-2">
         {pickupEnabled ? (
           <Option
             method="Pickup" form={form} set={set}
-            title={pickupAddress ? t("pickup", { place: pickupAddress }) : t("pickupNoPlace")} body={t("pickupBody")}
+            title={t("pickup")} body={t("pickupBody")}
           />
         ) : null}
         <Option method="Delivery" form={form} set={set} title={t("delivery")} body={t("deliveryBody")} />
       </div>
       {form.fulfillment === "Delivery" ? (
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <fieldset className="m-0 grid gap-3.5 rounded-[18px] border-0 bg-sunken/60 p-3.5 ring-1 ring-line sm:grid-cols-2 md:p-4">
+          <legend className="float-start mb-0.5 flex w-full items-center gap-2 p-0 text-sm font-bold text-ink sm:col-span-2">
+            <span aria-hidden="true" className="icon-tile size-8 rounded-[10px]"><MapPinIcon size={16} /></span>
+            {t("address")}
+          </legend>
           <SelectField
             label={t("governorate")} name="governorate" value={form.governorate} onChange={(v) => set("governorate", v)} error={error("governorate")}
             options={[{ value: "", label: t("governoratePlaceholder") }, ...governorates.map((g) => ({ value: g.code, label: localizedName(g, locale) }))]}
@@ -62,7 +66,7 @@ export function FulfillmentSection({ form, set, errors, pickupEnabled, pickupAdd
           <div className="sm:col-span-2">
             <TextField label={t("landmark")} labelEnd={<OptionalPill />} name="landmark" value={form.landmark} onChange={(v) => set("landmark", v)} />
           </div>
-        </div>
+        </fieldset>
       ) : null}
     </FormSection>
   );

@@ -14,7 +14,7 @@ import { CloseIcon } from "@/components/ui/icons";
 import { IconButton } from "../kit/Button";
 
 const condition = (value: string) => (value === "New" ? "New" : "Used");
-const CELL = "px-2 py-2 align-middle";
+const CELL = "px-1.5 py-2 align-middle";
 const COLUMNS = ["item", "condition", "warranty", "option", "quantity", "shown", "sale"] as const;
 
 interface LineProps<L extends CartLine> {
@@ -33,7 +33,7 @@ function RemoveButton({ name, onRemove }: { name: string; onRemove: () => void }
 function SalePrice({ label, value, below, onChange }: { label: string; value: string; below: boolean; onChange: (value: string) => void }) {
   const t = useTranslations("admin.pos.cart");
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex w-28 flex-col gap-0.5">
       <MoneyInput label={label} value={value} onChange={onChange} invalid={!moneyValid(value)} />
       {below ? <span className="text-xs font-bold text-error-text">{t("belowCost")}</span> : null}
     </div>
@@ -64,7 +64,7 @@ function ItemRow({ line, below, onChange, onRemove }: LineProps<ItemLine>) {
       <td className={CELL}>
         <select
           aria-label={t("cart.columns.option")} value={line.priceOption} onChange={(event) => setOption(event.target.value as PriceOption)}
-          className="h-11 rounded-control border border-input-line bg-surface px-2 text-sm"
+          className="h-11 appearance-none rounded-control border border-input-line bg-surface ps-2.5 pe-8 text-sm"
         >
           {pick.priceOptions.map((option) => <option key={option} value={option}>{t(`picker.prices.${option}`)}</option>)}
         </select>
@@ -180,10 +180,10 @@ export function PosCart({ cart, below, errors, onChange }: PosCartProps) {
     <FormSection title={t("title")}>
       {cart.length === 0 ? <p className="m-0 text-sm text-ink-muted">{t("empty")}</p> : (
         <div className="overflow-x-auto">
-          <table className="data-table w-full min-w-[820px] border-collapse text-start">
+          <table className="data-table w-full border-collapse text-start">
             <thead>
               <tr className="text-xs text-ink-muted">
-                {COLUMNS.map((column) => <th key={column} scope="col" className="px-2 py-2 text-start font-bold">{t(`columns.${column}`)}</th>)}
+                {COLUMNS.map((column) => <th key={column} scope="col" className="whitespace-nowrap px-1.5 py-2 text-start font-bold">{t(`columns.${column}`)}</th>)}
                 <td />
               </tr>
             </thead>

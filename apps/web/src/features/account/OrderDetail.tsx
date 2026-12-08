@@ -38,7 +38,7 @@ function Items({ order }: { order: Order }) {
             </span>
             <span className="flex shrink-0 flex-col items-end text-sm">
               <b className="tabular-nums">{formatEgp(item.lineTotal, locale)}</b>
-              {item.quantity > 1 ? <span dir="ltr" className="font-mono text-xs text-ink-muted">{item.quantity} × {formatEgp(item.unitPrice, locale)}</span> : null}
+              {item.quantity > 1 ? <span className="text-xs font-medium tabular-nums text-ink-muted">{item.quantity} × {formatEgp(item.unitPrice, locale)}</span> : null}
             </span>
           </li>
         ))}
@@ -54,7 +54,7 @@ function Totals({ order }: { order: Order }) {
   const money = (value: number) => formatEgp(value, locale);
   return (
     <Card title={t("totals")} icon={WalletIcon} padding="md" className="gap-3">
-      <InfoGrid columns={2} className="gap-y-3">
+      <InfoGrid columns={2}>
         <InfoField label={t("subtotal")} value={money(order.subtotal)} />
         {order.couponDiscount > 0 ? <InfoField label={t("couponDiscount", { code: order.couponCode ?? "" })} value={`− ${money(order.couponDiscount)}`} /> : null}
         {order.fulfillmentMethod === "Delivery" ? <InfoField label={t("shipping")} value={order.deliveryFee > 0 ? money(order.deliveryFee) : t("freeShipping")} /> : null}
@@ -68,7 +68,7 @@ function Totals({ order }: { order: Order }) {
   );
 }
 
-function Delivery({ order, pickupAddress }: { order: Order; pickupAddress: string | null }) {
+function Delivery({ order }: { order: Order }) {
   const t = useTranslations("account.order");
   const tPay = useTranslations("checkout.payment.methods");
   const payment = paymentMethodKey(order.paymentMethod);
@@ -78,10 +78,10 @@ function Delivery({ order, pickupAddress }: { order: Order; pickupAddress: strin
     : "";
   return (
     <Card title={pickup ? t("pickupTitle") : t("deliveryTitle")} icon={MapPinIcon} padding="md" className="gap-3">
-      <InfoGrid columns={2} className="gap-y-3">
+      <InfoGrid columns={2}>
         <InfoField
           label={pickup ? t("pickupFrom") : t("address")}
-          value={pickup ? (pickupAddress ?? t("pickupShop")) : address || undefined}
+          value={pickup ? t("pickupShop") : address || undefined}
           wide={!pickup}
         />
         {order.deliveryTime && !pickup ? <InfoField label={t("deliveryTime")} icon={ClockIcon} value={order.deliveryTime} /> : null}
@@ -93,7 +93,7 @@ function Delivery({ order, pickupAddress }: { order: Order; pickupAddress: strin
   );
 }
 
-function OrderBody({ order, whatsApp, pickupAddress }: { order: Order; whatsApp: OrderWhatsApp; pickupAddress: string | null }) {
+function OrderBody({ order, whatsApp }: { order: Order; whatsApp: OrderWhatsApp }) {
   const t = useTranslations("account.order");
   const tStatus = useTranslations("orderStatus");
   const tCommon = useTranslations("common");
@@ -103,11 +103,17 @@ function OrderBody({ order, whatsApp, pickupAddress }: { order: Order; whatsApp:
 
   return (
     <div className="flex flex-col gap-4">
-      <ButtonLink href="/account" variant="ghost" size="sm" icon={ArrowBackIcon} className="self-start">{t("back")}</ButtonLink>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-line bg-surface px-3 py-2.5 shadow-soft">
+        <ButtonLink href="/account" variant="secondary" size="sm" icon={ArrowBackIcon} className="rounded-full">{t("back")}</ButtonLink>
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink href={`/t/${order.trackingToken}`} variant="secondary" size="sm" icon={TruckIcon}>{t("track")}</ButtonLink>
+          <OrderWhatsAppLink whatsApp={whatsApp} reference={order.reference} label={t("ask")} size="sm" />
+        </div>
+      </div>
       <Card title={t("timeline")} icon={TruckIcon} padding="md" className="gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <TrackingTimeline steps={trackingSteps(order.status, order.fulfillmentMethod, order.timeline)} />
-          <InfoGrid columns={2} className="gap-y-3 border-t border-line pt-4 md:border-s md:border-t-0 md:ps-4 md:pt-0">
+          <InfoGrid columns={2} className="content-start">
             <InfoField
               label={t("reference")} ltr value={order.reference}
               copy={{ value: order.reference, label: tCommon("copy"), copiedLabel: tCommon("copied") }}
@@ -120,17 +126,13 @@ function OrderBody({ order, whatsApp, pickupAddress }: { order: Order; whatsApp:
       </Card>
       <Items order={order} />
       <Totals order={order} />
-      <Delivery order={order} pickupAddress={pickupAddress} />
-      <div className="flex flex-wrap gap-3">
-        <OrderWhatsAppLink whatsApp={whatsApp} reference={order.reference} label={t("ask")} />
-        <ButtonLink href={`/t/${order.trackingToken}`} variant="secondary">{t("track")}</ButtonLink>
-      </div>
+      <Delivery order={order} />
     </div>
   );
 }
 
 /** One of the person's orders in full; a missing order says so. */
-export function OrderDetail({ id, whatsApp, pickupAddress }: { id: string; whatsApp: OrderWhatsApp; pickupAddress: string | null }) {
+export function OrderDetail({ id, whatsApp }: { id: string; whatsApp: OrderWhatsApp }) {
   const t = useTranslations("account.order");
   const load = useCallback(() => fetchOrder(id), [id]);
   const { state, reload } = useLoad(load);
@@ -139,7 +141,7 @@ export function OrderDetail({ id, whatsApp, pickupAddress }: { id: string; whats
     <LoadBoundary state={state} reload={reload}>
       {(order) =>
         order ? (
-          <OrderBody order={order} whatsApp={whatsApp} pickupAddress={pickupAddress} />
+          <OrderBody order={order} whatsApp={whatsApp} />
         ) : (
           <Card padding="md" className="items-start gap-3">
             <p className="m-0 type-section-title">{t("notFound")}</p>

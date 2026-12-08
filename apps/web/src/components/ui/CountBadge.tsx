@@ -3,7 +3,7 @@ export function CountBadge({ children, className = "" }: { children: string | nu
   return (
     <span
       aria-hidden="true"
-      className={`badge-pop absolute -top-0.5 end-0 flex h-5 min-w-5 items-center justify-center rounded-full accent-strong px-1.5 font-mono text-[11px] font-semibold leading-none ring-2 ring-paper ${className}`}
+      className={`badge-pop absolute -top-0.5 end-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-flame px-1.5 text-[11px] font-bold leading-none text-white shadow-[0_4px_10px_-4px_var(--orange-glow)] ring-2 ring-surface ${className}`}
     >
       {children}
     </span>

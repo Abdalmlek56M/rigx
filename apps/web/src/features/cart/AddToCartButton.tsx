@@ -16,11 +16,13 @@ interface AddToCartButtonProps {
   /** Defaults to the cart icon; pass `null` for a text-only button. */
   icon?: ComponentType<{ size?: number }> | null;
   className?: string;
+  /** Only the cart icon, with "أضف للسلة" as its tip and accessible name (product cards). */
+  iconOnly?: boolean;
   children?: ReactNode;
 }
 
 /** Adds one line to the cart (the toast confirms it); the label defaults to "أضف للسلة". */
-export function AddToCartButton({ line, thenOpenCart = false, variant = "accent", size = "md", icon = CartIcon, className, children }: AddToCartButtonProps) {
+export function AddToCartButton({ line, thenOpenCart = false, variant = "accent", size = "md", icon = CartIcon, className, iconOnly = false, children }: AddToCartButtonProps) {
   const t = useTranslations("cart");
   const { add, open } = useCart();
 
@@ -30,6 +32,8 @@ export function AddToCartButton({ line, thenOpenCart = false, variant = "accent"
       variant={variant}
       size={size}
       icon={icon ?? undefined}
+      iconOnly={iconOnly}
+      label={iconOnly ? t("add") : undefined}
       className={className}
       onClick={() => {
         add(line);

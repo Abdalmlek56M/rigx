@@ -101,7 +101,7 @@ export function AdminSidebar({ user, groups, active, badges, collapsed, onToggle
                   return (
                     <Link
                       key={area.key} href={area.href} onClick={onNavigate} aria-current={current ? "page" : undefined}
-                      className={`relative flex min-h-11 items-center gap-2.5 rounded-control px-3 text-sm transition-colors hover:bg-footer-line hover:text-on-carbon ${current ? "bg-footer-line font-bold text-on-carbon before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-full before:bg-orange" : ""}`}
+                      className={`relative flex min-h-10 items-center gap-2.5 rounded-control px-3 text-sm transition-colors ${current ? "bg-orange/15 font-bold text-on-carbon before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-orange" : "hover:bg-footer-line hover:text-on-carbon"}`}
                     >
                       <span aria-hidden="true" className={`flex ${current ? "text-orange" : ""}`}><AreaIcon size={18} /></span>
                       <span className="min-w-0 flex-1">{t(`nav.areas.${area.key}`)}</span>

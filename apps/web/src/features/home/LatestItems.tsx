@@ -1,15 +1,15 @@
 import { getTranslations } from "next-intl/server";
 import type { Schemas } from "@rigx/api-client";
 import { ItemCard } from "@/features/catalog/ItemCard";
-import { ITEM_GRID_CLASS } from "@/features/catalog/item-layout";
 import { LatestTabs } from "./LatestTabs";
 import { newestItems } from "./newest-items";
 
 const COUNT = 4;
 
+/** Four cards fill the panel edge to edge: two rows of two on phones and tablets, one row of four on wide screens. */
 function Grid({ items }: { items: Schemas["StoreItemCard"][] }) {
   return (
-    <ul className={`m-0 grid list-none gap-3 p-0 md:gap-[18px] ${ITEM_GRID_CLASS}`}>
+    <ul className="reveal-kids m-0 grid list-none grid-cols-2 gap-3 p-0 md:gap-4 lg:grid-cols-4">
       {items.map((item) => (
         <li key={item.code} className="flex">
           <ItemCard item={item} />
@@ -27,7 +27,7 @@ export async function LatestItems() {
   if (all.length === 0) return null;
 
   return (
-    <section className="shell pt-8">
+    <section className="shell pt-5 md:pt-7">
       <LatestTabs
         title={t("title")}
         groupLabel={t("group")}

@@ -4,8 +4,6 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { setTheme, useTheme } from "@/components/layout/use-theme";
 import { cardClass } from "@/components/ui/Card";
-import { MenuIcon, SearchIcon } from "@/components/ui/icons";
-import { Logo } from "@/components/ui/Logo";
 import { ModalSheet } from "@/components/ui/ModalSheet";
 import { loginHref } from "@/features/auth/auth-rules";
 import { signOut } from "@/features/auth/session-store";
@@ -13,6 +11,7 @@ import { useSession } from "@/features/auth/use-session";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { ADMIN_HOME, areaFor, canOpen, firstAreaHref, isStaff, visibleNav } from "./admin-nav";
 import { AdminSidebar } from "./AdminSidebar";
+import { AdminTopBar } from "./AdminTopBar";
 import { useAdminBadges } from "./badges/use-admin-badges";
 import { useCollapsedGroups } from "./use-collapsed-groups";
 import { ConfirmDialog } from "./kit/ConfirmDialog";
@@ -45,7 +44,6 @@ function Forbidden({ withStoreLink }: { withStoreLink: boolean }) {
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("admin.shell");
-  const tPalette = useTranslations("admin.palette");
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -116,26 +114,28 @@ export function AdminShell({ children }: { children: ReactNode }) {
         onClose={() => setConfirmingLeave(false)}
       />
       <CommandPalette open={paletteOpen} permissions={permissions} onClose={() => setPaletteOpen(false)} onCommand={runCommand} />
-      <div data-density={density} className="flex min-h-dvh bg-paper [--row-py:0.625rem] data-[density=compact]:[--row-py:0.25rem]">
+      <div data-density={density} className="flex min-h-dvh bg-paper [--row-py:0.8rem] data-[density=compact]:[--row-py:0.5rem]">
         <div className="sticky top-0 hidden h-dvh w-60 shrink-0 md:block">
           <AdminSidebar user={user} groups={groups} active={area} badges={badges} collapsed={collapsed} onToggleGroup={toggleGroup} onSignOut={() => setConfirmingLeave(true)} onOpenPalette={openPalette} />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-10 flex h-14 items-center justify-between bg-chrome px-4 md:hidden">
-            <button type="button" onClick={() => setMenuOpen(true)} aria-label={t("openMenu")} className="flex h-11 w-11 items-center justify-center text-on-carbon">
-              <MenuIcon />
-            </button>
-            <Link href="/admin" aria-label={t("home")} className="text-on-carbon"><Logo width={88} /></Link>
-            <button type="button" onClick={openPalette} aria-label={tPalette("open")} aria-haspopup="dialog" className="flex h-11 w-11 items-center justify-center text-on-carbon">
-              <SearchIcon />
-            </button>
-          </header>
+          <AdminTopBar
+            active={area}
+            permissions={permissions}
+            badges={badges}
+            theme={theme}
+            density={density}
+            onOpenMenu={() => setMenuOpen(true)}
+            onOpenPalette={openPalette}
+            onToggleTheme={() => runCommand("toggleTheme")}
+            onToggleDensity={() => runCommand("toggleDensity")}
+          />
           <ModalSheet open={menuOpen} onClose={closeMenu} label={t("navLabel")} edge="start" fullHeight>
             <AdminSidebar user={user} groups={groups} active={area} badges={badges} collapsed={collapsed} onToggleGroup={toggleGroup} onNavigate={closeMenu} onSignOut={() => setConfirmingLeave(true)} onOpenPalette={openPalette} />
           </ModalSheet>
 
-          <main className="flex min-w-0 flex-1 flex-col gap-[18px] px-4 pb-10 pt-6 md:px-7">
+          <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 pb-12 pt-5 md:px-7">
             {allowed ? <Suspense fallback={null}>{children}</Suspense> : <Forbidden withStoreLink={false} />}
           </main>
         </div>

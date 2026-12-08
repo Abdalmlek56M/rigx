@@ -22,8 +22,8 @@ export function CartLineRow({ line }: { line: CartLine }) {
   const countable = line.condition !== "Used" && line.maxQuantity > 1;
 
   return (
-    <li className="relative flex gap-3 border-b border-line py-4 last:border-b-0">
-      <span className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-control border border-line bg-paper">
+    <li className="relative flex gap-3 rounded-[16px] bg-surface p-3 ring-1 ring-line">
+      <span className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-sunken ring-1 ring-line">
         {line.thumbnailStorageKey ? (
           // eslint-disable-next-line @next/next/no-img-element -- media is served by the API through the same-origin rewrite
           <img src={mediaUrl(line.thumbnailStorageKey)} alt="" className="product-photo h-full w-full object-cover" />
@@ -36,7 +36,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
         <div className="flex flex-wrap items-center gap-1.5">
           {line.condition ? <ConditionBadge condition={line.condition} /> : null}
           {line.warrantyLabel ? (
-            <span className="inline-flex h-6 items-center gap-1 rounded-full border border-line bg-paper px-2 text-xs font-semibold text-ink-muted">
+            <span className="inline-flex h-6 items-center gap-1 rounded-full bg-sunken px-2 text-xs font-semibold text-ink-muted ring-1 ring-line">
               <span aria-hidden="true" className="inline-flex text-orange-text"><ShieldIcon size={12} /></span>
               {line.warrantyLabel}
             </span>
@@ -56,7 +56,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
           ) : (
             <span className="text-xs text-ink-muted">{t("onePiece")}</span>
           )}
-          <b className="text-[15px] tabular-nums">{formatEgp(line.unitPrice * line.quantity, locale)}</b>
+          <b className="type-figure text-[16px]">{formatEgp(line.unitPrice * line.quantity, locale)}</b>
         </div>
       </div>
       <IconButton

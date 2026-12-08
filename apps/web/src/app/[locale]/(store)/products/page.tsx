@@ -12,7 +12,6 @@ import { Pagination } from "@/features/catalog/Pagination";
 import { RequestPartBanner } from "@/features/catalog/RequestPartBanner";
 import { catalogTitle } from "@/features/catalog/catalog-title";
 import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorBlock } from "@/components/ui/ErrorBlock";
 import { SearchIcon } from "@/components/ui/icons";
@@ -70,10 +69,10 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   const { storefront, state, category, brand } = await resolve(searchParams);
   const result = await loadItems(toApiQuery(state, { categoryId: category?.id ?? null, brandId: brand?.id ?? null }, storefront.showSoldOut));
   const queryKey = toSearchParams({ ...state, page: 1 }).toString();
-  const panel = (idPrefix: string) => (
+  const panel = (idPrefix: "side" | "sheet") => (
     <FilterPanel
       state={state} tree={storefront.categoryTree} brands={storefront.brands} categoryId={category?.id ?? null}
-      showSoldOut={storefront.showSoldOut} idPrefix={idPrefix}
+      showSoldOut={storefront.showSoldOut} idPrefix={idPrefix} titled={idPrefix === "side"}
     />
   );
 
@@ -87,8 +86,8 @@ export default async function ProductsPage({ params, searchParams }: Props) {
         counts={result?.counts ?? { new: 0, used: 0 }}
       />
       <section className="flex shell items-start gap-7 pb-16">
-        <aside aria-label={t("filters.panelLabel")} className="hidden w-[272px] shrink-0 self-start lg:block">
-          <Card padding="sm">{panel("side")}</Card>
+        <aside aria-label={t("filters.panelLabel")} className="hidden w-[280px] shrink-0 self-start lg:sticky lg:top-24 lg:block">
+          <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface p-4 shadow-soft [scrollbar-width:thin]">{panel("side")}</div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <CatalogToolbar state={state} tree={storefront.categoryTree} brands={storefront.brands} total={result?.total ?? 0} panel={panel("sheet")} queryKey={queryKey} />
@@ -102,7 +101,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
               action={<ButtonLink href="/products" variant="secondary">{t("empty.clear")}</ButtonLink>}
             />
           ) : (
-            <ul className={`m-0 grid list-none gap-3 p-0 md:gap-4 2xl:gap-5 ${state.view === "list" ? "grid-cols-1" : ITEM_GRID_CLASS}`}>
+            <ul className={`reveal-kids m-0 grid list-none gap-3 p-0 md:gap-4 2xl:gap-5 ${state.view === "list" ? "grid-cols-1" : ITEM_GRID_CLASS}`}>
               {result.items.map((item) => (
                 <li key={item.code} className="flex">
                   <ItemCard item={item} layout={state.view} />

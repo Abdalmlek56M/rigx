@@ -78,10 +78,10 @@
 
 .bp-part[data-state="filled"] {
   fill: var(--bp-part-fill);
-  stroke: var(--pc-steel-400);
-  stroke-width: 1;
+  stroke: var(--pc-steel-300);
+  stroke-width: 1.1;
   stroke-dasharray: none;
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--pc-black) 55%, transparent)) drop-shadow(0 0 2px var(--bp-soft-glow));
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--pc-black) 65%, transparent)) drop-shadow(0 0 3px var(--bp-soft-glow));
 }
 
 /* The case is always a real case (an empty builder still shows a PC); choosing one lights its edge. */

@@ -1,5 +1,7 @@
 # Code architecture audit (22 Nov 2026)
 
+> Snapshot; some items here are done. Current status: `docs/05-roadmap.md` and `docs/checkpoints/4.13-redesign.md`.
+
 Method: measured the repository against `docs/04-engineering-standards.md` (file and method size, rules in the right layer, no duplication, no magic strings, tests). Production C# only (migrations, `obj`, `bin` excluded) and `apps/web/src`. Numbers come from scripts run on `main` at commit df6dbd2; method length is approximate (members at class level, found by braces). Nothing was changed by this audit.
 
 ## Verdict

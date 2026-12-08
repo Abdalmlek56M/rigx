@@ -38,7 +38,7 @@ export function CartDrawer({ whatsAppNumber, freeShippingMinimum }: { whatsAppNu
           </div>
         ) : (
           <>
-            <ul className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-2">
+            <ul className="m-0 flex min-h-0 flex-1 list-none flex-col gap-2.5 overflow-y-auto overflow-x-hidden overscroll-contain bg-sunken/60 px-4 py-3">
               {lines.map((line) => (
                 <CartLineRow key={`${line.code}:${line.priceOption}`} line={line} />
               ))}

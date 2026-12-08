@@ -63,27 +63,27 @@ export function CodeStep({ email, resendAfterSeconds, sentAt, busy, error, codeD
         />
       </label>
       {error ? <p role="alert" className="m-0 text-sm font-bold text-error-text">{error}</p> : null}
+      <label className="flex cursor-pointer items-center gap-2.5 rounded-control border border-line bg-paper/65 px-3.5 py-2.5 text-[13px] font-medium transition-colors hover:border-input-line">
+        <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-4 w-4 accent-orange" />
+        <span>{t("remember")}</span>
+      </label>
       <Button type="submit" variant="accent" loading={busy} disabled={code.length < 6 || codeDead} className="w-full">
         {busy ? t("submitting") : t("submit")}
       </Button>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line/70 pt-2 text-[13px]">
         {secondsLeft > 0 ? (
           <span className="text-ink-muted">
             {t.rich("resendIn", { time: () => <bdi dir="ltr" className="font-mono">{formatCountdown(secondsLeft)}</bdi> })}
           </span>
         ) : (
-          <button type="button" onClick={resend} disabled={busy} className="min-h-11 font-bold text-orange-text">
+          <button type="button" onClick={resend} disabled={busy} className="min-h-10 font-bold text-orange-text hover:underline">
             {t("resend")}
           </button>
         )}
-        <button type="button" onClick={onChangeEmail} className="ms-auto min-h-11 font-bold text-orange-text">
+        <button type="button" onClick={onChangeEmail} className="ms-auto min-h-10 font-bold text-orange-text hover:underline">
           {t("changeEmail")}
         </button>
       </div>
-      <label className="flex items-center gap-2 text-[13px]">
-        <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-4 w-4 accent-orange" />
-        {t("remember")}
-      </label>
     </form>
   );
 }

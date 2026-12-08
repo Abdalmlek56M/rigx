@@ -59,9 +59,9 @@ export function FloatingContact({ links }: { links: ContactLink[] }) {
         aria-expanded={open}
         aria-controls="floating-contact-menu"
         onClick={() => setOpen((value) => !value)}
-        className={`wa-fab relative flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_10px_28px_-6px_rgba(31,168,85,.55)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_14px_32px_-6px_rgba(31,168,85,.7)] ${open ? "" : "wa-pulse"}`}
+        className={`wa-fab relative flex h-12 w-12 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_10px_28px_-6px_rgba(31,168,85,.55)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_14px_32px_-6px_rgba(31,168,85,.7)] md:h-14 md:w-14 ${open ? "" : "wa-pulse"}`}
       >
-        <span key={open ? "close" : "open"} className="icon-swap flex">{open ? <CloseIcon size={22} /> : <WhatsAppIcon size={28} />}</span>
+        <span key={open ? "close" : "open"} className="icon-swap flex">{open ? <CloseIcon size={21} /> : <WhatsAppIcon size={25} />}</span>
       </button>
     </div>
   );

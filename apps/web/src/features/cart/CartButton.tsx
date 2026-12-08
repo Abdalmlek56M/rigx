@@ -12,7 +12,7 @@ export function CartButton() {
   const { count, open } = useCart();
 
   return (
-    <button type="button" aria-label={t("buttonAria", { count })} aria-haspopup="dialog" onClick={open} className={`relative ${HEADER_ICON_BUTTON} border border-line bg-paper xl:ps-3 xl:pe-4`}>
+    <button type="button" aria-label={t("buttonAria", { count })} aria-haspopup="dialog" onClick={open} className={`relative ${HEADER_ICON_BUTTON} bg-carbon text-on-carbon shadow-[0_8px_18px_-10px_rgba(10,14,27,0.6)] hover:bg-carbon-hover hover:text-on-carbon xl:ps-3.5 xl:pe-4`}>
       <CartIcon />
       <span className="hidden text-sm font-bold xl:inline">{t("title")}</span>
       {count > 0 ? <CountBadge key={count}>{count > 99 ? "99+" : count}</CountBadge> : null}

@@ -10,7 +10,7 @@ RIGX is a live PC hardware store (https://rigxhardware.com). Claude (Opus) is th
 You run in your own folder (a `git worktree` on branch `deepseek/NN-*`), never in Claude's main folder.
 
 ## Stack
-- API: .NET 10 modular monolith in `src/Modules/*` (vertical slices, rules in Domain, `Result` errors). PostgreSQL 17, EF Core migrations per module.
+- API: .NET 10 modular monolith in `src/Modules/*` (vertical slices, rules in Domain, `AppException` errors per `docs/02-architecture.md` decision 10). PostgreSQL 17, EF Core migrations per module.
 - Web: Next.js 16 + next-intl in `apps/web`. Arabic is the default locale; every string lives in `apps/web/messages/ar.json` and `en.json`. Never hard-code text.
 - Admin UI kit: `apps/web/src/features/admin/kit/`. Reuse it (Button, fields, dialogs). Do not make new look-alike components.
 

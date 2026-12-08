@@ -30,19 +30,25 @@ export function PaymentStatusBadge({ status }: { status: string }) {
 }
 
 /** The status filter as a segmented control (All + every status). */
-export function OrderTabs({ active, onChange }: { active: string; onChange: (status: string) => void }) {
+export function OrderTabs({ active, counts, onChange }: { active: string; counts: Partial<Record<OrderStatus, number>>; onChange: (status: string) => void }) {
   const t = useTranslations("admin.orders");
   const tabs: ("" | OrderStatus)[] = ["", ...ORDER_STATUSES];
   return (
-    <div role="group" aria-label={t("tabsLabel")} className="flex max-w-full flex-wrap gap-1 rounded-card border border-line bg-surface p-1">
-      {tabs.map((status) => (
-        <button
-          key={status || "all"} type="button" aria-pressed={active === status} onClick={() => onChange(status)}
-          className={`flex h-10 items-center whitespace-nowrap rounded-control px-3.5 text-[13px] ${active === status ? "bg-carbon font-bold text-on-carbon" : "font-medium hover:bg-line"}`}
-        >
-          {t(`statuses.${status || "All"}`)}
-        </button>
-      ))}
+    <div role="group" aria-label={t("tabsLabel")} className="flex max-w-full flex-wrap gap-1.5 rounded-card border border-line bg-surface p-1.5 shadow-soft">
+      {tabs.map((status) => {
+        const current = active === status;
+        const count = status ? counts[status] : undefined;
+        const tone = current ? "bg-white/20 text-on-carbon" : status === "New" ? "bg-flame text-white" : "bg-sunken text-ink";
+        return (
+          <button
+            key={status || "all"} type="button" aria-pressed={current} onClick={() => onChange(status)}
+            className={`flex h-9 items-center gap-2 whitespace-nowrap rounded-control px-3.5 text-[13px] transition-colors ${current ? "surface-strong font-bold shadow-soft" : "font-medium text-ink-muted hover:bg-paper hover:text-ink"}`}
+          >
+            {t(`statuses.${status || "All"}`)}
+            {count ? <span className={`badge-pop flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-bold ${tone}`}>{count}</span> : null}
+          </button>
+        );
+      })}
     </div>
   );
 }

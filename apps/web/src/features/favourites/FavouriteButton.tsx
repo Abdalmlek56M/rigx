@@ -7,7 +7,17 @@ import { HeartIcon } from "@/components/ui/icons";
 import { favouriteStore } from "./favourite-store";
 
 /** The heart on a product card or page: pressed when the item is in the favourites; a failed save flips back and says so. */
-export function FavouriteButton({ code, modelName, className = "" }: { code: string; modelName: string; className?: string }) {
+export function FavouriteButton({
+  code,
+  modelName,
+  tipSide,
+  className = ""
+}: {
+  code: string;
+  modelName: string;
+  tipSide?: "top" | "start";
+  className?: string;
+}) {
   const t = useTranslations("favourites");
   const codes = useSyncExternalStore(favouriteStore.subscribe, favouriteStore.getSnapshot, favouriteStore.getServerSnapshot);
   const [failed, setFailed] = useState(false);
@@ -24,6 +34,8 @@ export function FavouriteButton({ code, modelName, className = "" }: { code: str
     <IconButton
       icon={Heart}
       label={t(saved ? "remove" : "add", { item: modelName })}
+      tip={t("title")}
+      tipSide={tipSide}
       variant="secondary"
       aria-pressed={saved}
       onClick={toggle}

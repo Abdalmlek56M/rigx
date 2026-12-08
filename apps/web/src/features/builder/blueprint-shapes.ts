@@ -78,14 +78,19 @@ const BOARDS: Readonly<Record<BoardSize, { part: Shape; details: readonly Shape[
   atx: {
     part: rect(98, 104, 156, 184, 6),
     details: [
-      // The power-stage heatsink, the rear I/O shield, two expansion slots, the chipset, an M.2 socket, screws and a few traces.
+      // Power-stage VRM heatsink, top VRM block, rear I/O shield, 24-pin ATX header, reinforced PCIe armor, chipset, M.2 armor, CMOS battery, screws & traces.
       ...VRM,
+      rect(124, 106, 56, 10, 2, "chip"),
       rect(246, 108, 6, 56, 1, "chip"),
+      rect(244, 170, 6, 22, 1, "chip"),
+      rect(106, 200, 76, 4, 1, "chip"),
       path("M106 234h124M106 262h124"),
       rect(222, 244, 24, 22, 2, "chip"),
-      rect(108, 250, 40, 9, 2, "chip"),
-      path("M126 176L126 190L134 196M236 176L236 190", "trace"),
-      ...screws([[106, 282], [246, 282], [246, 176], [106, 180]])
+      rect(225, 253, 18, 3, 1, "led"),
+      rect(108, 250, 44, 9, 2, "chip"),
+      circle(176, 242, 4.5, "hub"),
+      path("M126 176L126 190L134 196M236 176L236 190M152 176L152 188L164 194", "trace"),
+      ...screws([[106, 282], [246, 282], [246, 176], [106, 180], [106, 108]])
     ],
     label: { x: 160, y: 277 }
   },
@@ -93,19 +98,25 @@ const BOARDS: Readonly<Record<BoardSize, { part: Shape; details: readonly Shape[
     part: rect(98, 104, 156, 150, 6),
     details: [
       ...VRM,
+      rect(124, 106, 56, 10, 2, "chip"),
       rect(246, 108, 6, 56, 1, "chip"),
+      rect(244, 170, 6, 20, 1, "chip"),
+      rect(106, 200, 76, 4, 1, "chip"),
       path("M106 236h110"),
       rect(224, 234, 22, 16, 2, "chip"),
-      rect(108, 241, 28, 8, 2, "chip"),
+      rect(108, 241, 32, 8, 2, "chip"),
+      circle(176, 238, 4, "hub"),
       path("M126 176L126 190L134 196M236 176L236 190", "trace"),
-      ...screws([[106, 248], [246, 248], [246, 176], [106, 180]])
+      ...screws([[106, 248], [246, 248], [246, 176], [106, 180], [106, 108]])
     ],
     label: { x: 228, y: 247 }
   },
   itx: {
     part: rect(120, 104, 134, 124, 6),
     details: [
+      rect(126, 106, 50, 9, 2, "chip"),
       rect(246, 108, 6, 56, 1, "chip"),
+      rect(244, 168, 6, 18, 1, "chip"),
       rect(168, 179, 22, 10, 2, "chip"),
       path("M236 176L236 190", "trace"),
       ...screws([[124, 224], [250, 224], [124, 108]])
@@ -125,18 +136,23 @@ const ANTENNAS: readonly Shape[] = [
 
 function shell(caseFans: number): Shape[] {
   return [
-    // Feet, the dark back wall with three cable grommets beside the board, the top vents, the fan frames,
-    // the fans that come with the case (they light and turn with it), the power-supply shroud and the rear expansion covers.
+    // Feet, front airflow mesh bezel, top I/O power LED, dark back wall with three cable grommets, top vents, fan frames,
+    // case fans, PSU shroud with ARGB accent strip, and rear PCIe expansion covers.
     rect(46, 352, 40, 8, 3, "shell"),
     rect(234, 352, 40, 8, 3, "shell"),
+    rect(24, 32, 6, 250, 2, "shroud"),
+    path("M25 46h4M25 62h4M25 78h4M25 94h4M25 110h4M25 126h4M25 142h4M25 158h4M25 174h4M25 190h4M25 206h4M25 222h4M25 238h4M25 254h4M25 270h4", "vent"),
+    circle(48, 18, 1.8, "led"),
+    rect(56, 17, 16, 2, 1, "vent"),
     rect(30, 22, 260, 322, 10, "wall"),
     ...[118, 176, 236].map((y) => rect(88, y, 7, 24, 3, "hole")),
     path("M96 28h50M96 32h50M174 28h50M174 32h50", "vent"),
     ...FAN_MOUNTS.map((mount) => rect(mount.cx - mount.r - 2, mount.cy - mount.r - 2, mount.r * 2 + 4, mount.r * 2 + 4, 4, "mount")),
     ...FAN_MOUNTS.slice(0, caseFans).flatMap(({ cx, cy, r }) => fan(cx, cy, r - 2, 9)),
     rect(30, 290, 260, 54, 6, "shroud"),
-    path("M40 300h60M40 308h60M40 316h60M40 324h60M40 332h60", "vent"),
-    path("M284 188h4M284 196h4M284 204h4M284 212h4M284 220h4", "vent")
+    rect(38, 293, 96, 2, 1, "led"),
+    path("M40 302h64M40 310h64M40 318h64M40 326h64M40 334h64", "vent"),
+    path("M284 188h4M284 196h4M284 204h4M284 212h4M284 220h4M284 228h4", "vent")
   ];
 }
 
@@ -155,13 +171,14 @@ export const GLASS: readonly Shape[] = [
 function cooler(layout: PcLayout): SlotDrawing {
   if (layout.cooler === "liquid") {
     return {
-      // The pump on the processor with its lit ring, two tubes up to the radiator under the top, and the radiator's own fans.
+      // The pump on the processor with its infinity lit ring, two braided tubes up to the radiator under the top, and the radiator's own fans.
       pieces: [
         {
           parts: [circle(SOCKET.cx, SOCKET.cy, 20)],
           details: [
             circle(SOCKET.cx, SOCKET.cy, 15, "ring"),
-            circle(SOCKET.cx, SOCKET.cy, 6, "hub"),
+            circle(SOCKET.cx, SOCKET.cy, 9.5, "ring"),
+            circle(SOCKET.cx, SOCKET.cy, 5, "hub"),
             path("M138 123C132 100 114 92 110 54M146 121C142 98 124 90 120 54", "tube"),
             rect(98, 38, 152, 14, 3, "chip"),
             fins(102, 246, 41, 49, 2.5),
@@ -173,12 +190,20 @@ function cooler(layout: PcLayout): SlotDrawing {
     };
   }
   return {
-    // A tower: the fin stack seen from the side, the fan on its front edge and the cap on top. It hides the processor, whose name is
-    // written under it.
+    // A tower: aluminum fin stack, front PWM fan housing, anodized top plate with ARGB bar, and nickel-plated heatpipe tips.
     pieces: [
       {
         parts: [rect(116, 107, 58, 68, 3)],
-        details: [fins(120, 170, 112, 170, 4), rect(108, 109, 8, 64, 2, "chip"), rect(116, 104, 58, 5, 2, "chip"), circle(145, 106.5, 1.4, "hub")]
+        details: [
+          fins(120, 170, 112, 170, 3.5),
+          rect(108, 109, 8, 64, 2, "chip"),
+          rect(116, 104, 58, 5, 2, "chip"),
+          rect(123, 105.5, 44, 1.8, 0.9, "led"),
+          circle(126, 110, 1.4, "hub"),
+          circle(136, 110, 1.4, "hub"),
+          circle(154, 110, 1.4, "hub"),
+          circle(164, 110, 1.4, "hub")
+        ]
       }
     ],
     label: { x: SOCKET.cx, y: 100 }
@@ -199,8 +224,9 @@ export function slotDrawings(layout: PcLayout): Readonly<Record<string, SlotDraw
           parts: [rect(150, 298, 132, 40, 6)],
           details: [
             ...fan(180, 318, 15, 9),
+            rect(204, 312, 68, 14, 2, "chip"),
             path("M206 304h66M206 308h66M206 332h66"),
-            // The cables to the board and to the card: they light with the supply.
+            // Sleeved power cables to motherboard & GPU.
             path("M270 298L270 270L252 252L252 190L207 190L207 196", "cable"),
             path("M262 298L262 282L242 282", "cable")
           ]
@@ -214,19 +240,29 @@ export function slotDrawings(layout: PcLayout): Readonly<Record<string, SlotDraw
       pieces: [
         {
           parts: [rect(104, 196, 142, 34, 4)],
-          // The card's fans, the power plug on the top edge, the bracket on the left and the light strip along the bottom edge.
+          // Top metal backplate, cooling fans, PCIe power connector, rear I/O bracket, heatsink fins, and ARGB light bar.
           details: [
-            ...gpuFans.xs.flatMap((cx) => fan(cx, 213, gpuFans.r, 7)),
+            rect(105, 196.5, 140, 3.5, 1, "chip"),
+            fins(110, 240, 202, 224, 4.5),
+            ...gpuFans.xs.flatMap((cx) => fan(cx, 214, gpuFans.r, 7)),
             rect(196, 192, 22, 4, 1, "chip"),
             rect(98, 198, 6, 30, 1, "chip"),
-            rect(112, 226.5, 128, 2, 1, "led")
+            rect(112, 226.2, 128, 2.4, 1.2, "led")
           ]
         }
       ],
       label: { x: 175, y: 243 }
     },
     CPU: {
-      pieces: [{ parts: [rect(SOCKET.cx - 17, SOCKET.cy - 17, 34, 34, 4)], details: [rect(SOCKET.cx - 10, SOCKET.cy - 10, 20, 20, 2, "chip")] }],
+      pieces: [
+        {
+          parts: [rect(SOCKET.cx - 17, SOCKET.cy - 17, 34, 34, 4)],
+          details: [
+            rect(SOCKET.cx - 11, SOCKET.cy - 11, 22, 22, 3, "chip"),
+            circle(SOCKET.cx, SOCKET.cy, 3.2, "hub")
+          ]
+        }
+      ],
       label: { x: SOCKET.cx, y: 186 }
     },
     COOL: cooler(layout),

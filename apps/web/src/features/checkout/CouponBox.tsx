@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, IconButton } from "@/components/ui/Button";
 import { fieldClass } from "@/components/ui/field-class";
-import { CheckIcon, CloseIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, TicketIcon } from "@/components/ui/icons";
 import { useCouponProblemText } from "@/lib/coupon-problem-text";
 import { checkCoupon } from "./coupon-api";
 
@@ -56,7 +56,7 @@ export function CouponBox({ orderTotal, phone, applied, problem, onApplied, onRe
 
   if (applied) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-control bg-paper px-3 py-2 text-sm">
+      <div className="flex items-center justify-between gap-3 rounded-[14px] bg-success-soft/70 py-1.5 ps-3 pe-1.5 text-sm ring-1 ring-success/30">
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <span aria-hidden="true" className="flex text-success"><CheckIcon size={16} /></span>
           <span className="text-ink-muted">{t("applied")}</span>
@@ -69,7 +69,10 @@ export function CouponBox({ orderTotal, phone, applied, problem, onApplied, onRe
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor="coupon-code" className="text-xs font-bold">{t("label")}</label>
+      <label htmlFor="coupon-code" className="flex items-center gap-1.5 text-xs font-bold">
+        <span aria-hidden="true" className="flex text-orange-text"><TicketIcon size={14} /></span>
+        {t("label")}
+      </label>
       <div className="flex gap-2">
         <input
           id="coupon-code" dir="ltr" value={draft} maxLength={30} autoComplete="off" placeholder={t("placeholder")}

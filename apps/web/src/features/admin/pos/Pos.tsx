@@ -132,8 +132,8 @@ export function Pos({ leadSources, governorates }: PosProps) {
             <PosPicker onAdd={(line) => setCart((current) => addToCart(current, line))} />
             <PosCart cart={cart} below={below} errors={errors} onChange={setCart} />
             <PosCustomer form={form} set={set} errors={errors} onPick={(customer) => setForm((current) => withCustomer(current, customer))} />
-            <PosDelivery form={form} set={set} errors={errors} governorates={governorates} leadSources={leadSources} />
             <PosPayments form={form} set={set} errors={errors} total={total} />
+            <PosDelivery form={form} set={set} errors={errors} governorates={governorates} leadSources={leadSources} />
           </div>
           <PosSummary
             lineCount={cart.length} preview={priced ? preview : null} previewError={priced ? previewError : null}

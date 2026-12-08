@@ -169,14 +169,33 @@ public static class BuilderRules
         return new BuilderCheck(issues, estimate, capacity);
     }
 
+    private static readonly string[] FallbackWattKeys = ["Wattage", "wattage", "TDP", "tdp"];
+
     /// <summary>Estimate = sum of <c>power_w</c> × quantity of every part except the power supply; capacity = the supply's own value.</summary>
     public static (decimal? Estimate, decimal? Capacity) Power(IReadOnlyList<BuilderPart> parts)
     {
         decimal? estimate = null;
         foreach (var part in parts.Where(part => part.Slot != BuilderSlot.Psu))
-            if (Number(part, BuilderSpecKey.PowerWatts) is decimal watts) estimate = (estimate ?? 0m) + watts * part.Quantity;
+            if (PowerWatts(part) is decimal watts) estimate = (estimate ?? 0m) + watts * part.Quantity;
         var psu = parts.FirstOrDefault(part => part.Slot == BuilderSlot.Psu);
-        return (estimate, psu is null ? null : Number(psu, BuilderSpecKey.PowerWatts));
+        return (estimate, psu is null ? null : PowerWatts(psu));
+    }
+
+    private static decimal? PowerWatts(BuilderPart part)
+    {
+        if (WattsNumber(part, BuilderSpecKey.PowerWatts) is decimal exact) return exact;
+        foreach (var key in FallbackWattKeys)
+            if (WattsNumber(part, key) is decimal fallback) return fallback;
+        return null;
+    }
+
+    private static decimal? WattsNumber(BuilderPart part, string key)
+    {
+        if (!part.Specs.TryGetValue(key, out var raw) || string.IsNullOrWhiteSpace(raw)) return null;
+        var trimmed = raw.AsSpan().Trim();
+        if (trimmed.EndsWith("W", StringComparison.OrdinalIgnoreCase)) trimmed = trimmed[..^1].TrimEnd();
+        else if (trimmed.EndsWith("واط", StringComparison.Ordinal)) trimmed = trimmed[..^3].TrimEnd();
+        return decimal.TryParse(trimmed, NumberStyles.Number, CultureInfo.InvariantCulture, out var number) && number > 0m ? number : null;
     }
 
     /// <summary>Same key on two parts: compatible when their value lists share at least one value ("AM4, AM5" fits "AM4").</summary>

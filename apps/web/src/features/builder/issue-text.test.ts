@@ -19,8 +19,8 @@ describe("describeIssue", () => {
     });
   });
   it("maps every code the list shows", () => {
-    const keys = ["SpecMismatch", "OverLimit"].map((code) => describeIssue(issue({ code }), slots, specs).key);
-    assert.deepEqual(keys, ["specMismatch", "overLimit"]);
+    const keys = ["SpecMismatch", "OverLimit", "PowerOverCapacity", "PowerNearCapacity"].map((code) => describeIssue(issue({ code }), slots, specs).key);
+    assert.deepEqual(keys, ["specMismatch", "overLimit", "powerOverCapacity", "powerNearCapacity"]);
   });
   it("uses generic for unknown codes and warnings are not conflicts", () => {
     const text = describeIssue(issue({ code: "Whatever", level: "Warning" }), slots, specs);

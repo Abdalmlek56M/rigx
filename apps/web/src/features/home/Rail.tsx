@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronStartIcon } from "@/components/ui/icons";
+import { SECTION_PANEL, SectionHead } from "@/components/ui/SectionHead";
 
 /** Milliseconds between automatic steps; the rail stands still while the visitor hovers, touches, drags or focuses it. */
 const AUTO_STEP_MS = 3500;
@@ -11,6 +12,8 @@ const DRAG_THRESHOLD = 6;
 
 interface RailProps {
   title: string;
+  /** The icon element (size 22) in the section head's flame tile. */
+  icon: ReactNode;
   /** Optional link beside the arrows (e.g. "شوف الكل"). */
   action?: ReactNode;
   /** Step forward on its own (off under reduced motion). */
@@ -24,7 +27,7 @@ interface RailProps {
  * A horizontal home rail of `<li>` cards: swipe on touch, drag with the mouse, arrows and keyboard. Scroll-snap settles
  * the cards after a drag; a drag never opens the card it started on. Auto-advance pauses on hover, touch, focus or a hidden tab.
  */
-export function Rail({ title, action, autoAdvance = false, arrowsOnMobile = false, children }: RailProps) {
+export function Rail({ title, icon, action, autoAdvance = false, arrowsOnMobile = false, children }: RailProps) {
   const t = useTranslations("home.rail");
   const track = useRef<HTMLUListElement>(null);
   const paused = useRef(false);
@@ -115,33 +118,31 @@ export function Rail({ title, action, autoAdvance = false, arrowsOnMobile = fals
   const release = () => {
     paused.current = false;
   };
-  const arrow = "press flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-soft transition-[opacity,border-color,color] hover:border-orange hover:text-orange-text disabled:pointer-events-none disabled:bg-paper disabled:text-muted disabled:shadow-none";
+  const arrow = "press flex size-10 items-center justify-center rounded-full bg-sunken text-ink ring-1 ring-line transition-[background-color,color,box-shadow] hover:bg-flame hover:text-white hover:ring-transparent hover:shadow-[0_8px_18px_-10px_var(--orange-glow)] disabled:pointer-events-none disabled:bg-transparent disabled:text-muted";
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label={title}
-      className="flex shell flex-col gap-5 pb-6 pt-10 md:pt-14"
+      className="shell pt-5 md:pt-7"
       onPointerEnter={hold}
       onPointerLeave={release}
       onFocus={hold}
       onBlur={release}
       onTouchStart={hold}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="m-0 type-display-title title-hook">{title}</h2>
-        <div className="ms-auto flex items-center gap-3">
-          {action}
-          <div className={`flex gap-2 ${arrowsOnMobile ? "" : "max-sm:hidden"}`} dir="ltr">
-            <button type="button" aria-label={t("scrollLeft")} disabled={!edges.left} onClick={() => step("left")} className={arrow}>
-              <ChevronStartIcon size={18} />
-            </button>
-            <button type="button" aria-label={t("scrollRight")} disabled={!edges.right} onClick={() => step("right")} className={arrow}>
-              <span className="flex -scale-x-100"><ChevronStartIcon size={18} /></span>
-            </button>
-          </div>
+      <div className={SECTION_PANEL}>
+      <SectionHead icon={icon} title={title}>
+        {action}
+        <div className={`flex gap-1.5 ${arrowsOnMobile ? "" : "max-sm:hidden"}`} dir="ltr">
+          <button type="button" aria-label={t("scrollLeft")} disabled={!edges.left} onClick={() => step("left")} className={arrow}>
+            <ChevronStartIcon size={18} />
+          </button>
+          <button type="button" aria-label={t("scrollRight")} disabled={!edges.right} onClick={() => step("right")} className={arrow}>
+            <span className="flex -scale-x-100"><ChevronStartIcon size={18} /></span>
+          </button>
         </div>
-      </div>
+      </SectionHead>
       <ul
         ref={track}
         onScroll={update}
@@ -159,6 +160,7 @@ export function Rail({ title, action, autoAdvance = false, arrowsOnMobile = fals
       >
         {children}
       </ul>
+      </div>
     </section>
   );
 }

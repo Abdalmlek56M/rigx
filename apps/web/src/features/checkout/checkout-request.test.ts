@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { CartLine } from "../cart/cart-rules.ts";
-import { EMPTY_FORM, FIELD_ORDER, joinFieldNames, toCheckoutRequest, toOrderLines, validateCheckout, type CheckoutFormState, type FieldKey } from "./checkout-request.ts";
+import { EMPTY_FORM, FIELD_ORDER, joinFieldNames, sectionsDone, toCheckoutRequest, toOrderLines, validateCheckout, type CheckoutFormState, type FieldKey } from "./checkout-request.ts";
 
 const item = (overrides: Partial<CartLine> = {}): CartLine => ({
   kind: "Item", code: "RX-0001", modelName: "Ryzen 5 5600", condition: "New", warrantyLabel: null, thumbnailStorageKey: null,
@@ -97,5 +97,20 @@ describe("missing field names", () => {
     assert.equal(joinFieldNames(["phone", "governorate"], names), "رقم الهاتف، المحافظة");
     assert.equal(joinFieldNames([], names), "");
     assert.equal(FIELD_ORDER[0], "name");
+  });
+});
+
+describe("sectionsDone", () => {
+  it("ticks every section of a form that can be sent", () => {
+    assert.deepEqual(sectionsDone(valid()), { customer: true, fulfillment: true, payment: true });
+  });
+
+  it("leaves a section open while one of its fields is missing or wrong", () => {
+    assert.deepEqual(sectionsDone(valid({ phone: "123", street: " ", paymentMethod: null })), { customer: false, fulfillment: false, payment: false });
+    assert.equal(sectionsDone(valid({ email: "a@b.co", emailConfirm: "x@b.co" })).customer, false);
+  });
+
+  it("needs no address for pickup", () => {
+    assert.equal(sectionsDone(valid({ fulfillment: "Pickup", governorate: "", area: "", street: "" })).fulfillment, true);
   });
 });

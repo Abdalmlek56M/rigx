@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
 import { useTranslations } from "next-intl";
 import { cardClass } from "@/components/ui/Card";
-import { ChevronStartIcon, GearIcon, InboxIcon, SwapIcon, ThermometerIcon, WrenchIcon } from "@/components/ui/icons";
+import { SECTION_MORE_LINK, SECTION_PANEL, SectionHead } from "@/components/ui/SectionHead";
+import { ChevronStartIcon, GearIcon, HeadsetIcon, InboxIcon, SwapIcon, ThermometerIcon, WrenchIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 
 interface Service {
@@ -41,25 +42,31 @@ function ExampleGauge({ label }: { label: string }) {
   );
 }
 
-/** Four service teasers, each opening its own part of the services page. The swap icon turns on hover; the maintenance card runs hot and cools on hover. */
+/** "مركز الخدمة": four service teasers in one panel, each opening its own part of the services page. The swap icon turns on hover; the maintenance card runs hot and cools on hover. */
 export function ServiceCards() {
   const t = useTranslations("home.services");
   return (
-    <section className="shell py-12 md:py-16">
-      <h2 className="sr-only">{t("title")}</h2>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5 p-0">
+    <section className="shell pt-5 md:pt-7">
+      <div className={SECTION_PANEL}>
+      <SectionHead icon={<HeadsetIcon size={22} />} title={t("title")}>
+        <Link href="/services" className={SECTION_MORE_LINK}>
+          {t("seeAll")}
+          <span aria-hidden="true" className="flex ltr:-scale-x-100"><ChevronStartIcon size={16} /></span>
+        </Link>
+      </SectionHead>
+      <ul className="reveal-kids m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-3 p-0">
         {SERVICES.map((service) => {
           const ServiceIcon = service.icon;
           return (
             <li key={service.key} className="flex">
               <Link href={service.href} className={`${cardClass({ padding: "md", interactive: true })} path-tile h-full w-full gap-3 ${service.heat ? "heat-card" : ""}`}>
                 <span className="flex items-center justify-between">
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-full ${service.heat ? "heat-icon" : "bg-orange-soft text-orange-text"}`}>
+                  <span className={`flex size-11 items-center justify-center rounded-[13px] ${service.heat ? "heat-icon" : "bg-orange-soft text-orange-text"}`}>
                     <span className={service.turns ? "swap-icon flex" : "flex"}><ServiceIcon size={20} /></span>
                   </span>
                   <span aria-hidden="true" className="path-arrow flex text-muted ltr:-scale-x-100"><ChevronStartIcon size={20} /></span>
                 </span>
-                <b className="text-lg">{t(`${service.key}.title`)}</b>
+                <b className="font-display text-[21px] leading-tight font-extrabold">{t(`${service.key}.title`)}</b>
                 <span className="text-sm leading-[1.6] text-ink-muted">{t(`${service.key}.body`)}</span>
                 {service.heat ? <ExampleGauge label={t("maintain.example")} /> : null}
               </Link>
@@ -67,6 +74,7 @@ export function ServiceCards() {
           );
         })}
       </ul>
+      </div>
     </section>
   );
 }

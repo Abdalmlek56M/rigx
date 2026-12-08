@@ -107,9 +107,10 @@ internal sealed partial class PreviewDemoSeeder
         {
             var storeInfo = admin.StoreInfo with
             {
-                PickupAddress = "شارع البيطاش الرئيسي، العجمي، الإسكندرية",
-                PickupHours = "كل يوم من 12 الظهر لـ 10 بالليل",
-                PickupInstructions = "كلّمنا قبل ما تيجي عشان نجهّز الطلب."
+                PickupAddress = "أبو يوسف، العجمي، الإسكندرية",
+                PickupHours = "يوميًا من 12 ظهرًا حتى 10 مساءً",
+                WhatsAppHours = "يوميًا من 12 ظهرًا حتى 10 مساءً",
+                PickupInstructions = "تواصل معنا قبل الحضور لتجهيز طلبك مسبقًا."
             };
             admin = await settings.UpdateSectionAsync(storeInfo, admin.RowVersion, ownerId, cancellationToken);
         }

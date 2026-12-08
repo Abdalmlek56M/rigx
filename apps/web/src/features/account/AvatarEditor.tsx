@@ -39,24 +39,34 @@ export function AvatarEditor({ user }: { user: SessionUser }) {
     if (input.current) input.current.value = "";
   }
 
+  const tp = useTranslations("account.profile");
+
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full surface-strong text-xl font-bold">
-        {user.avatarStorageKey ? (
-          // eslint-disable-next-line @next/next/no-img-element -- media is served by the API through the same-origin rewrite
-          <img src={mediaUrl(user.avatarStorageKey)} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span aria-hidden="true">{initials(user.fullName || user.email)}</span>
-        )}
-      </span>
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-paper/65 p-4">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-soft text-xl font-bold text-orange-text ring-2 ring-orange/30 shadow-soft">
+          {user.avatarStorageKey ? (
+            // eslint-disable-next-line @next/next/no-img-element -- media is served by the API through the same-origin rewrite
+            <img src={mediaUrl(user.avatarStorageKey)} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span aria-hidden="true">{initials(user.fullName || user.email)}</span>
+          )}
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <b className="truncate text-base text-ink">{user.fullName || user.email}</b>
+          <span dir="ltr" className="truncate text-start font-mono text-xs text-ink-muted">{user.email}</span>
+          <span className="text-xs text-ink-muted">{tp("avatarHint")}</span>
+        </div>
+      </div>
+
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap gap-2">
-          <label className={`${buttonClass({ variant: "secondary" })} cursor-pointer`}>
+          <label className={`${buttonClass({ variant: "secondary", size: "sm" })} cursor-pointer`}>
             {user.avatarStorageKey ? t("change") : t("upload")}
             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(event) => pick(event.target.files?.[0])} className="sr-only" />
           </label>
           {user.avatarStorageKey ? (
-            <Button type="button" variant="danger" loading={busy} onClick={() => void run(() => unwrap(browserApi().DELETE("/api/v1/identity/profile/avatar")))}>
+            <Button type="button" variant="danger" size="sm" loading={busy} onClick={() => void run(() => unwrap(browserApi().DELETE("/api/v1/identity/profile/avatar")))}>
               {t("remove")}
             </Button>
           ) : null}

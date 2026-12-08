@@ -33,6 +33,19 @@ export function paymentStatusKey(status: string): PaymentStatus {
 
 const isClosed = (order: Pick<Order, "status">) => order.status === "Completed" || order.status === "Cancelled";
 
+/** The statuses whose tab shows how many orders wait in it (closed ones are an archive, not a queue). */
+export const COUNTED_STATUSES: readonly OrderStatus[] = ["New", "Confirmed", "Preparing", "Shipped", "Delivered"];
+
+/** How many of the listed orders are in each counted status (the numbers on the status tabs). */
+export function statusCounts(orders: readonly Pick<Order, "status">[]): Partial<Record<OrderStatus, number>> {
+  const counts: Partial<Record<OrderStatus, number>> = {};
+  for (const order of orders) {
+    const status = orderStatusKey(order.status);
+    if (COUNTED_STATUSES.includes(status)) counts[status] = (counts[status] ?? 0) + 1;
+  }
+  return counts;
+}
+
 /** The steps shown above the order: a pickup order skips Shipped. */
 export function orderTrail(order: Pick<Order, "fulfillmentMethod">): OrderStatus[] {
   return order.fulfillmentMethod === "Delivery"

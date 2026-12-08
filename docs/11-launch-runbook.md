@@ -95,6 +95,7 @@ nano /srv/rigx/app/deploy/.env
 (`Ctrl+O` Enter للحفظ، `Ctrl+X` للخروج.)
 
 ## 5. Gmail: باسورد التطبيقات
+ملحوظة: الإيميل دلوقتي بيتبعت من Brevo من 24 نوفمبر 2026 (شوف `docs/checkpoints/4.11-phase-g-launch.md`). خطوات Gmail دي احتياطي بس.
 1. ادخل بحساب `rigxhardware@gmail.com` على myaccount.google.com ← **Security** (الأمان).
 2. **2-Step Verification** لازم تبقى **On**. لو مقفولة شغّلها برقم موبايلك.
 3. في خانة البحث فوق اكتب **App passwords** وافتحها ← الاسم `RIGX server` ← Create.

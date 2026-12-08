@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Mono, Readex_Pro, Zain } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -14,17 +14,17 @@ import { siteOrigin } from "@/lib/seo/urls";
 import "../globals.css";
 import "../blueprint.css";
 
-const sans = IBM_Plex_Sans_Arabic({
+/** Text, controls and every figure (prices, counts, specs): a wide geometric face that stays calm at 12–16 px in both scripts. */
+const sans = Readex_Pro({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-plex-sans",
+  variable: "--font-ui-face",
   display: "swap"
 });
 
-/** Display face for page and section headings (h1/h2): geometric Arabic + Latin that matches the wordmark. */
-const display = Alexandria({
+/** Headings only (h1–h3, card titles, big figures in heroes): a tight, confident display face. */
+const display = Zain({
   subsets: ["arabic", "latin"],
-  weight: ["600", "700"],
+  weight: ["700", "800", "900"],
   variable: "--font-display-face",
   display: "swap"
 });
@@ -40,7 +40,7 @@ const mono = IBM_Plex_Mono({
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#17191D" }
+    { media: "(prefers-color-scheme: dark)", color: "#0D1019" }
   ],
   viewportFit: "cover"
 };
