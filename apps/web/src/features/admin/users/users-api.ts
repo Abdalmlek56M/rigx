@@ -20,9 +20,6 @@ const PAGE_SIZE = 25;
 export const fetchUsers = (query: { search?: string; isActive?: boolean; page: number }) =>
   required(unwrap(api().GET("/api/v1/admin/identity/users", { params: { query: { ...query, pageSize: PAGE_SIZE } } })));
 
-export const fetchUser = (id: string) =>
-  required(unwrap(api().GET("/api/v1/admin/identity/users/{id}", { params: { path: { id } } })));
-
 export const fetchStaffProfile = (id: string) =>
   required(unwrap(api().GET("/api/v1/admin/identity/users/{id}/profile", { params: { path: { id } } })));
 

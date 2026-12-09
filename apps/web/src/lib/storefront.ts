@@ -10,9 +10,16 @@ export interface ContactLink {
   showOnSite: boolean;
   showInFloatingButton: boolean;
 }
-/** A menu category; `image` is the uploaded category picture (often a transparent PNG), null when there is none. */
-/** `icon` is the owner-picked key from the ready icon set, null when none was picked. */
-export type MenuCategory = { id: string; name: string; nameEn?: string | null; slug: string; image: string | null; icon: string | null; children: MenuCategory[] };
+/** Published items with a piece for sale in a category and every sub-category under it, by condition. */
+export type CategoryCounts = { new: number; used: number };
+/**
+ * A menu category. `image` is the uploaded category picture (often a transparent PNG), null when there is none; `icon` is the
+ * owner-picked key from the ready icon set, null when none was picked; `counts` covers the category and its sub-categories.
+ */
+export type MenuCategory = {
+  id: string; name: string; nameEn?: string | null; slug: string; image: string | null; icon: string | null; counts: CategoryCounts;
+  children: MenuCategory[];
+};
 /** An active brand (catalog filter, product page). */
 export type Brand = { id: string; name: string; slug: string; logoStorageKey: string | null };
 
@@ -133,10 +140,35 @@ function logOnce(error: unknown) {
   console.warn("Storefront data unavailable, using defaults:", error instanceof Error ? error.message : error);
 }
 
-function toMenu(categories: Schemas["CategoryView"][]): MenuCategory[] {
+const NO_COUNTS: CategoryCounts = { new: 0, used: 0 };
+type OwnCounts = ReadonlyMap<string, CategoryCounts>;
+
+/** A category's own counts plus those of every active sub-category, hidden from the menu or not (the category page lists them all). */
+function totalCounts(category: Schemas["CategoryView"], own: OwnCounts): CategoryCounts {
+  return category.children
+    .filter((child) => child.isEffectivelyActive)
+    .map((child) => totalCounts(child, own))
+    .reduce((sum, counts) => ({ new: sum.new + counts.new, used: sum.used + counts.used }), own.get(category.id) ?? NO_COUNTS);
+}
+
+function toMenu(categories: Schemas["CategoryView"][], own: OwnCounts): MenuCategory[] {
   return categories
     .filter((c) => c.showInMenu && c.isEffectivelyActive)
-    .map((c) => ({ id: c.id, name: c.name, nameEn: c.nameEn ?? null, slug: c.slug, image: c.iconStorageKey ?? null, icon: c.iconKey ?? null, children: toMenu(c.children) }));
+    .map((c) => ({
+      id: c.id, name: c.name, nameEn: c.nameEn ?? null, slug: c.slug, image: c.iconStorageKey ?? null, icon: c.iconKey ?? null,
+      counts: totalCounts(c, own), children: toMenu(c.children, own)
+    }));
+}
+
+/** The per-category item counts; an empty map when they cannot be read, so the menu still shows (without numbers). */
+async function loadCategoryCounts(api: ReturnType<typeof createServerApi>): Promise<OwnCounts> {
+  try {
+    const rows = (await unwrap(api.GET("/api/v1/store/category-counts"))) ?? [];
+    return new Map(rows.map((row) => [row.categoryId, { new: row.new, used: row.used }]));
+  } catch (error) {
+    logOnce(error);
+    return new Map();
+  }
 }
 
 function toTree(categories: Schemas["CategoryView"][]): CategoryNode[] {
@@ -166,10 +198,11 @@ function toContactLinks(links: Schemas["ContactLink"][]): ContactLink[] {
 export async function loadStorefront(): Promise<StorefrontData> {
   try {
     const api = createServerApi();
-    const [settings, categories, brands] = await Promise.all([
+    const [settings, categories, brands, counts] = await Promise.all([
       unwrap(api.GET("/api/v1/storefront/settings")),
       unwrap(api.GET("/api/v1/catalog/categories")),
-      unwrap(api.GET("/api/v1/catalog/brands"))
+      unwrap(api.GET("/api/v1/catalog/brands")),
+      loadCategoryCounts(api)
     ]);
     if (!settings || !categories || !brands) throw new Error("Empty storefront response.");
     const info = settings.storeInfo;
@@ -238,7 +271,7 @@ export async function loadStorefront(): Promise<StorefrontData> {
             accent: s.accent ?? false
           }))
         : null,
-      categories: toMenu(categories),
+      categories: toMenu(categories, counts),
       categoryTree: toTree(categories),
       brands: brands.map((brand) => ({ id: brand.id, name: brand.name, slug: brand.slug, logoStorageKey: brand.logoStorageKey ?? null }))
     };

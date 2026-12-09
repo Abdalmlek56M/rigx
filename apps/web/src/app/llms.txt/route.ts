@@ -22,7 +22,7 @@ export function GET() {
     "> متجر قطع كمبيوتر جديد ومستعمل وتجميعات جاهزة، بيع أونلاين والشحن لكل المحافظات في مصر. الأسعار بالجنيه المصري.",
     "> New and used PC hardware and ready-made builds, sold online with shipping to every governorate in Egypt. Prices in EGP.",
     "",
-    "كل قطعة ليها صفحة على /p/<اسم-الموديل> فيها السعر والحالة (جديد أو مستعمل) والتوفر. / Every part has a page at /p/<model-name> with its price, condition (new or used) and availability.",
+    "لكل قطعة صفحة على /p/<اسم-الموديل> تتضمن السعر والحالة (جديد أو مستعمل) والتوفر. / Every part has a page at /p/<model-name> with its price, condition (new or used) and availability.",
     "",
     "## Pages",
     ...LINKS.map(([label, path]) => `- [${label}](${absoluteUrl(path)})`),

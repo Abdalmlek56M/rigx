@@ -15,7 +15,6 @@ export const SELL_MODES = ["Full", "FullOrSplit"] as const;
 export type SellMode = (typeof SELL_MODES)[number];
 
 export const statusKey = (status: string) => known(BUILD_STATUSES, status);
-export const sellModeKey = (mode: string) => known(SELL_MODES, mode);
 
 /** A sold or disassembled build is history: its parts and card are no longer edited. */
 export const isLocked = (build: Pick<Build, "status">) => build.status === "Sold" || build.status === "Disassembled";

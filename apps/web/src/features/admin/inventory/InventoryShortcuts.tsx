@@ -7,10 +7,8 @@ import { buttonClass, buttonIconSize, IconButton } from "../kit/Button";
 import { usePermissions } from "../use-permissions";
 import type { StockItem } from "./inventory-api";
 
-/** On a phone every shortcut keeps a 44 px touch area. */
-const TOUCH = "max-md:size-11";
 const FRAMED_ICON = "border border-line bg-paper hover:border-input-line hover:bg-surface";
-const linkClass = `tip ${buttonClass({ variant: "ghost", size: "sm", iconOnly: true })} ${FRAMED_ICON} ${TOUCH}`;
+const linkClass = `tip ${buttonClass({ variant: "ghost", size: "sm", iconOnly: true })} ${FRAMED_ICON}`;
 
 interface ShortcutsProps {
   item: StockItem;
@@ -34,14 +32,14 @@ export function InventoryShortcuts({ item, onQuickEdit, onToggleHidden, busy }: 
   return (
     <span className="flex items-center justify-end gap-1.5 max-md:justify-start">
       {canAdjust ? (
-        <IconButton icon={PencilIcon} size="sm" label={t("edit")} className={`${FRAMED_ICON} ${TOUCH}`} onClick={() => onQuickEdit(item)} />
+        <IconButton icon={PencilIcon} size="sm" label={t("edit")} className={FRAMED_ICON} onClick={() => onQuickEdit(item)} />
       ) : null}
       {canAdjust ? (
         <IconButton
           icon={item.isHidden ? EyeIcon : BanIcon}
           size="sm"
           label={t(item.isHidden ? "show" : "hide")}
-          className={`${item.isHidden ? "border border-warning/40 bg-warning/10 text-warning hover:bg-warning/20" : FRAMED_ICON} ${TOUCH}`}
+          className={item.isHidden ? "border border-warning/40 bg-warning/10 text-warning hover:bg-warning/20" : FRAMED_ICON}
           loading={busy}
           onClick={() => onToggleHidden(item)}
         />

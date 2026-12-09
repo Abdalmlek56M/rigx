@@ -38,6 +38,26 @@ public sealed class StoreItemService(IDbContextFactory<RetailDbContext> contextF
             new StoreConditionCounts(CountOf(counts, StockCondition.New), CountOf(counts, StockCondition.Used)));
     }
 
+    /// <summary>
+    /// The published items that still have a piece for sale, counted per category and condition, for the storefront's category tiles
+    /// and menu. Sold-out items are left out, so a tile never promises what cannot be bought.
+    /// </summary>
+    public async Task<IReadOnlyList<StoreCategoryCount>> CountByCategoryAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var rows = await db.StockItems.AsNoTracking().Where(StockItemRules.PublishedFilter)
+            .Where(item => item.CategoryId != null && item.Units.Any(unit => unit.Status == UnitStatus.Available))
+            .GroupBy(item => new { item.CategoryId, item.Condition })
+            .Select(group => new { group.Key.CategoryId, group.Key.Condition, Count = group.Count() })
+            .ToListAsync(cancellationToken);
+        return rows.GroupBy(row => row.CategoryId!.Value)
+            .Select(group => new StoreCategoryCount(group.Key,
+                group.Where(row => row.Condition == StockCondition.New).Sum(row => row.Count),
+                group.Where(row => row.Condition == StockCondition.Used).Sum(row => row.Count)))
+            .OrderBy(count => count.CategoryId)
+            .ToList();
+    }
+
     /// <summary>The cards of the published items with these codes (hidden or unknown codes are simply missing).</summary>
     public async Task<IReadOnlyList<StoreItemCard>> GetCardsAsync(IReadOnlyCollection<string> codes, CancellationToken cancellationToken = default)
     {

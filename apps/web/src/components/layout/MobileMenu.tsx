@@ -18,7 +18,7 @@ import { localizedName } from "@/lib/localized-name";
 import { mediaUrl } from "@/lib/media";
 import type { MenuCategory } from "@/lib/storefront";
 import { LocaleSwitch } from "./LocaleSwitch";
-import { HEADER_ICON_BUTTON, categoryHref } from "./nav-links";
+import { HEADER_ICON_BUTTON, categoryHref, categoryTotal } from "./nav-links";
 import { ThemeToggle } from "./ThemeToggle";
 
 const rowClass = "hover-tile flex min-h-11 items-center gap-2.5 rounded-control px-2 text-sm font-semibold text-ink transition-colors hover:bg-sunken";
@@ -58,6 +58,8 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const close = () => setOpen(false);
 
+  // When any row has an expand button, the others keep its place empty so the item counts line up.
+  const anyChildren = categories.some((category) => category.children.length > 0);
   const user = session.status === "signedIn" ? session.user : null;
   const isStaffUser = Boolean(user && user.permissions && user.permissions.length > 0);
 
@@ -168,14 +170,23 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
                   {categories.map((category) => {
                     const hasChildren = category.children.length > 0;
                     const isOpen = expanded.has(category.slug);
+                    const total = categoryTotal(category);
                     return (
                       <li key={category.slug} className="flex flex-col">
                         <div className="flex items-center">
-                          <Link href={categoryHref(category.slug)} className={`${rowClass} flex-1`}>
-                            <span aria-hidden="true" className="icon-tile size-8 rounded-[10px]">
-                              <CategoryIcon slug={category.slug} size={16} />
+                          <Link href={categoryHref(category.slug)} className={`${rowClass} min-h-12 min-w-0 flex-1`}>
+                            <span aria-hidden="true" className="icon-tile size-9 rounded-[11px]">
+                              <CategoryIcon slug={category.slug} icon={category.icon} size={17} />
                             </span>
                             <span className="truncate">{localizedName(category, locale)}</span>
+                            {total > 0 ? (
+                              <>
+                                <span aria-hidden="true" className="ms-auto shrink-0 rounded-full bg-sunken px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-ink-muted ring-1 ring-line">
+                                  {total}
+                                </span>
+                                <span className="sr-only">{tc("availableCount", { count: total })}</span>
+                              </>
+                            ) : null}
                           </Link>
                           {hasChildren ? (
                             <button
@@ -189,6 +200,8 @@ export function MobileMenu({ categories, englishEnabled }: { categories: MenuCat
                                 <ChevronDownIcon size={16} />
                               </span>
                             </button>
+                          ) : anyChildren ? (
+                            <span aria-hidden="true" className="size-10 shrink-0" />
                           ) : null}
                         </div>
 

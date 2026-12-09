@@ -40,11 +40,14 @@ public static class StockImportRules
         new(StockImportColumn.PriceAlone, "السعر لوحدها", "Price alone", false),
         new(StockImportColumn.WarrantyMonths, "الضمان بالشهور", "Warranty months", false),
         new(StockImportColumn.HasBox, "بالكرتونة", "Has box", false),
-        new(StockImportColumn.Serial, "السيريال", "Serial", false),
+        new(StockImportColumn.Serial, "الرقم التسلسلي", "Serial", false),
         new(StockImportColumn.InternalNote, "ملاحظة داخلية", "Internal note", false),
         new(StockImportColumn.Hidden, "مخفي", "Hidden", false),
         new(StockImportColumn.Brand, "الماركة", "Brand", false)
     ];
+
+    /// <summary>Older Arabic headers that sheets filled from an earlier template still carry.</summary>
+    private const string LegacySerialHeader = "السيريال";
 
     /// <summary>The template: the header row and one example row that is a valid row for <paramref name="exampleCategory"/>.</summary>
     public static ExportTable Template(string exampleCategory) => new(
@@ -53,13 +56,14 @@ public static class StockImportRules
             ExportCell.Number(8000m), ExportCell.Number(9500m), ExportCell.Number(10500m), ExportCell.Number(10000m), ExportCell.Empty,
             ExportCell.Text("نعم"), ExportCell.Empty, ExportCell.Empty, ExportCell.Text("لا"), ExportCell.Empty]]);
 
-    /// <summary>Finds each column in the header row (Arabic or English, any case); the names of required columns that are missing are returned.</summary>
+    /// <summary>Finds each column in the header row (Arabic, English or the old serial header, any case); the names of required columns that are missing are returned.</summary>
     public static (IReadOnlyDictionary<StockImportColumn, int> Indexes, IReadOnlyList<string> Missing) MapHeader(IReadOnlyList<string> header)
     {
         var indexes = new Dictionary<StockImportColumn, int>();
         foreach (var definition in Columns)
         {
-            var index = header.ToList().FindIndex(name => Matches(name, definition.Arabic) || Matches(name, definition.English));
+            var index = header.ToList().FindIndex(name => Matches(name, definition.Arabic) || Matches(name, definition.English)
+                || (definition.Column == StockImportColumn.Serial && Matches(name, LegacySerialHeader)));
             if (index >= 0) indexes[definition.Column] = index;
         }
         return (indexes, [.. Columns.Where(column => column.Required && !indexes.ContainsKey(column.Column)).Select(column => column.Arabic)]);

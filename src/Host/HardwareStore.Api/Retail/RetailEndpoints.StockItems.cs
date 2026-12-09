@@ -91,6 +91,9 @@ public static partial class RetailEndpoints
                 SpecFilters(context.Request.Query), brandId), ct));
     }
 
+    private static async Task<Ok<IReadOnlyList<StoreCategoryCount>>> CountStoreItemsByCategoryAsync(StoreItemService items, CancellationToken ct) =>
+        TypedResults.Ok(await items.CountByCategoryAsync(ct));
+
     /// <summary>Reads <c>spec.&lt;key&gt;=value</c> query parameters (valid keys only, at most <see cref="MaxSpecFilters"/>).</summary>
     private static Dictionary<string, string> SpecFilters(IQueryCollection query)
     {

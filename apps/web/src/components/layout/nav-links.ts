@@ -13,8 +13,14 @@ export const NAV_LINKS: readonly NavLink[] = [
   { key: "services", href: "/services" }
 ];
 
-export function categoryHref(slug: string): string {
-  return `/products?category=${encodeURIComponent(slug)}`;
+export function categoryHref(slug: string, condition?: "New" | "Used"): string {
+  const href = `/products?category=${encodeURIComponent(slug)}`;
+  return condition ? `${href}&condition=${condition}` : href;
+}
+
+/** Items for sale in a menu category (with its sub-categories), new and used together. */
+export function categoryTotal(category: { counts: { new: number; used: number } }): number {
+  return category.counts.new + category.counts.used;
 }
 
 /** The header's controls on the end side: notifications (signed in), account and cart, evenly spaced. */

@@ -38,8 +38,6 @@ export interface PolicyForm {
   bodyEn: string;
 }
 
-export const emptyPolicyForm = (): PolicyForm => ({ titleAr: "", titleEn: "", bodyAr: "", bodyEn: "" });
-
 export const policyForm = (policy: Policy): PolicyForm => ({
   titleAr: policy.titleAr, titleEn: policy.titleEn, bodyAr: policy.bodyAr, bodyEn: policy.bodyEn
 });

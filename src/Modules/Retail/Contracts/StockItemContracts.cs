@@ -41,6 +41,8 @@ public sealed record StoreItemQuery(string? Search = null, IReadOnlyList<Guid>? 
     bool? InStock = null, decimal? MinPrice = null, decimal? MaxPrice = null, string? Sort = null, int Page = 1, int PageSize = 24,
     IReadOnlyDictionary<string, string>? Specs = null, Guid? BrandId = null);
 public sealed record StoreConditionCounts(int New, int Used);
+/// <summary>How many published items with a piece for sale sit directly in one category (its sub-categories are counted on their own).</summary>
+public sealed record StoreCategoryCount(Guid CategoryId, int New, int Used);
 public sealed record StoreItemPage(IReadOnlyList<StoreItemCard> Items, int Page, int PageSize, int Total, StoreConditionCounts Counts);
 /// <summary>
 /// A model to pick while adding stock. <paramref name="Template"/> is the stock item whose data is copied ("نسخ من منتج موجود");

@@ -22,6 +22,7 @@ import { categoryBySlug } from "@/lib/categories";
 import { routing } from "@/i18n/routing";
 import { loadStorefront } from "@/lib/storefront";
 import { pageSeo } from "@/lib/seo/page-seo";
+import { localizedName } from "@/lib/localized-name";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -48,8 +49,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   setRequestLocale(locale);
   const { state, category, brand } = await resolve(searchParams);
   const seo = await pageSeo(locale, catalogCanonicalPath(state));
-  // Search results and filtered views point at their category page; search results stay out of the index.
-  return { title: await catalogTitle(state, category, brand, locale), ...seo, ...(state.search ? { robots: { index: false, follow: true } } : {}) };
+  const t = await getTranslations({ locale, namespace: "catalog" });
+  // A category page describes itself; search results and filtered views point at their category page, and search results stay out of the index.
+  return {
+    title: await catalogTitle(state, category, brand, locale),
+    ...(category ? { description: t("metaCategory", { name: localizedName(category, locale) }) } : {}),
+    ...seo, ...(state.search ? { robots: { index: false, follow: true } } : {})
+  };
 }
 
 async function loadItems(query: ReturnType<typeof toApiQuery>): Promise<Schemas["StoreItemPage"] | null> {

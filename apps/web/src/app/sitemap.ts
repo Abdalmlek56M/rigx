@@ -16,16 +16,21 @@ const API_PAGE_SIZE = 60;
 /** Safety stop for the item paging (60 × 200 = 12,000 items, far under the 50,000 URL limit). */
 const MAX_PAGES = 200;
 
-async function itemSlugs(): Promise<string[]> {
+interface Entry {
+  path: string;
+  lastModified?: Date;
+}
+
+async function itemEntries(): Promise<Entry[]> {
   const api = createServerApi();
-  const slugs: string[] = [];
+  const entries: Entry[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const result: Schemas["StoreItemPage"] | undefined = await unwrap(api.GET("/api/v1/store/items", { params: { query: { page, pageSize: API_PAGE_SIZE } } }));
     if (!result) break;
-    slugs.push(...result.items.map((item) => item.slug));
+    entries.push(...result.items.map((item) => ({ path: productPath(item.slug), lastModified: new Date(item.listedAtUtc) })));
     if (page * API_PAGE_SIZE >= result.total) break;
   }
-  return slugs;
+  return entries;
 }
 
 async function buildCodes(): Promise<string[]> {
@@ -41,7 +46,7 @@ function categoryPaths(nodes: CategoryNode[]): string[] {
 }
 
 /** A failing source only drops its own URLs (the rest of the sitemap is still served). */
-async function settle(source: Promise<string[]>, name: string): Promise<string[]> {
+async function settle<T>(source: Promise<T[]>, name: string): Promise<T[]> {
   try {
     return await source;
   } catch (error) {
@@ -55,20 +60,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [storefront, locales, items, builds, policies] = await Promise.all([
     loadStorefront(),
     indexedLocales(),
-    settle(itemSlugs(), "items"),
+    settle(itemEntries(), "items"),
     settle(buildCodes(), "builds"),
     settle(policyPaths(), "policies")
   ]);
-  const paths = [
-    ...STATIC_PATHS,
-    ...categoryPaths(storefront.categoryTree),
-    ...policies,
-    ...builds.map((code) => `/builds/${code}`),
-    ...items.map(productPath)
+  const entries: Entry[] = [
+    ...[...STATIC_PATHS, ...categoryPaths(storefront.categoryTree), ...policies, ...builds.map((code) => `/builds/${code}`)].map((path) => ({ path })),
+    ...items
   ];
-  return paths.flatMap((path) =>
+  return entries.flatMap(({ path, lastModified }) =>
     locales.map((locale) => ({
       url: absoluteUrl(localizedPath(locale, path)),
+      ...(lastModified ? { lastModified } : {}),
       ...(locales.length > 1 ? { alternates: { languages: languageAlternates(path, locales) } } : {})
     }))
   );

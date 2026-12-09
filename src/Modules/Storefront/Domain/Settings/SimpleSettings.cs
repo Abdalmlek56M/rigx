@@ -96,7 +96,7 @@ public sealed record LeadSourceSettings : IStoreSettingsSection<LeadSourceSettin
     public static void Write(StoreSettings settings, LeadSourceSettings value) => settings.LeadSources = value;
 
     public IReadOnlyList<string> Sources { get; init; } =
-        ["فيسبوك", "Marketplace", "إنستجرام", "تيك توك", "يوتيوب", "تليجرام", "جوجل", "صاحبي رشحكم", "حاجة تانية"];
+        ["فيسبوك", "Marketplace", "إنستجرام", "تيك توك", "يوتيوب", "تليجرام", "جوجل", "رشّحكم صديق", "أخرى"];
 
     public LeadSourceSettings Normalize() => new() { Sources = SettingsValues.Labels(Sources, 30, "Lead source") };
 }

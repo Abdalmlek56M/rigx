@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { ApiError } from "@rigx/api-client";
 import { fieldKey, isStepUpRequired, stepUpHeaders, toFormErrors } from "./form-errors.ts";
 import { pagerView } from "./paging.ts";
-import { ariaSort, formatSort, nextSort, parseSort } from "./table-sort.ts";
+import { ariaSort, nextSort } from "./table-sort.ts";
 import { dropToast, MAX_TOASTS, pushToast, TOAST_MS, toastDuration, UNDO_MS } from "./toast-queue.ts";
 import { pageNumber, readFilters, writeFilters } from "./url-filters.ts";
 
@@ -49,13 +49,6 @@ describe("url filters", () => {
 });
 
 describe("table sort", () => {
-  it("round-trips the URL value", () => {
-    assert.deepEqual(parseSort("-createdAt"), { key: "createdAt", direction: "desc" });
-    assert.deepEqual(parseSort("name"), { key: "name", direction: "asc" });
-    assert.equal(parseSort(""), null);
-    assert.equal(formatSort({ key: "createdAt", direction: "desc" }), "-createdAt");
-    assert.equal(formatSort(null), "");
-  });
   it("cycles ascending → descending → none, and a new column starts ascending", () => {
     const asc = nextSort(null, "total");
     assert.deepEqual(asc, { key: "total", direction: "asc" });

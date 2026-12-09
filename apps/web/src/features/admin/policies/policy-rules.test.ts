@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Policy } from "./policies-api.ts";
 import {
-  emptyPolicyForm, isEditable, kindSummary, policyForm, policyPublishable, policySavable, policyStatusKey, sameForm, toPolicyInput
+  isEditable, kindSummary, policyForm, policyPublishable, policySavable, policyStatusKey, sameForm, toPolicyInput
 } from "./policy-rules.ts";
+
+const EMPTY = { titleAr: "", titleEn: "", bodyAr: "", bodyEn: "" };
 
 const policy = (patch: Partial<Policy> = {}): Policy => ({
   id: "1", kind: "Returns", titleAr: "الاسترجاع", titleEn: "Returns", bodyAr: "نص", bodyEn: "Text", status: "Draft",
@@ -43,14 +45,14 @@ describe("policy form", () => {
     assert.deepEqual(policyForm(policy()), { titleAr: "الاسترجاع", titleEn: "Returns", bodyAr: "نص", bodyEn: "Text" });
   });
   it("saves with both titles and publishes only with both bodies too", () => {
-    assert.equal(policySavable(emptyPolicyForm()), false);
-    const draft = { ...emptyPolicyForm(), titleAr: "ع", titleEn: "T" };
+    assert.equal(policySavable(EMPTY), false);
+    const draft = { ...EMPTY, titleAr: "ع", titleEn: "T" };
     assert.deepEqual([policySavable(draft), policyPublishable(draft)], [true, false]);
     assert.equal(policyPublishable({ ...draft, bodyAr: "ب", bodyEn: " " }), false);
     assert.equal(policyPublishable({ ...draft, bodyAr: "ب", bodyEn: "B" }), true);
   });
   it("compares forms field by field", () => {
-    assert.equal(sameForm(emptyPolicyForm(), emptyPolicyForm()), true);
-    assert.equal(sameForm(emptyPolicyForm(), { ...emptyPolicyForm(), bodyEn: "x" }), false);
+    assert.equal(sameForm(EMPTY, EMPTY), true);
+    assert.equal(sameForm(EMPTY, { ...EMPTY, bodyEn: "x" }), false);
   });
 });

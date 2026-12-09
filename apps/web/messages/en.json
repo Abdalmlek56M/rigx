@@ -148,7 +148,9 @@
     },
     "copy": "Copy",
     "copied": "Copied",
-    "warranty": "{label} warranty"
+    "warranty": "{label} warranty",
+    "availableCount": "{count, plural, one {# item available} other {# items available}}",
+    "browseSection": "Browse the section"
   },
   "topBar": {
     "defaultAnnouncement": "Shipping to all governorates",
@@ -186,7 +188,9 @@
     "mobileSignInHint": "Track orders, warranties & invoices",
     "mobileFaq": "FAQs",
     "allProducts": "All products",
-    "mobileTagline": "New and used parts, ready-built PCs"
+    "mobileTagline": "New and used parts, ready-built PCs",
+    "menuSections": "{count, plural, one {# section} other {# sections}}",
+    "menuBuilderCta": "Start your build"
   },
   "locale": {
     "switchAria": "Choose language",
@@ -308,6 +312,7 @@
       "search": "Results for \"{query}\""
     },
     "subtitle": "New and used parts, each with its condition and warranty.",
+    "metaCategory": "Shop new and used {name} at RIGX, with a warranty and a check before delivery.",
     "recommendLink": "Not sure? Tell us how you will use it",
     "conditionGroup": "Product type",
     "all": "All",

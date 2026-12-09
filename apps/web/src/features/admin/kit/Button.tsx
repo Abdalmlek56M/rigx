@@ -30,7 +30,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 const SIZES: Record<ButtonSize, { label: string; square: string; icon: number }> = {
   md: { label: "h-11 px-4 text-sm", square: "size-11", icon: 18 },
-  sm: { label: "h-9 px-3 text-[13px]", square: "size-9", icon: 16 }
+  sm: { label: "h-9 px-3 text-[13px]", square: "size-9 max-md:size-11", icon: 16 }
 };
 
 /** The classes of a button-looking control (for a `Link`, a file `label` or a `summary`). */

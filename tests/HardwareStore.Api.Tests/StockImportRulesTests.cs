@@ -119,4 +119,13 @@ public sealed class StockImportRulesTests
         var (_, absent) = StockImportRules.MapHeader(["القسم", "الموديل"]);
         Assert.Equal(["الحالة", "التكلفة", "السعر في تجميعة"], absent);
     }
+
+    [Theory]
+    [InlineData("الرقم التسلسلي")]
+    [InlineData("السيريال")]
+    public void The_serial_column_is_found_by_its_new_header_and_by_the_old_one(string header)
+    {
+        var (indexes, _) = StockImportRules.MapHeader(["القسم", "الموديل", "الحالة", "التكلفة", "السعر في تجميعة", header]);
+        Assert.Equal(5, indexes[StockImportColumn.Serial]);
+    }
 }

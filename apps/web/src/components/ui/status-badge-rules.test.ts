@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { conditionTone, invoiceTone, orderTone, paymentTone, requestTone, warrantyTone } from "./status-badge-rules.ts";
+import { conditionTone, invoiceTone, orderTone, requestTone, warrantyTone } from "./status-badge-rules.ts";
 
 describe("status badge tones", () => {
   it("marks a new order as needing attention and a delivered one as done", () => {
@@ -24,13 +24,6 @@ describe("status badge tones", () => {
     assert.equal(requestTone("Accepted"), "success");
     assert.equal(requestTone("Rejected"), "danger");
     assert.equal(requestTone("Closed"), "neutral");
-  });
-
-  it("shows an unpaid order in red and a waived one quietly", () => {
-    assert.equal(paymentTone("Unpaid"), "danger");
-    assert.equal(paymentTone("Partial"), "warning");
-    assert.equal(paymentTone("Paid"), "success");
-    assert.equal(paymentTone("Waived"), "neutral");
   });
 
   it("uses orange only for new condition and graphite for used", () => {

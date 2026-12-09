@@ -97,6 +97,35 @@ public sealed class StockItemPostgreSqlTests(OwnerBootstrapPostgreSqlFixture fix
     }
 
     [Fact]
+    public async Task Category_counts_hold_published_items_for_sale_by_condition_and_skip_sold_out_hidden_and_unsorted_items()
+    {
+        var database = await fixture.CreateDatabaseAsync();
+        var retail = database.CreateRetailServices();
+        Guid gpus = Guid.NewGuid(), boards = Guid.NewGuid();
+        var items = (await retail.Units.ReceiveAsync(Receive(
+            UsedLine("Used GPU") with { CategoryId = gpus },
+            NewLine("New GPU", 2) with { CategoryId = gpus },
+            UsedLine("Gone GPU") with { CategoryId = gpus },
+            NewLine("Board", 1) with { CategoryId = boards },
+            NewLine("Hidden Board", 1) with { CategoryId = boards },
+            NewLine("No Photos Board", 1) with { CategoryId = boards },
+            NewLine("Loose Part", 1)), Actor)).Items;
+        foreach (var item in items.Where(item => item.ModelName != "No Photos Board")) await PublishAsync(retail, item);
+        await retail.StockItems.SetVisibilityAsync(new StockVisibilityRequest([items.Single(item => item.ModelName == "Hidden Board").Id], true));
+        await using (var db = database.CreateRetailContext())
+        {
+            var gone = items.Single(item => item.ModelName == "Gone GPU").Id;
+            await db.Units.Where(unit => unit.StockItemId == gone).ExecuteUpdateAsync(set => set.SetProperty(unit => unit.Status, UnitStatus.Sold));
+        }
+
+        var counts = (await retail.Store.CountByCategoryAsync()).ToDictionary(count => count.CategoryId);
+
+        Assert.Equal(2, counts.Count);
+        Assert.Equal(new StoreCategoryCount(gpus, New: 1, Used: 1), counts[gpus]);
+        Assert.Equal(new StoreCategoryCount(boards, New: 1, Used: 0), counts[boards]);
+    }
+
+    [Fact]
     public async Task Store_brand_filter_lists_the_brand_items_and_the_page_carries_the_brand()
     {
         var retail = (await fixture.CreateDatabaseAsync()).CreateRetailServices();

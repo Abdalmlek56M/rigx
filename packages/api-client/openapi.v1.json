@@ -1296,6 +1296,38 @@
         }
       }
     },
+    "/api/v1/store/category-counts": {
+      "get": {
+        "tags": [
+          "store"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StoreCategoryCount"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error (ProblemDetails).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/store/items/{key}": {
       "get": {
         "tags": [
@@ -30471,6 +30503,28 @@
         "type": "object",
         "properties": {
           "updated": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StoreCategoryCount": {
+        "required": [
+          "categoryId",
+          "new",
+          "used"
+        ],
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "used": {
             "type": "integer",
             "format": "int32"
           }

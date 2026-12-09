@@ -102,6 +102,7 @@ public static class ApiErrorMessages
         ["The list to order repeats a record."] = "قائمة الترتيب تكرّر سجلًا أكثر من مرة.",
         ["A category was not found."] = "لم يُعثر على أحد الأقسام.",
         ["The month must be written yyyy-MM."] = "يجب كتابة الشهر بالصيغة yyyy-MM.",
+        ["The side must be team or store."] = "يجب أن يكون جانب السجل فريق الإدارة أو المتجر.",
         ["Brand was not found."] = "العلامة التجارية غير موجودة.",
         ["Build was not found."] = "التجميعة غير موجودة.",
         ["Canonical URL must be an absolute URL or a root-relative path."] = "يجب أن يكون الرابط الأساسي رابطًا مطلقًا أو مسارًا نسبيًا للجذر.",

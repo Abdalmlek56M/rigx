@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import type { Build, BuildPart } from "./builds-api.ts";
 import {
   allocationDifference, allocationForm, allocationSum, allocationValid, canDisassemble, canPublish, canUnpublish, cardValid, copiesCount, defaultAllocation,
-  buildOption, copyCount, inStockBuilds, emptyNewPart, otherBuilds, filterBuilds, isLocked, newPartOwed, newPartValid, pickBuild, sellModeKey, statusKey, toAllocationInputs, toCardForm, toEditRequest, toNewPartBody,
+  buildOption, copyCount, inStockBuilds, emptyNewPart, otherBuilds, filterBuilds, isLocked, newPartOwed, newPartValid, pickBuild, statusKey, toAllocationInputs, toCardForm, toEditRequest, toNewPartBody,
   toPartBody, toPartForm, emptyPlannedRow, pickPlannedModel, plannedRows, plannedRowsValid, plannedTotal, toPlannedInputs, typePlannedName
 } from "./build-rules.ts";
 
@@ -22,8 +22,6 @@ describe("build status and list", () => {
   it("maps known words and falls back to other", () => {
     assert.equal(statusKey("Published"), "Published");
     assert.equal(statusKey("Weird"), "other");
-    assert.equal(sellModeKey("Full"), "Full");
-    assert.equal(sellModeKey(""), "other");
   });
 
   it("allows only the transitions the status permits", () => {
