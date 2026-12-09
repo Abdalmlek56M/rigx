@@ -77,7 +77,7 @@ Order matters: we restructure before adding features, so new features land in cl
    - [ ] **G** launch work (deploy, email DNS, Search Console/GA4, offers scheduling, final review). In progress since 24 Nov 2026, see `docs/checkpoints/4.11-phase-g-launch.md`: deploy, Brevo email, Search Console, GA4 and Meta pixel are set up; policies, off-site backup, inventory import and the final review remain
 
 12. **Owner visual round** (4.12, 25 Nov 2026, in progress): see `docs/checkpoints/4.12-owner-visual-round.md`.
-13. **Forge redesign** (4.13, started 8 Dec 2026, in progress, not committed until the owner approves): whole storefront and admin redesign, motion layer, admin dashboard and orders. Checkpoint: `docs/checkpoints/4.13-redesign.md`.
+13. [x] **Forge redesign** (4.13, 8–9 Dec 2026, done): the whole storefront and admin in the Forge style (navy and flame, everything in panels, motion layer), the RIGX Builder live stage, the activity log in two sides, every admin screen in `SectionCard` panels, and the pages that only show with a real order (confirmation, warranty certificate, tracking after delivery, rating). Pushed and deployed slice by slice. Checkpoint: `docs/checkpoints/4.13-redesign.md`.
 
 ## Phase 5 — Growth features (after the core works)
 - [x] **Coupons** (done 20 Nov 2026, slice K in `docs/checkpoints/4.10b-owner-feedback.md`): one code per influencer or ad with its source name; percent (with cap) or amount, minimum order, total uses, once per customer, dates, on/off; applied at checkout and in POS (outside the cashier's discount limit); admin `/admin/coupons` doubles as the report (uses, completed, revenue, discount given per code). Rules in Retail `Domain/CouponRules`, migration M53 Retail.

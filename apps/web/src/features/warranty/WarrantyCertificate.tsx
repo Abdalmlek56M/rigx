@@ -42,9 +42,34 @@ function Fact({ label, children, wide = false }: { label: string; children: Reac
   );
 }
 
+const SPAN_TONES = { Active: "from-success/70 to-success/15", Expired: "from-line to-line", Void: "from-error/60 to-error/15" } as const;
+
+/** The covered period as one tile: the start on one side, the end on the other, joined by a line in the status colour. */
+function Period({ from, until, tone }: { from: string; until: string | null; tone: keyof typeof SPAN_TONES }) {
+  const t = useTranslations("account.warranties");
+  return (
+    <div className="flex items-center gap-3 rounded-[14px] bg-sunken px-3.5 py-2.5 ring-1 ring-line">
+      <span className="flex shrink-0 flex-col gap-1">
+        <span className="text-[11px] font-semibold text-ink-muted">{t("from")}</span>
+        <b className="text-sm text-ink">{from}</b>
+      </span>
+      {until ? (
+        <>
+          <span aria-hidden="true" className={`h-1 min-w-6 flex-1 rounded-full bg-gradient-to-l rtl:bg-gradient-to-r ${SPAN_TONES[tone]}`} />
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <span className="text-[11px] font-semibold text-ink-muted">{t("until")}</span>
+            <b className="text-sm text-ink">{until}</b>
+          </span>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * A warranty as a certificate: a dark head with the shield in the status colour, the part and its status; the time left as a
- * battery with the days; the facts (code with copy, plan, condition, build, dates) as tiles; then the actions the page passes.
+ * battery with the days; the covered period from start to end; the facts (code with copy, condition, plan, build) as tiles, an
+ * odd last tile taking the whole row; then the actions the page passes.
  * Used by the public warranty check and by "ضمان منتجاتي".
  */
 export function WarrantyCertificate({ warranty, actions, headingLevel = "h3" }: { warranty: WarrantyFacts; actions?: ReactNode; headingLevel?: "h2" | "h3" }) {
@@ -57,6 +82,21 @@ export function WarrantyCertificate({ warranty, actions, headingLevel = "h3" }: 
   const days = daysLeftToShow(warranty.status, warranty.daysLeft ?? null);
   const Heading = headingLevel;
   const tone = status ?? "Expired";
+  const facts = [
+    {
+      key: "code",
+      label: t("code"),
+      value: (
+        <>
+          <span dir="ltr" className="truncate font-mono">{warranty.code}</span>
+          <CopyButton value={warranty.code} label={tCommon("copy")} copiedLabel={tCommon("copied")} />
+        </>
+      )
+    },
+    ...(condition ? [{ key: "condition", label: t("condition"), value: <ConditionBadge condition={condition} /> }] : []),
+    { key: "plan", label: t("plan"), value: <bdi dir="auto">{warranty.label}</bdi> },
+    ...(warranty.buildCode ? [{ key: "build", label: t("build"), value: <span dir="ltr" className="font-mono">{warranty.buildCode}</span> }] : [])
+  ];
 
   return (
     <li className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-soft">
@@ -74,16 +114,11 @@ export function WarrantyCertificate({ warranty, actions, headingLevel = "h3" }: 
 
       <div className="flex flex-1 flex-col gap-3.5 p-4 md:p-5">
         {battery ? <WarrantyBattery battery={battery} days={days} /> : null}
+        <Period from={formatDate(warranty.startsAtUtc, locale)} until={warranty.endsAtUtc ? formatDate(warranty.endsAtUtc, locale) : null} tone={tone} />
         <dl className="m-0 grid grid-cols-2 gap-2">
-          <Fact label={t("code")}>
-            <span dir="ltr" className="truncate font-mono">{warranty.code}</span>
-            <CopyButton value={warranty.code} label={tCommon("copy")} copiedLabel={tCommon("copied")} />
-          </Fact>
-          <Fact label={t("plan")}>{warranty.label}</Fact>
-          {condition ? <Fact label={t("condition")}><ConditionBadge condition={condition} /></Fact> : null}
-          {warranty.buildCode ? <Fact label={t("build")}><span dir="ltr" className="font-mono">{warranty.buildCode}</span></Fact> : null}
-          <Fact label={t("from")}>{formatDate(warranty.startsAtUtc, locale)}</Fact>
-          {warranty.endsAtUtc ? <Fact label={t("until")}>{formatDate(warranty.endsAtUtc, locale)}</Fact> : null}
+          {facts.map((fact, index) => (
+            <Fact key={fact.key} label={fact.label} wide={index === facts.length - 1 && facts.length % 2 === 1}>{fact.value}</Fact>
+          ))}
         </dl>
         {actions ? <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3.5">{actions}</div> : null}
       </div>

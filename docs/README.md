@@ -20,7 +20,7 @@
 | `docs/11-launch-runbook.md` | The owner's launch steps (Arabic) | a launch step changes |
 | `docs/12-policies.md` | Approved customer policy text (source for the admin) | the owner approves a policy change |
 | `docs/design/storefront-kit.md` | Written UI rules, tokens and motion (§15 = Forge tokens) | a UI rule or token changes |
-| `docs/checkpoints/4.13-redesign.md` | Current step: done, uncommitted, remaining | at each commit (see `CLAUDE.md`) |
+| `docs/checkpoints/4.11-phase-g-launch.md` | Current step (launch work): done, uncommitted, remaining | at each commit (see `CLAUDE.md`) |
 
 ## Who owns a rule that appears in several files
 - Auth (email code + Google only): `01-business.md` §10.

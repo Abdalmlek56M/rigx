@@ -30,6 +30,8 @@ export function TrackingOrder({ view, token, whatsApp }: { view: Schemas["Tracki
   const status = orderStatusKey(view.status);
   const open = status !== "Delivered" && status !== "Cancelled";
   const showRemaining = open && view.remaining > 0;
+  const showUpfront = open && view.upfrontDue > 0;
+  const shippingFacts = (view.courierName ? 1 : 0) + (view.waybillNumber ? 1 : 0);
 
   function copyUrl() {
     if (typeof window === "undefined" || !navigator.clipboard) return;
@@ -110,13 +112,14 @@ export function TrackingOrder({ view, token, whatsApp }: { view: Schemas["Tracki
 
             <div className="flex flex-col gap-5">
               <Card title={t("details")} icon={InfoIcon} padding="md" className="gap-3.5">
+                {/* Courier and waybill share a row; a tile left alone in its row takes the whole row. */}
                 <InfoGrid columns={2}>
-                  {view.maskedPhone ? <InfoField label={t("phone")} ltr value={view.maskedPhone} /> : null}
                   {view.courierName ? <InfoField label={t("courier")} value={view.courierName} /> : null}
                   {view.waybillNumber ? <InfoField label={t("waybill")} ltr value={view.waybillNumber} /> : null}
+                  {view.maskedPhone ? <InfoField label={t("phone")} ltr value={view.maskedPhone} wide={shippingFacts % 2 === 0} /> : null}
                   {view.area ? <InfoField label={t("address")} value={view.area} wide /> : null}
-                  {showRemaining ? <InfoField label={t("remaining")} value={formatEgp(view.remaining, locale)} /> : null}
-                  {open && view.upfrontDue > 0 ? <InfoField label={t("upfrontDue")} value={formatEgp(view.upfrontDue, locale)} /> : null}
+                  {showRemaining ? <InfoField label={t("remaining")} value={formatEgp(view.remaining, locale)} wide={!showUpfront} /> : null}
+                  {showUpfront ? <InfoField label={t("upfrontDue")} value={formatEgp(view.upfrontDue, locale)} wide={!showRemaining} /> : null}
                 </InfoGrid>
               </Card>
 

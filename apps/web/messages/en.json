@@ -1054,20 +1054,23 @@
     "pageTitle": "Order received",
     "title": "We got your order",
     "lead": "The order is not confirmed yet. We will contact you on WhatsApp at <phone>x</phone> to confirm the details. If you are in a hurry, message us.",
-    "missing": "There is no order to show here. If you placed one, we will contact you on your number.",
+    "missing": {
+      "title": "There is no order to show here",
+      "help": "If you placed one, we will contact you on your number."
+    },
     "home": "Home",
     "trackingHelp": "Warranty and order tracking",
     "steps": {
       "title": "What happens next",
-      "confirmTitle": "Confirmation.",
+      "confirmTitle": "Confirmation",
       "confirm": "We will contact you on WhatsApp or by phone to confirm the order.",
       "confirmShipping": "We will send you the shipping payment details.",
       "confirmDeposit": "We also send the deposit transfer details ({amount}).",
-      "prepareTitle": "Preparation.",
+      "prepareTitle": "Preparation",
       "prepare": "We prepare and pack the items, each with its code sticker and warranty.",
-      "shipTitle": "Shipping.",
+      "shipTitle": "Shipping",
       "ship": "We will send the tracking number; you can follow it from the order link.",
-      "pickupTitle": "Pickup.",
+      "pickupTitle": "Pickup",
       "pickup": "We will contact you when your order is ready for pickup."
     },
     "summary": {
@@ -1076,7 +1079,9 @@
       "total": "Total",
       "upfront": "Due upfront",
       "couponDiscount": "Coupon discount ({code})",
-      "freeShipping": "Free"
+      "freeShipping": "Free",
+      "subtotal": "Items",
+      "itemsCount": "{count, plural, one {# item} other {# items}}"
     },
     "track": {
       "title": "Track your order",
@@ -1086,7 +1091,8 @@
       "copyRef": "Copy order ref",
       "copiedRef": "Copied",
       "refLabel": "Order reference",
-      "createAccount": "Create an account to manage orders"
+      "createAccount": "Create an account to manage orders",
+      "lead": "The tracking link is private to your order and opens without signing in."
     },
     "whatsApp": "Complete the order on WhatsApp"
   },
@@ -1120,7 +1126,9 @@
       "submit": "Send rating",
       "thanks": "Thank you for rating.",
       "already": "Your rating:",
-      "failed": "The rating was not sent. Please try again."
+      "failed": "The rating was not sent. Please try again.",
+      "lead": "Pick one to five stars; a comment is optional.",
+      "star": "{value} of 5"
     },
     "details": "Order details",
     "phone": "Phone number",

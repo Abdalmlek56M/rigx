@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CheckoutSteps } from "@/features/checkout/CheckoutSteps";
 import { OrderSuccess } from "@/features/checkout/OrderSuccess";
 import { routing } from "@/i18n/routing";
 import { whatsAppNumber } from "@/lib/contact";
@@ -26,14 +25,11 @@ export default async function OrderSuccessPage({ params }: Props) {
   const storefront = await loadStorefront();
 
   return (
-    <section className="shell flex flex-col gap-5 pb-16 pt-8 md:pt-10">
-      <div className="mx-auto w-full max-w-[920px]">
-        <CheckoutSteps current={3} />
-      </div>
+    <div className="pb-16">
       <OrderSuccess
         whatsApp={{ number: whatsAppNumber(storefront.contactLinks), template: storefront.whatsAppTemplates.order }}
         transferInstructions={storefront.checkout.transferInstructions}
       />
-    </section>
+    </div>
   );
 }
